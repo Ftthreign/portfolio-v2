@@ -172,7 +172,7 @@ func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool) ([]domain.Bl
 	if db.Pool == nil {
 		return nil, ErrDatabaseUnavailable
 	}
-	query := `SELECT id, title, slug, COALESCE(excerpt, ''), content, COALESCE(cover_image_url, ''), tags, published, published_at, reading_time_minutes, COALESCE(seo_title, ''), COALESCE(seo_description, ''), created_at, updated_at FROM blog_posts`
+	query := `SELECT id, title, slug, COALESCE(excerpt, ''), COALESCE(cover_image_url, ''), tags, published, published_at, reading_time_minutes, COALESCE(seo_title, ''), COALESCE(seo_description, ''), created_at, updated_at FROM blog_posts`
 	if publishedOnly {
 		query += ` WHERE published = true`
 	}
@@ -187,7 +187,7 @@ func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool) ([]domain.Bl
 	var posts []domain.BlogPost
 	for rows.Next() {
 		var b domain.BlogPost
-		err := rows.Scan(&b.ID, &b.Title, &b.Slug, &b.Excerpt, &b.Content, &b.CoverImageURL, &b.Tags, &b.Published, &b.PublishedAt, &b.ReadingTimeMinutes, &b.SEOTitle, &b.SEODescription, &b.CreatedAt, &b.UpdatedAt)
+		err := rows.Scan(&b.ID, &b.Title, &b.Slug, &b.Excerpt, &b.CoverImageURL, &b.Tags, &b.Published, &b.PublishedAt, &b.ReadingTimeMinutes, &b.SEOTitle, &b.SEODescription, &b.CreatedAt, &b.UpdatedAt)
 		if err != nil {
 			return nil, err
 		}

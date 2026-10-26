@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -13,6 +14,8 @@ type Config struct {
 	Port        string
 	DatabaseURL string
 	JWTSecret   string
+	DBMaxConns  int
+	DBMinConns  int
 	R2          R2Config
 }
 
@@ -30,6 +33,8 @@ func Load() *Config {
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: getEnv("DATABASE_URL", "postgres://portfolio_user:portfolio_secret@localhost:5432/portfolio_db?sslmode=disable"),
 		JWTSecret:   getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
+		DBMaxConns:  getEnvInt("DB_MAX_CONNS", 25),
+		DBMinConns:  getEnvInt("DB_MIN_CONNS", 5),
 		R2: R2Config{
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
@@ -56,6 +61,15 @@ func (c *Config) Validate() error {
 func getEnv(key, fallback string) string {
 	if val := os.Getenv(key); val != "" {
 		return val
+	}
+	return fallback
+}
+
+func getEnvInt(key string, fallback int) int {
+	if val := os.Getenv(key); val != "" {
+		if n, err := strconv.Atoi(val); err == nil && n > 0 {
+			return n
+		}
 	}
 	return fallback
 }

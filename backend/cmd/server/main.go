@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"html/template"
 	"log"
 	"net/http"
 	"os"
@@ -20,12 +19,15 @@ import (
 	"portfolio/backend/internal/middleware"
 	"portfolio/backend/internal/repository/postgres"
 	"portfolio/backend/internal/service"
+	"portfolio/backend/internal/view"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
 	"github.com/google/uuid"
 )
+
+var viewEngine *view.Engine
 
 func main() {
 	cfg := config.Load()
@@ -35,8 +37,15 @@ func main() {
 
 	log.Printf("Starting Portfolio Backend Server in [%s] mode on port :%s", cfg.Environment, cfg.Port)
 
-	// Database Connection
-	db, err := postgres.NewDB(cfg.DatabaseURL)
+	// In-memory Template Engine
+	var err error
+	viewEngine, err = view.NewEngine("", cfg.Environment != "production")
+	if err != nil {
+		log.Printf("Warning: Template engine initialization error: %v", err)
+	}
+
+	// Database Connection with Tuned Pool
+	db, err := postgres.NewDB(cfg.DatabaseURL, cfg.DBMaxConns, cfg.DBMinConns)
 	if err != nil {
 		log.Printf("Warning: Database connection failed: %v", err)
 	}
@@ -216,14 +225,11 @@ func main() {
 
 	r.Route("/cms", func(r chi.Router) {
 		r.Get("/login", func(w http.ResponseWriter, r *http.Request) {
-			tmpl, err := parseTemplateFiles("cms/templates/pages/login.html")
-			if err != nil {
-				http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
+			if viewEngine != nil {
+				_ = viewEngine.RenderStandalone(w, r, "login", nil)
 				return
 			}
-			tmpl.Execute(w, map[string]interface{}{
-				"CSRFToken": middleware.GetCSRFToken(r),
-			})
+			http.Error(w, "Template engine unavailable", http.StatusInternalServerError)
 		})
 
 		r.With(middleware.LoginRateLimiter()).Post("/login", func(w http.ResponseWriter, r *http.Request) {
@@ -245,11 +251,11 @@ func main() {
 			}
 
 			if !valid {
-				tmpl, _ := parseTemplateFiles("cms/templates/pages/login.html")
-				tmpl.Execute(w, map[string]interface{}{
-					"Error":     "Email atau password salah.",
-					"CSRFToken": middleware.GetCSRFToken(r),
-				})
+				if viewEngine != nil {
+					_ = viewEngine.RenderStandalone(w, r, "login", map[string]interface{}{
+						"Error": "Email atau password salah.",
+					})
+				}
 				return
 			}
 
@@ -425,15 +431,13 @@ func main() {
 }
 
 func renderCMSTemplate(w http.ResponseWriter, r *http.Request, pageFile string, activeMenu string, data map[string]interface{}) {
-	tmpl, err := parseTemplateFiles("cms/templates/layouts/base.html", "cms/templates/pages/"+pageFile)
-	if err != nil {
-		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
+	if viewEngine != nil {
+		if err := viewEngine.RenderCMS(w, r, pageFile, activeMenu, data); err != nil {
+			log.Printf("CMS template render error: %v", err)
+		}
 		return
 	}
-	data["Title"] = strings.Title(activeMenu)
-	data["Active"] = activeMenu
-	data["CSRFToken"] = middleware.GetCSRFToken(r)
-	tmpl.ExecuteTemplate(w, "base.html", data)
+	http.Error(w, "Template engine unavailable", http.StatusInternalServerError)
 }
 
 func runMigrations(db *postgres.DB) {
@@ -555,25 +559,6 @@ func seedInitialData(ctx context.Context, db *postgres.DB) {
 		})
 		log.Println("Seeded initial blog posts for Elian Ross")
 	}
-}
-
-func parseTemplateFiles(filenames ...string) (*template.Template, error) {
-	// Try original filenames first
-	if tmpl, err := template.ParseFiles(filenames...); err == nil {
-		return tmpl, nil
-	}
-
-	// Try prefixing with backend/
-	var backendFilenames []string
-	for _, f := range filenames {
-		backendFilenames = append(backendFilenames, "backend/"+f)
-	}
-	if tmpl, err := template.ParseFiles(backendFilenames...); err == nil {
-		return tmpl, nil
-	}
-
-	// Try relative from working directory or fallback
-	return nil, fmt.Errorf("unable to locate templates: %v", filenames)
 }
 
 func slugify(text string) string {
