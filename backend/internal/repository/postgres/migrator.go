@@ -2,7 +2,7 @@ package postgres
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,7 +22,7 @@ func (db *DB) RunMigrations() {
 
 	entries, err := os.ReadDir(migrationsDir)
 	if err != nil {
-		log.Printf("Warning: Failed to read migrations directory: %v", err)
+		slog.Warn("Failed to read migrations directory", "error", err)
 		return
 	}
 
@@ -40,14 +40,14 @@ func (db *DB) RunMigrations() {
 	for _, file := range sqlFiles {
 		content, err := os.ReadFile(file)
 		if err != nil {
-			log.Printf("Warning: Failed to read migration file %s: %v", file, err)
+			slog.Warn("Failed to read migration file", "file", file, "error", err)
 			continue
 		}
 		_, err = db.Pool.Exec(ctx, string(content))
 		if err != nil {
-			log.Printf("Warning: Failed to execute migration %s: %v", file, err)
+			slog.Error("Failed to execute migration", "file", file, "error", err)
 			return
 		}
-		log.Printf("Migration executed successfully: %s", filepath.Base(file))
+		slog.Info("Migration executed successfully", "file", filepath.Base(file))
 	}
 }

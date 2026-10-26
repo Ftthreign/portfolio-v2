@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -46,9 +46,9 @@ func NewDB(databaseURL string, maxConns, minConns int) (*DB, error) {
 	}
 
 	if err := pool.Ping(ctx); err != nil {
-		log.Printf("Warning: Database ping failed: %v (App will continue in offline mode if DB is unavailable)", err)
+		slog.Warn("Database ping failed, application continuing in offline mode", "error", err)
 	} else {
-		log.Println("Successfully connected to PostgreSQL database")
+		slog.Info("Successfully connected to PostgreSQL database")
 	}
 
 	return &DB{Pool: pool}, nil

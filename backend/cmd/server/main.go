@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -27,15 +27,29 @@ import (
 func main() {
 	cfg := config.Load()
 	if err := cfg.Validate(); err != nil {
-		log.Fatalf("Configuration validation error: %v", err)
+		fmt.Fprintf(os.Stderr, "FATAL: Configuration validation error: %v\n", err)
+		os.Exit(1)
 	}
 
-	log.Printf("Starting Portfolio Backend Server in [%s] mode on port :%s", cfg.Environment, cfg.Port)
+	// Initialize Structured Logger (log/slog)
+	var logHandler slog.Handler
+	if cfg.Environment == "production" {
+		logHandler = slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})
+	} else {
+		logHandler = slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
+	}
+	logger := slog.New(logHandler)
+	slog.SetDefault(logger)
+
+	slog.Info("Starting Portfolio Backend Server",
+		"environment", cfg.Environment,
+		"port", cfg.Port,
+	)
 
 	// Database Connection with Tuned Connection Pool
 	db, err := postgres.NewDB(cfg.DatabaseURL, cfg.DBMaxConns, cfg.DBMinConns)
 	if err != nil {
-		log.Printf("Warning: Database connection failed: %v", err)
+		slog.Warn("Database connection failed", "error", err)
 	}
 	defer db.Close()
 
@@ -46,10 +60,10 @@ func main() {
 	authService := service.NewAuthService(cfg.JWTSecret)
 	r2Service, err := service.NewR2StorageService(cfg.R2)
 	if err != nil {
-		log.Printf("Warning: R2 Storage Service initialization error: %v", err)
+		slog.Warn("R2 Storage Service initialization error", "error", err)
 	} else {
 		_ = r2Service
-		log.Println("R2 Storage Service ready")
+		slog.Info("R2 Storage Service ready")
 	}
 
 	// Auto-seed admin user & initial portfolio content if empty
@@ -61,7 +75,7 @@ func main() {
 		if adminUser == nil {
 			hash, _ := authService.HashPassword("admin123")
 			_, _ = db.CreateUser(ctxSeed, adminEmail, hash)
-			log.Println("Seeded default admin user: admin@example.com / admin123")
+			slog.Info("Seeded default admin user: admin@example.com / admin123")
 		}
 		db.SeedInitialData(ctxSeed)
 	}
@@ -69,7 +83,7 @@ func main() {
 	// In-memory Template Engine
 	viewEngine, err := view.NewEngine("", cfg.Environment != "production")
 	if err != nil {
-		log.Printf("Warning: Template engine initialization error: %v", err)
+		slog.Warn("Template engine initialization error", "error", err)
 	}
 
 	// Initialize Handlers
@@ -108,11 +122,43 @@ func main() {
 		MaxAge:           300,
 	}))
 
-	// Health Check
+	// Liveness Probe (Instant response without DB ping)
+	r.Get("/livez", func(w http.ResponseWriter, r *http.Request) {
+		httphelper.RenderJSON(w, http.StatusOK, map[string]string{
+			"status": "alive",
+			"time":   time.Now().Format(time.RFC3339),
+		})
+	})
+
+	// Deep Health Check (Verifies database connectivity)
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte(fmt.Sprintf(`{"status":"ok","environment":"%s","time":"%s"}`, cfg.Environment, time.Now().Format(time.RFC3339))))
+		ctxHealth, cancelHealth := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancelHealth()
+
+		dbStatus := "connected"
+		healthy := true
+
+		if db == nil || db.Pool == nil {
+			dbStatus = "unavailable"
+			healthy = false
+		} else if err := db.Pool.Ping(ctxHealth); err != nil {
+			dbStatus = "unreachable: " + err.Error()
+			healthy = false
+		}
+
+		statusCode := http.StatusOK
+		statusText := "healthy"
+		if !healthy {
+			statusCode = http.StatusServiceUnavailable
+			statusText = "unhealthy"
+		}
+
+		httphelper.RenderJSON(w, statusCode, map[string]interface{}{
+			"status":      statusText,
+			"environment": cfg.Environment,
+			"database":    dbStatus,
+			"timestamp":   time.Now().Format(time.RFC3339),
+		})
 	})
 
 	// Public REST API Endpoints (For Astro SSR)
@@ -168,7 +214,8 @@ func main() {
 
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Server failed to listen: %v", err)
+			slog.Error("Server failed to listen", "error", err)
+			os.Exit(1)
 		}
 	}()
 
@@ -176,13 +223,14 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	<-stop
 
-	log.Println("Shutting down server gracefully...")
+	slog.Info("Shutting down server gracefully...")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	if err := server.Shutdown(ctx); err != nil {
-		log.Fatalf("Server forced shutdown: %v", err)
+		slog.Error("Server forced shutdown", "error", err)
+		os.Exit(1)
 	}
 
-	log.Println("Server stopped cleanly.")
+	slog.Info("Server stopped cleanly.")
 }

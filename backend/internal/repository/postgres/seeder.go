@@ -2,7 +2,7 @@ package postgres
 
 import (
 	"context"
-	"log"
+	"log/slog"
 
 	"portfolio/backend/internal/domain"
 )
@@ -58,7 +58,7 @@ func (db *DB) SeedInitialData(ctx context.Context) {
 			Featured:         true,
 			Published:        true,
 		})
-		log.Println("Seeded initial projects for Elian Ross")
+		slog.Info("Seeded initial projects for Elian Ross")
 	}
 
 	posts, _ := db.GetBlogPosts(ctx, false)
@@ -87,6 +87,6 @@ func (db *DB) SeedInitialData(ctx context.Context) {
 			SEOTitle:           "The Art of Micro-Interactions — Elian Ross",
 			SEODescription:     "How motion and micro-interactions improve user experience.",
 		})
-		log.Println("Seeded initial blog posts for Elian Ross")
+		slog.Info("Seeded initial blog posts for Elian Ross")
 	}
 }
