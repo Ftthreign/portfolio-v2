@@ -1,21 +1,15 @@
-# Build Stage
 FROM oven/bun:alpine AS builder
 
 WORKDIR /app
 
-# Copy dependency files
 COPY package.json bun.lockb* bun.lock* ./
 
-# Install dependencies
 RUN bun install --frozen-lockfile || bun install
 
-# Copy source code
 COPY . .
 
-# Build Astro SSR app
 RUN bun run build
 
-# Production Stage
 FROM oven/bun:alpine AS runner
 
 WORKDIR /app
