@@ -55,7 +55,7 @@ const DEFAULT_PROFILE: Profile = {
   bio: "Passionate about creating intuitive digital experiences that connect users with value.",
   email: "fadhil@example.com",
   location: "Indonesia / Remote",
-  avatar_url: "/sketch_me.png",
+  avatar_url: "/sketch_me.webp",
 };
 
 const DEFAULT_PROJECTS: Project[] = [
