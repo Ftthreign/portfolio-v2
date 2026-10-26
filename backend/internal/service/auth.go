@@ -2,12 +2,16 @@ package service
 
 import (
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
+
+// Precomputed valid bcrypt hash for constant-time comparison to prevent timing attacks
+const dummyPasswordHash = "$2a$10$wE9K.pQ3XfI/6E3UvZG9s.7J1iU4lY1nS8e5Xz0r6q4t2u1v3w5y."
 
 type AuthService struct {
 	jwtSecret string
@@ -33,6 +37,12 @@ func (s *AuthService) CheckPasswordHash(password, hash string) bool {
 	return err == nil
 }
 
+// DummyCheckPasswordHash runs a constant-time comparison to prevent user enumeration via timing attack
+func (s *AuthService) DummyCheckPasswordHash(password string) bool {
+	_ = bcrypt.CompareHashAndPassword([]byte(dummyPasswordHash), []byte(password))
+	return false
+}
+
 func (s *AuthService) GenerateToken(userID uuid.UUID, email string) (string, error) {
 	expirationTime := time.Now().Add(72 * time.Hour) // 3 days
 	claims := &Claims{
@@ -51,6 +61,10 @@ func (s *AuthService) GenerateToken(userID uuid.UUID, email string) (string, err
 func (s *AuthService) ValidateToken(tokenStr string) (*Claims, error) {
 	claims := &Claims{}
 	token, err := jwt.ParseWithClaims(tokenStr, claims, func(token *jwt.Token) (interface{}, error) {
+		// Enforce that the token signing method is HMAC to prevent algorithm confusion attacks
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+		}
 		return []byte(s.jwtSecret), nil
 	})
 	if err != nil || !token.Valid {

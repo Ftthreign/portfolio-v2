@@ -1,8 +1,12 @@
 package config
 
 import (
+	"errors"
 	"os"
+	"strings"
 )
+
+const DefaultInsecureJWTSecret = "super-secret-jwt-key-change-in-production-123456789"
 
 type Config struct {
 	Environment string
@@ -25,7 +29,7 @@ func Load() *Config {
 		Environment: getEnv("ENVIRONMENT", "development"),
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: getEnv("DATABASE_URL", "postgres://portfolio_user:portfolio_secret@localhost:5432/portfolio_db?sslmode=disable"),
-		JWTSecret:   getEnv("JWT_SECRET", "super-secret-jwt-key-change-in-production-123456789"),
+		JWTSecret:   getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
 		R2: R2Config{
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
@@ -34,6 +38,19 @@ func Load() *Config {
 			PublicURL:       os.Getenv("R2_PUBLIC_URL"),
 		},
 	}
+}
+
+// Validate ensures critical security configurations are properly set
+func (c *Config) Validate() error {
+	if c.Environment == "production" {
+		if c.JWTSecret == "" || c.JWTSecret == DefaultInsecureJWTSecret || strings.Contains(c.JWTSecret, "change-in-production") {
+			return errors.New("FATAL: JWT_SECRET must be explicitly configured with high entropy in production mode")
+		}
+		if len(c.JWTSecret) < 32 {
+			return errors.New("FATAL: JWT_SECRET must be at least 32 characters long in production mode")
+		}
+	}
+	return nil
 }
 
 func getEnv(key, fallback string) string {

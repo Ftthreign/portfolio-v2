@@ -29,6 +29,9 @@ import (
 
 func main() {
 	cfg := config.Load()
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("Configuration validation error: %v", err)
+	}
 
 	log.Printf("Starting Portfolio Backend Server in [%s] mode on port :%s", cfg.Environment, cfg.Port)
 
@@ -188,7 +191,16 @@ func main() {
 			password := r.FormValue("password")
 
 			user, err := db.GetUserByEmail(r.Context(), email)
-			if err != nil || user == nil || !authService.CheckPasswordHash(password, user.PasswordHash) {
+			var valid bool
+			if err != nil || user == nil {
+				// Run dummy bcrypt comparison to neutralize response timing discrepancy
+				authService.DummyCheckPasswordHash(password)
+				valid = false
+			} else {
+				valid = authService.CheckPasswordHash(password, user.PasswordHash)
+			}
+
+			if !valid {
 				tmpl, _ := parseTemplateFiles("cms/templates/pages/login.html")
 				tmpl.Execute(w, map[string]interface{}{"Error": "Email atau password salah."})
 				return
@@ -200,6 +212,8 @@ func main() {
 				Value:    token,
 				Path:     "/",
 				HttpOnly: true,
+				Secure:   cfg.Environment == "production",
+				SameSite: http.SameSiteLaxMode,
 				MaxAge:   86400 * 3,
 			})
 			http.Redirect(w, r, "/cms/dashboard", http.StatusSeeOther)
@@ -207,10 +221,13 @@ func main() {
 
 		r.Get("/logout", func(w http.ResponseWriter, r *http.Request) {
 			http.SetCookie(w, &http.Cookie{
-				Name:   "admin_token",
-				Value:  "",
-				Path:   "/",
-				MaxAge: -1,
+				Name:     "admin_token",
+				Value:    "",
+				Path:     "/",
+				HttpOnly: true,
+				Secure:   cfg.Environment == "production",
+				SameSite: http.SameSiteLaxMode,
+				MaxAge:   -1,
 			})
 			http.Redirect(w, r, "/cms/login", http.StatusSeeOther)
 		})
