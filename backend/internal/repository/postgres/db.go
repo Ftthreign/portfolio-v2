@@ -2,11 +2,17 @@ package postgres
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+var (
+	ErrDatabaseUnavailable = errors.New("database connection unavailable")
+	ErrNotFound            = errors.New("record not found")
 )
 
 type DB struct {

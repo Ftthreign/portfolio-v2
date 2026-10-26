@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 	"time"
@@ -370,24 +372,41 @@ func renderCMSTemplate(w http.ResponseWriter, pageFile string, activeMenu string
 }
 
 func runMigrations(db *postgres.DB) {
-	migrationBytes, err := os.ReadFile("migrations/00001_init.sql")
-	if err != nil {
-		migrationBytes, err = os.ReadFile("backend/migrations/00001_init.sql")
+	migrationsDir := "migrations"
+	if _, err := os.Stat(migrationsDir); os.IsNotExist(err) {
+		migrationsDir = "backend/migrations"
 	}
+
+	entries, err := os.ReadDir(migrationsDir)
 	if err != nil {
-		log.Printf("Warning: Failed to read migration file: %v", err)
+		log.Printf("Warning: Failed to read migrations directory: %v", err)
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	var sqlFiles []string
+	for _, entry := range entries {
+		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".sql") {
+			sqlFiles = append(sqlFiles, filepath.Join(migrationsDir, entry.Name()))
+		}
+	}
+	sort.Strings(sqlFiles)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	_, err = db.Pool.Exec(ctx, string(migrationBytes))
-	if err != nil {
-		log.Printf("Warning: Failed to execute database migrations: %v", err)
-		return
+	for _, file := range sqlFiles {
+		content, err := os.ReadFile(file)
+		if err != nil {
+			log.Printf("Warning: Failed to read migration file %s: %v", file, err)
+			continue
+		}
+		_, err = db.Pool.Exec(ctx, string(content))
+		if err != nil {
+			log.Printf("Warning: Failed to execute migration %s: %v", file, err)
+			return
+		}
+		log.Printf("Migration executed successfully: %s", filepath.Base(file))
 	}
-	log.Println("Database migrations executed successfully!")
 }
 
 func seedInitialData(ctx context.Context, db *postgres.DB) {

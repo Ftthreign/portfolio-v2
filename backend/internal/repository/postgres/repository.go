@@ -8,10 +8,12 @@ import (
 	"github.com/google/uuid"
 )
 
+const ProfileSingletonID = "00000000-0000-0000-0000-000000000001"
+
 // User Methods
 func (db *DB) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
 	if db.Pool == nil {
-		return nil, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	user := &domain.User{}
 	query := `SELECT id, email, password_hash, created_at FROM users WHERE email = $1`
@@ -24,7 +26,7 @@ func (db *DB) GetUserByEmail(ctx context.Context, email string) (*domain.User, e
 
 func (db *DB) CreateUser(ctx context.Context, email, passwordHash string) (*domain.User, error) {
 	if db.Pool == nil {
-		return &domain.User{ID: uuid.New(), Email: email}, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	user := &domain.User{}
 	query := `INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email, password_hash, created_at`
@@ -38,24 +40,24 @@ func (db *DB) CreateUser(ctx context.Context, email, passwordHash string) (*doma
 // Profile & Social Links
 func (db *DB) GetProfile(ctx context.Context) (*domain.Profile, error) {
 	if db.Pool == nil {
-		return &domain.Profile{Name: "Ftthreign", Tagline: "Fullstack Engineer", Bio: "Crafting clean systems."}, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	p := &domain.Profile{}
-	query := `SELECT id, name, tagline, bio, COALESCE(avatar_url, ''), COALESCE(resume_url, ''), COALESCE(email, ''), COALESCE(location, ''), updated_at FROM profile LIMIT 1`
+	query := `SELECT id, name, tagline, bio, COALESCE(avatar_url, ''), COALESCE(resume_url, ''), COALESCE(email, ''), COALESCE(location, ''), updated_at FROM profile ORDER BY (id = '00000000-0000-0000-0000-000000000001') DESC, updated_at DESC LIMIT 1`
 	err := db.Pool.QueryRow(ctx, query).Scan(&p.ID, &p.Name, &p.Tagline, &p.Bio, &p.AvatarURL, &p.ResumeURL, &p.Email, &p.Location, &p.UpdatedAt)
 	if err != nil {
-		return &domain.Profile{Name: "Ftthreign", Tagline: "Fullstack Engineer", Bio: "Crafting clean systems."}, nil
+		return nil, err
 	}
 	return p, nil
 }
 
 func (db *DB) UpsertProfile(ctx context.Context, p *domain.Profile) error {
 	if db.Pool == nil {
-		return nil
+		return ErrDatabaseUnavailable
 	}
 	query := `
 		INSERT INTO profile (id, name, tagline, bio, avatar_url, resume_url, email, location, updated_at)
-		VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, NOW())
+		VALUES ('00000000-0000-0000-0000-000000000001', $1, $2, $3, $4, $5, $6, $7, NOW())
 		ON CONFLICT (id) DO UPDATE SET
 			name = EXCLUDED.name,
 			tagline = EXCLUDED.tagline,
@@ -73,7 +75,7 @@ func (db *DB) UpsertProfile(ctx context.Context, p *domain.Profile) error {
 // Projects
 func (db *DB) GetProjects(ctx context.Context, publishedOnly bool) ([]domain.Project, error) {
 	if db.Pool == nil {
-		return []domain.Project{}, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects`
 	if publishedOnly {
@@ -101,7 +103,7 @@ func (db *DB) GetProjects(ctx context.Context, publishedOnly bool) ([]domain.Pro
 
 func (db *DB) GetProjectBySlug(ctx context.Context, slug string) (*domain.Project, error) {
 	if db.Pool == nil {
-		return nil, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	p := &domain.Project{}
 	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects WHERE slug = $1`
@@ -114,25 +116,61 @@ func (db *DB) GetProjectBySlug(ctx context.Context, slug string) (*domain.Projec
 
 func (db *DB) CreateProject(ctx context.Context, p *domain.Project) error {
 	if db.Pool == nil {
-		return nil
+		return ErrDatabaseUnavailable
 	}
 	query := `INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, repo_url, live_url, featured, published, order_index) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`
 	_, err := db.Pool.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex)
 	return err
 }
 
+func (db *DB) UpdateProject(ctx context.Context, p *domain.Project) error {
+	if db.Pool == nil {
+		return ErrDatabaseUnavailable
+	}
+	query := `
+		UPDATE projects SET
+			title = $1,
+			slug = $2,
+			short_description = $3,
+			full_description = $4,
+			cover_image_url = $5,
+			tech_stack = $6,
+			repo_url = $7,
+			live_url = $8,
+			featured = $9,
+			published = $10,
+			order_index = $11,
+			updated_at = NOW()
+		WHERE id = $12
+	`
+	tag, err := db.Pool.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex, p.ID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func (db *DB) DeleteProject(ctx context.Context, id uuid.UUID) error {
 	if db.Pool == nil {
-		return nil
+		return ErrDatabaseUnavailable
 	}
-	_, err := db.Pool.Exec(ctx, `DELETE FROM projects WHERE id = $1`, id)
-	return err
+	tag, err := db.Pool.Exec(ctx, `DELETE FROM projects WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // Blog Posts
 func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool) ([]domain.BlogPost, error) {
 	if db.Pool == nil {
-		return []domain.BlogPost{}, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	query := `SELECT id, title, slug, COALESCE(excerpt, ''), content, COALESCE(cover_image_url, ''), tags, published, published_at, reading_time_minutes, COALESCE(seo_title, ''), COALESCE(seo_description, ''), created_at, updated_at FROM blog_posts`
 	if publishedOnly {
@@ -160,7 +198,7 @@ func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool) ([]domain.Bl
 
 func (db *DB) GetBlogPostBySlug(ctx context.Context, slug string) (*domain.BlogPost, error) {
 	if db.Pool == nil {
-		return nil, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	b := &domain.BlogPost{}
 	query := `SELECT id, title, slug, COALESCE(excerpt, ''), content, COALESCE(cover_image_url, ''), tags, published, published_at, reading_time_minutes, COALESCE(seo_title, ''), COALESCE(seo_description, ''), created_at, updated_at FROM blog_posts WHERE slug = $1`
@@ -173,25 +211,60 @@ func (db *DB) GetBlogPostBySlug(ctx context.Context, slug string) (*domain.BlogP
 
 func (db *DB) CreateBlogPost(ctx context.Context, b *domain.BlogPost) error {
 	if db.Pool == nil {
-		return nil
+		return ErrDatabaseUnavailable
 	}
 	query := `INSERT INTO blog_posts (title, slug, excerpt, content, cover_image_url, tags, published, reading_time_minutes, seo_title, seo_description) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`
 	_, err := db.Pool.Exec(ctx, query, b.Title, b.Slug, b.Excerpt, b.Content, b.CoverImageURL, b.Tags, b.Published, b.ReadingTimeMinutes, b.SEOTitle, b.SEODescription)
 	return err
 }
 
+func (db *DB) UpdateBlogPost(ctx context.Context, b *domain.BlogPost) error {
+	if db.Pool == nil {
+		return ErrDatabaseUnavailable
+	}
+	query := `
+		UPDATE blog_posts SET
+			title = $1,
+			slug = $2,
+			excerpt = $3,
+			content = $4,
+			cover_image_url = $5,
+			tags = $6,
+			published = $7,
+			reading_time_minutes = $8,
+			seo_title = $9,
+			seo_description = $10,
+			updated_at = NOW()
+		WHERE id = $11
+	`
+	tag, err := db.Pool.Exec(ctx, query, b.Title, b.Slug, b.Excerpt, b.Content, b.CoverImageURL, b.Tags, b.Published, b.ReadingTimeMinutes, b.SEOTitle, b.SEODescription, b.ID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func (db *DB) DeleteBlogPost(ctx context.Context, id uuid.UUID) error {
 	if db.Pool == nil {
-		return nil
+		return ErrDatabaseUnavailable
 	}
-	_, err := db.Pool.Exec(ctx, `DELETE FROM blog_posts WHERE id = $1`, id)
-	return err
+	tag, err := db.Pool.Exec(ctx, `DELETE FROM blog_posts WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // Contact Messages
 func (db *DB) SaveContactMessage(ctx context.Context, msg *domain.ContactMessage) error {
 	if db.Pool == nil {
-		return nil
+		return ErrDatabaseUnavailable
 	}
 	query := `INSERT INTO contact_messages (name, email, subject, message) VALUES ($1, $2, $3, $4)`
 	_, err := db.Pool.Exec(ctx, query, msg.Name, msg.Email, msg.Subject, msg.Message)
@@ -200,7 +273,7 @@ func (db *DB) SaveContactMessage(ctx context.Context, msg *domain.ContactMessage
 
 func (db *DB) GetContactMessages(ctx context.Context) ([]domain.ContactMessage, error) {
 	if db.Pool == nil {
-		return []domain.ContactMessage{}, nil
+		return nil, ErrDatabaseUnavailable
 	}
 	query := `SELECT id, name, email, COALESCE(subject, ''), message, read, created_at FROM contact_messages ORDER BY created_at DESC`
 	rows, err := db.Pool.Query(ctx, query)
@@ -219,4 +292,19 @@ func (db *DB) GetContactMessages(ctx context.Context) ([]domain.ContactMessage, 
 		list = append(list, m)
 	}
 	return list, nil
+}
+
+func (db *DB) MarkContactMessageAsRead(ctx context.Context, id uuid.UUID) error {
+	if db.Pool == nil {
+		return ErrDatabaseUnavailable
+	}
+	query := `UPDATE contact_messages SET read = true WHERE id = $1`
+	tag, err := db.Pool.Exec(ctx, query, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
