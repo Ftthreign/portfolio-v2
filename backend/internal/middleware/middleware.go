@@ -17,12 +17,10 @@ func JWTMiddleware(authService *service.AuthService) func(http.Handler) http.Han
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var tokenStr string
 
-			// Check Cookie first (for HTMX CMS)
 			cookie, err := r.Cookie("admin_token")
 			if err == nil && cookie.Value != "" {
 				tokenStr = cookie.Value
 			} else {
-				// Check Authorization Header (for API)
 				authHeader := r.Header.Get("Authorization")
 				if strings.HasPrefix(authHeader, "Bearer ") {
 					tokenStr = strings.TrimPrefix(authHeader, "Bearer ")
@@ -30,13 +28,13 @@ func JWTMiddleware(authService *service.AuthService) func(http.Handler) http.Han
 			}
 
 			if tokenStr == "" {
-				http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+				handleUnauthorized(w, r)
 				return
 			}
 
 			claims, err := authService.ValidateToken(tokenStr)
 			if err != nil {
-				http.Error(w, `{"error":"unauthorized"}`, http.StatusUnauthorized)
+				handleUnauthorized(w, r)
 				return
 			}
 
@@ -44,4 +42,14 @@ func JWTMiddleware(authService *service.AuthService) func(http.Handler) http.Han
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
+}
+
+func handleUnauthorized(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/cms") && !strings.Contains(r.Header.Get("Accept"), "application/json") {
+		http.Redirect(w, r, "/cms/login", http.StatusSeeOther)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusUnauthorized)
+	_, _ = w.Write([]byte(`{"error":"unauthorized"}`))
 }

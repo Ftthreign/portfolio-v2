@@ -37,6 +37,7 @@
                 </td>
                 <td>
                     <form action="/cms/projects/delete" method="POST" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus proyek ini?')">
+                        <input type="hidden" name="csrf_token" value="{{ $.CSRFToken }}">
                         <input type="hidden" name="id" value="{{ .ID }}">
                         <button type="submit" style="background: transparent; color: #ba1a1a; border: none; font-size: 0.8rem; font-weight: 600; cursor: pointer;">Hapus</button>
                     </form>
@@ -60,6 +61,7 @@
         </div>
 
         <form action="/cms/projects/save" method="POST" onsubmit="syncQuillContent()">
+            <input type="hidden" name="csrf_token" value="{{ .CSRFToken }}">
             <label>Judul Proyek</label>
             <input type="text" name="title" required placeholder="Contoh: E-Commerce Platform">
 

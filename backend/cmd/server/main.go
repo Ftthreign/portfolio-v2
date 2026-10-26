@@ -78,11 +78,23 @@ func main() {
 	r.Use(chimiddleware.RealIP)
 	r.Use(chimiddleware.Logger)
 	r.Use(chimiddleware.Recoverer)
+	r.Use(middleware.SecurityHeaders)
+	r.Use(middleware.CSRFMiddleware(cfg.Environment == "production"))
 	r.Use(chimiddleware.Timeout(60 * time.Second))
 
-	// CORS Configuration
+	// CORS Configuration (Strict Origins - No dangerous wildcards)
+	allowedOrigins := []string{
+		"http://localhost:4321",
+		"http://localhost:3000",
+		"http://localhost:8080",
+		"https://*.my-ftthreign.my.id",
+	}
+	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
+		allowedOrigins = splitComma(envOrigins)
+	}
+
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   []string{"http://localhost:4321", "http://localhost:3000", "http://localhost:8080", "https://*.my-ftthreign.my.id", "https://*.my.id"},
+		AllowedOrigins:   allowedOrigins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "HX-Request", "HX-Target", "HX-Current-URL"},
 		ExposedHeaders:   []string{"Link", "HX-Redirect", "HX-Refresh"},
@@ -182,7 +194,9 @@ func main() {
 				http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
 				return
 			}
-			tmpl.Execute(w, nil)
+			tmpl.Execute(w, map[string]interface{}{
+				"CSRFToken": middleware.GetCSRFToken(r),
+			})
 		})
 
 		r.Post("/login", func(w http.ResponseWriter, r *http.Request) {
@@ -202,7 +216,10 @@ func main() {
 
 			if !valid {
 				tmpl, _ := parseTemplateFiles("cms/templates/pages/login.html")
-				tmpl.Execute(w, map[string]interface{}{"Error": "Email atau password salah."})
+				tmpl.Execute(w, map[string]interface{}{
+					"Error":     "Email atau password salah.",
+					"CSRFToken": middleware.GetCSRFToken(r),
+				})
 				return
 			}
 
@@ -245,7 +262,7 @@ func main() {
 				posts, _ := db.GetBlogPosts(r.Context(), false)
 				messages, _ := db.GetContactMessages(r.Context())
 
-				renderCMSTemplate(w, "dashboard.html", "dashboard", map[string]interface{}{
+				renderCMSTemplate(w, r, "dashboard.html", "dashboard", map[string]interface{}{
 					"ProjectCount": len(projects),
 					"BlogCount":    len(posts),
 					"MessageCount": len(messages),
@@ -254,7 +271,7 @@ func main() {
 
 			r.Get("/projects", func(w http.ResponseWriter, r *http.Request) {
 				projects, _ := db.GetProjects(r.Context(), false)
-				renderCMSTemplate(w, "projects.html", "projects", map[string]interface{}{
+				renderCMSTemplate(w, r, "projects.html", "projects", map[string]interface{}{
 					"Projects": projects,
 				})
 			})
@@ -299,7 +316,7 @@ func main() {
 
 			r.Get("/blog", func(w http.ResponseWriter, r *http.Request) {
 				posts, _ := db.GetBlogPosts(r.Context(), false)
-				renderCMSTemplate(w, "blog.html", "blog", map[string]interface{}{
+				renderCMSTemplate(w, r, "blog.html", "blog", map[string]interface{}{
 					"BlogPosts": posts,
 				})
 			})
@@ -341,7 +358,7 @@ func main() {
 
 			r.Get("/messages", func(w http.ResponseWriter, r *http.Request) {
 				messages, _ := db.GetContactMessages(r.Context())
-				renderCMSTemplate(w, "messages.html", "messages", map[string]interface{}{
+				renderCMSTemplate(w, r, "messages.html", "messages", map[string]interface{}{
 					"Messages": messages,
 				})
 			})
@@ -377,7 +394,7 @@ func main() {
 	log.Println("Server stopped cleanly.")
 }
 
-func renderCMSTemplate(w http.ResponseWriter, pageFile string, activeMenu string, data map[string]interface{}) {
+func renderCMSTemplate(w http.ResponseWriter, r *http.Request, pageFile string, activeMenu string, data map[string]interface{}) {
 	tmpl, err := parseTemplateFiles("cms/templates/layouts/base.html", "cms/templates/pages/"+pageFile)
 	if err != nil {
 		http.Error(w, "Template error: "+err.Error(), http.StatusInternalServerError)
@@ -385,6 +402,7 @@ func renderCMSTemplate(w http.ResponseWriter, pageFile string, activeMenu string
 	}
 	data["Title"] = strings.Title(activeMenu)
 	data["Active"] = activeMenu
+	data["CSRFToken"] = middleware.GetCSRFToken(r)
 	tmpl.ExecuteTemplate(w, "base.html", data)
 }
 
