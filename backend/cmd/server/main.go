@@ -172,22 +172,49 @@ func main() {
 			renderJSON(w, post)
 		})
 
-		r.Post("/contact", func(w http.ResponseWriter, r *http.Request) {
+		r.With(middleware.ContactRateLimiter()).Post("/contact", func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			var msg domain.ContactMessage
-			if err := parseJSON(r, &msg); err != nil {
-				http.Error(w, `{"error":"invalid input"}`, http.StatusBadRequest)
+			if err := parseJSON(w, r, &msg); err != nil {
+				http.Error(w, `{"error":"invalid input: payload too large or invalid json"}`, http.StatusBadRequest)
 				return
 			}
-			_ = db.SaveContactMessage(r.Context(), &msg)
+
+			// Sanitize input fields
+			msg.Name = service.SanitizePlainText(msg.Name)
+			msg.Subject = service.SanitizePlainText(msg.Subject)
+			msg.Message = service.SanitizePlainText(msg.Message)
+			msg.Email = strings.TrimSpace(msg.Email)
+
+			// Validate mandatory fields
+			if msg.Name == "" || msg.Email == "" || msg.Message == "" {
+				http.Error(w, `{"error":"nama, email, dan pesan wajib diisi"}`, http.StatusBadRequest)
+				return
+			}
+
+			// Validate email format
+			if !service.IsValidEmail(msg.Email) {
+				http.Error(w, `{"error":"format email tidak valid"}`, http.StatusBadRequest)
+				return
+			}
+
+			// Validate input lengths against DoS
+			if len(msg.Name) > 100 || len(msg.Subject) > 200 || len(msg.Message) > 5000 {
+				http.Error(w, `{"error":"karakter input melebihi batas maksimal"}`, http.StatusBadRequest)
+				return
+			}
+
+			if err := db.SaveContactMessage(r.Context(), &msg); err != nil {
+				http.Error(w, `{"error":"gagal menyimpan pesan"}`, http.StatusInternalServerError)
+				return
+			}
+
 			w.WriteHeader(http.StatusCreated)
 			w.Write([]byte(`{"success":true,"message":"Pesan Anda berhasil diterima"}`))
 		})
 	})
 
-	// CMS Router Group
 	r.Route("/cms", func(r chi.Router) {
-		// Login GET & POST
 		r.Get("/login", func(w http.ResponseWriter, r *http.Request) {
 			tmpl, err := parseTemplateFiles("cms/templates/pages/login.html")
 			if err != nil {
@@ -199,15 +226,18 @@ func main() {
 			})
 		})
 
-		r.Post("/login", func(w http.ResponseWriter, r *http.Request) {
-			r.ParseForm()
+		r.With(middleware.LoginRateLimiter()).Post("/login", func(w http.ResponseWriter, r *http.Request) {
+			r.Body = http.MaxBytesReader(w, r.Body, 1048576) // 1MB payload limit
+			if err := r.ParseForm(); err != nil {
+				http.Error(w, "Bad request", http.StatusBadRequest)
+				return
+			}
 			email := r.FormValue("email")
 			password := r.FormValue("password")
 
 			user, err := db.GetUserByEmail(r.Context(), email)
 			var valid bool
 			if err != nil || user == nil {
-				// Run dummy bcrypt comparison to neutralize response timing discrepancy
 				authService.DummyCheckPasswordHash(password)
 				valid = false
 			} else {
@@ -575,7 +605,8 @@ func calculateReadingTime(content string) int {
 	return minutes
 }
 
-func parseJSON(r *http.Request, v interface{}) error {
+func parseJSON(w http.ResponseWriter, r *http.Request, v interface{}) error {
+	r.Body = http.MaxBytesReader(w, r.Body, 1048576)
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
