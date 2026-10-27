@@ -88,3 +88,29 @@ VALUES
     'How motion and micro-interactions improve user experience.'
 )
 ON CONFLICT (slug) DO NOTHING;
+
+-- Seed Social Links
+INSERT INTO social_links (id, platform, url, icon, order_index)
+VALUES
+(
+    '00000000-0000-0000-0000-000000000011',
+    'GitHub',
+    'https://github.com/Ftthreign',
+    'github',
+    1
+),
+(
+    '00000000-0000-0000-0000-000000000012',
+    'LinkedIn',
+    'https://www.linkedin.com/in/fadhil-abdul-fattah',
+    'linkedin',
+    2
+),
+(
+    '00000000-0000-0000-0000-000000000013',
+    'Instagram',
+    'https://instagram.com/fadhil_fattah',
+    'instagram',
+    3
+)
+ON CONFLICT (id) DO NOTHING;

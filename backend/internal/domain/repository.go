@@ -62,6 +62,14 @@ type ExperienceRepository interface {
 	DeleteExperience(ctx context.Context, id uuid.UUID) error
 }
 
+type SocialLinkRepository interface {
+	GetSocialLinks(ctx context.Context) ([]SocialLink, error)
+	GetSocialLinkByID(ctx context.Context, id uuid.UUID) (*SocialLink, error)
+	CreateSocialLink(ctx context.Context, link *SocialLink) error
+	UpdateSocialLink(ctx context.Context, link *SocialLink) error
+	DeleteSocialLink(ctx context.Context, id uuid.UUID) error
+}
+
 type Repository interface {
 	UserRepository
 	ProfileRepository
@@ -70,5 +78,6 @@ type Repository interface {
 	ContactRepository
 	SkillRepository
 	ExperienceRepository
+	SocialLinkRepository
 }
 

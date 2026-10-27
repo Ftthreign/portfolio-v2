@@ -1,4 +1,6 @@
 ---
+import { fetchSocialLinks } from '../services/api';
+
 const pathname = new URL(Astro.request.url).pathname;
 
 const navItems = [
@@ -6,16 +8,11 @@ const navItems = [
   { name: 'About', href: '/about', num: '02' },
   { name: 'Projects', href: '/projects', num: '03' },
   { name: 'Services', href: '/services', num: '04' },
-  { name: 'Certificate', href: '/certificate', num: '05' },
-  { name: 'Blog', href: '/blog', num: '06' },
-  { name: 'Contact', href: '/contact', num: '07' },
+  { name: 'Blog', href: '/blog', num: '05' },
+  { name: 'Contact', href: '/contact', num: '06' },
 ];
 
-const socialLinks = [
-  { name: 'GitHub', href: 'https://github.com' },
-  { name: 'LinkedIn', href: 'https://linkedin.com' },
-  { name: 'Instagram', href: 'https://instagram.com' },
-];
+const socialLinks = await fetchSocialLinks();
 ---
 
 <header id="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center transition-all duration-500 pointer-events-none">
@@ -135,12 +132,12 @@ const socialLinks = [
         <div class="flex flex-wrap gap-3">
           {socialLinks.map((s) => (
             <a
-              href={s.href}
+              href={s.url}
               target="_blank"
               rel="noopener noreferrer"
               class="px-4 py-2 rounded-full bg-slate-900/80 dark:bg-white/80 border border-slate-700/40 text-xs font-medium text-white dark:text-slate-900 hover:opacity-80 transition-all duration-200 font-hero-sans"
             >
-              {s.name} ↗
+              {s.platform} ↗
             </a>
           ))}
         </div>

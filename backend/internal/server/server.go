@@ -153,7 +153,17 @@ func New(cfg *config.Config) (*Server, error) {
 		r.Get("/experiences", apiHandler.GetExperiences)
 		r.Get("/blog", apiHandler.GetBlogPosts)
 		r.Get("/blog/{slug}", apiHandler.GetBlogPostBySlug)
+		r.Get("/socials", apiHandler.GetSocialLinks)
+		r.Get("/socials/{id}", apiHandler.GetSocialLinkByID)
 		r.With(middleware.ContactRateLimiter()).Post("/contact", apiHandler.SubmitContactMessage)
+
+		// Protected Social Links Admin Mutation endpoints
+		r.Group(func(admin chi.Router) {
+			admin.Use(middleware.JWTMiddleware(authService))
+			admin.Post("/socials", apiHandler.CreateSocialLink)
+			admin.Put("/socials/{id}", apiHandler.UpdateSocialLink)
+			admin.Delete("/socials/{id}", apiHandler.DeleteSocialLink)
+		})
 	})
 
 	// CMS Router Group

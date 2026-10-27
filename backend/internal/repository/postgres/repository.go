@@ -13,4 +13,5 @@ var (
 	_ domain.ContactRepository = (*DB)(nil)
 	_ domain.SkillRepository      = (*DB)(nil)
 	_ domain.ExperienceRepository = (*DB)(nil)
+	_ domain.SocialLinkRepository = (*DB)(nil)
 )

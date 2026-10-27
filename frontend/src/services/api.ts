@@ -85,8 +85,52 @@ export interface ContactMessageResponse {
   message: string;
 }
 
+export interface SocialLink {
+  id?: string;
+  platform: string;
+  url: string;
+  icon?: string;
+  order_index?: number;
+}
+
+const defaultSocialLinks: SocialLink[] = [
+  { platform: 'GitHub', url: 'https://github.com/Ftthreign', icon: 'github', order_index: 1 },
+  { platform: 'LinkedIn', url: 'https://linkedin.com/in/fadhil-fattah', icon: 'linkedin', order_index: 2 },
+  { platform: 'Instagram', url: 'https://instagram.com/ftthreign', icon: 'instagram', order_index: 3 },
+];
+
+export async function fetchSocialLinks(): Promise<SocialLink[]> {
+  try {
+    const data = await http.get<SocialLink[]>('/api/v1/socials');
+    return Array.isArray(data) && data.length > 0 ? data : defaultSocialLinks;
+  } catch {
+    return defaultSocialLinks;
+  }
+}
+
+export async function createSocialLink(payload: SocialLink): Promise<SocialLink> {
+  return http.post<SocialLink>('/api/v1/socials', payload);
+}
+
+export async function updateSocialLink(id: string, payload: SocialLink): Promise<SocialLink> {
+  return http.put<SocialLink>(`/api/v1/socials/${encodeURIComponent(id)}`, payload);
+}
+
+export async function deleteSocialLink(id: string): Promise<void> {
+  return http.delete<void>(`/api/v1/socials/${encodeURIComponent(id)}`);
+}
+
 export async function fetchProfile(): Promise<Profile> {
-  return http.get<Profile>('/api/v1/profile');
+  try {
+    return await http.get<Profile>('/api/v1/profile');
+  } catch {
+    return {
+      name: "Ftthreign",
+      tagline: "Product Designer & Fullstack Engineer",
+      bio: "Passionate about creating intuitive digital experiences that connect users with value.",
+      location: "Indonesia / Remote",
+    };
+  }
 }
 
 export async function fetchProjects(): Promise<Project[]> {
