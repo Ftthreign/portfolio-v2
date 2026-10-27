@@ -5,7 +5,7 @@ import { fetchProfile } from '../services/api';
 const profile = await fetchProfile();
 ---
 
-<BaseLayout title="Contact & Consultation — Elian Ross" description="Get in touch with Elian Ross for product design, design systems, and consulting inquiries.">
+<BaseLayout title={`Contact & Consultation — ${profile.name}`} description={`Get in touch with ${profile.name} for software engineering, web application development, and consulting inquiries.`}>
   <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
       <!-- Left Info Column -->
@@ -125,6 +125,8 @@ const profile = await fetchProfile();
   </section>
 
   <script>
+    import { sendContactMessage } from '../services/api';
+
     const form = document.getElementById('contact-form') as HTMLFormElement;
     const toast = document.getElementById('form-toast') as HTMLElement;
     const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
@@ -137,28 +139,18 @@ const profile = await fetchProfile();
 
         const formData = new FormData(form);
         const payload = {
-          name: formData.get('name'),
-          email: formData.get('email'),
-          subject: formData.get('subject'),
-          message: formData.get('message'),
+          name: String(formData.get('name') || ''),
+          email: String(formData.get('email') || ''),
+          subject: String(formData.get('subject') || ''),
+          message: String(formData.get('message') || ''),
         };
 
         try {
-          const apiBase = window.location.hostname === 'localhost' ? 'http://localhost:8080' : '';
-          const res = await fetch(`${apiBase}/api/v1/contact`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
+          await sendContactMessage(payload);
 
-          if (res.ok) {
-            toast.className = 'p-4 rounded-xl text-sm font-medium text-center bg-emerald-50 text-emerald-800 border border-emerald-200 block';
-            toast.innerText = 'Thank you! Your message has been sent successfully.';
-            form.reset();
-          } else {
-            const errData = await res.json().catch(() => ({}));
-            throw new Error(errData.error || 'Gagal mengirim pesan');
-          }
+          toast.className = 'p-4 rounded-xl text-sm font-medium text-center bg-emerald-50 text-emerald-800 border border-emerald-200 block';
+          toast.innerText = 'Thank you! Your message has been sent successfully.';
+          form.reset();
         } catch (err: any) {
           toast.className = 'p-4 rounded-xl text-sm font-medium text-center bg-red-50 text-red-800 border border-red-200 block';
           toast.innerText = err?.message || 'Gagal mengirim pesan. Silakan coba kembali nanti.';
