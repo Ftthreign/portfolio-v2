@@ -3,13 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { fetchProjects, fetchProjectBySlug } from '../../services/api';
 
-export async function getStaticPaths() {
-  const projects = await fetchProjects();
-  return projects.map((p) => ({
-    params: { slug: p.slug },
-  }));
-}
-
 const { slug } = Astro.params;
 const projects = await fetchProjects();
 const project = await fetchProjectBySlug(slug as string);
