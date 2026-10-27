@@ -145,16 +145,55 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
         class="solar-orbit-stage absolute inset-0 flex items-center justify-center scale-[0.52] sm:scale-[0.72] lg:scale-100 origin-center style-[will-change:transform]"
       >
 
-        <div id="solar-sun-core" class="solar-sun relative z-30 flex flex-col items-center justify-center text-center group cursor-pointer pointer-events-auto" title="Click to Resume Orbit Rotation">
-          <div class="absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full bg-governor-bay-600/25 blur-3xl animate-pulse pointer-events-none"></div>
-          <div class="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-amber-400/20 blur-xl animate-ping pointer-events-none" style="animation-duration: 4s;"></div>
+        <!-- Sun / Quantum Core Centerpiece -->
+        <div
+          id="solar-sun-core"
+          class="solar-sun relative z-30 flex flex-col items-center justify-center text-center group cursor-pointer pointer-events-auto select-none"
+          title="Click to Reset / Resume Orbit Rotation"
+          role="button"
+          tabindex="0"
+          aria-label="Orbit Core Controller"
+        >
+          <!-- Zero-Cost GPU Aura: Native CSS Radial Gradient without expensive blur() passes -->
+          <div
+            class="absolute w-44 h-44 sm:w-64 sm:h-64 rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.35)_0%,rgba(245,158,11,0.15)_45%,transparent_70%)] pointer-events-none will-change-[opacity] animate-pulse"
+          ></div>
 
-          <div class="w-32 h-32 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-indigo-600 via-governor-bay-600 to-amber-500 p-0.5 shadow-2xl dark:shadow-[0_0_80px_rgba(79,70,229,0.8)] group-hover:scale-110 transition-transform duration-500">
-            <div class="w-full h-full rounded-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 text-slate-900 dark:text-white">
-              <span id="solar-sun-icon" class="text-3xl sm:text-5xl mb-1">☀️</span>
-              <img id="solar-sun-logo" src="" alt="Selected Stack" class="w-10 h-10 sm:w-12 sm:h-12 object-contain hidden mb-1" />
-              <span id="solar-sun-title" class="font-hero-serif italic font-bold text-xs sm:text-base text-governor-bay-600 dark:amber-300 leading-tight">Fullstack Core</span>
-              <span id="solar-sun-count" class="font-mono text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">{totalSkillsCount} Planets</span>
+          <!-- Gyroscopic Astrolabe Ring (GPU accelerated composite rotation) -->
+          <div
+            class="core-gyro-ring absolute w-36 h-36 sm:w-52 sm:h-52 rounded-full border border-dashed border-governor-bay-400/35 dark:border-governor-bay-400/25 pointer-events-none"
+          ></div>
+
+          <!-- Main Core Sphere Container -->
+          <div
+            class="w-32 h-32 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-indigo-600 via-governor-bay-600 to-amber-500 p-0.5 shadow-2xl dark:shadow-[0_0_60px_rgba(79,70,229,0.5)] group-hover:scale-105 group-hover:shadow-[0_0_75px_rgba(79,70,229,0.7)] transition-all duration-500"
+          >
+            <!-- Core Inner Surface: Solid high-opacity for mobile, backdrop-blur progressively for sm+ -->
+            <div
+              class="w-full h-full rounded-full bg-white/95 dark:bg-slate-950/95 sm:backdrop-blur-xl flex flex-col items-center justify-center p-3 sm:p-4 text-slate-900 dark:text-white relative overflow-hidden border border-white/40 dark:border-slate-800/60 shadow-inner"
+            >
+              <!-- Ambient Micro-Reticle Center -->
+              <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.1)_0,transparent_70%)] pointer-events-none"
+              ></div>
+
+              <!-- Core Label -->
+              <span
+                id="solar-sun-title"
+                class="font-hero-serif italic font-bold text-xs sm:text-sm text-governor-bay-600 dark:text-amber-300 leading-tight max-w-[110px] sm:max-w-[130px] truncate"
+              >
+                Skills Core
+              </span>
+
+              <!-- Telemetry Status Dot & Planet Count -->
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span
+                  id="solar-sun-count"
+                  class="font-mono text-[9px] sm:text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-wider"
+                >
+                  {totalSkillsCount} Planets
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -276,10 +315,29 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
     animation: spin-ccw 45s linear infinite;
   }
 
+  @keyframes core-spin-cw {
+    from { transform: rotate(0deg) translateZ(0); }
+    to   { transform: rotate(360deg) translateZ(0); }
+  }
+  .core-gyro-ring {
+    animation: core-spin-cw 40s linear infinite;
+    will-change: transform;
+    contain: strict;
+  }
+
   /* Active Click Focus Planet Glow */
   .solar-planet-node.active-planet .planet-icon {
     transform: scale(1.5) !important;
     filter: drop-shadow(0 0 16px rgba(37, 99, 235, 0.95)) brightness(1.2) !important;
+  }
+
+  /* Battery Saver & Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-spin-cw,
+    .orbit-spin-ccw,
+    .core-gyro-ring {
+      animation: none !important;
+    }
   }
 </style>
 

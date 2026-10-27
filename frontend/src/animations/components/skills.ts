@@ -16,6 +16,7 @@ interface SolarDOM {
   sunCount: HTMLElement | null;
   sunCore: HTMLElement | null;
   sunLogo: HTMLImageElement | null;
+  coreGyroRing: HTMLElement | null;
   detailIcon: HTMLImageElement | null;
   detailName: HTMLElement | null;
   detailTag: HTMLElement | null;
@@ -52,6 +53,7 @@ function getSolarDOM(): SolarDOM {
     sunLogo: document.getElementById(
       "solar-sun-logo",
     ) as HTMLImageElement | null,
+    coreGyroRing: document.querySelector<HTMLElement>(".core-gyro-ring"),
     detailIcon: document.getElementById(
       "solar-detail-icon",
     ) as HTMLImageElement | null,
@@ -86,6 +88,9 @@ export function initSkillsSectionAnimations(): (() => void) | undefined {
     dom.rotators.forEach((rotator) => {
       rotator.style.animationPlayState = "paused";
     });
+    if (dom.coreGyroRing) {
+      dom.coreGyroRing.style.animationPlayState = "paused";
+    }
     if (dom.statusDot) {
       dom.statusDot.classList.replace("bg-emerald-500", "bg-amber-500");
     }
@@ -102,6 +107,9 @@ export function initSkillsSectionAnimations(): (() => void) | undefined {
     dom.rotators.forEach((rotator) => {
       rotator.style.animationPlayState = "running";
     });
+    if (dom.coreGyroRing) {
+      dom.coreGyroRing.style.animationPlayState = "running";
+    }
 
     dom.planets.forEach((p) => {
       p.classList.remove("active-planet");
@@ -110,7 +118,7 @@ export function initSkillsSectionAnimations(): (() => void) | undefined {
 
     if (dom.sunLogo) dom.sunLogo.classList.add("hidden");
     if (dom.sunIcon) dom.sunIcon.classList.remove("hidden");
-    if (dom.sunTitle) dom.sunTitle.textContent = "Fullstack Core";
+    if (dom.sunTitle) dom.sunTitle.textContent = "Skills Core";
     if (dom.sunCount)
       dom.sunCount.textContent = `${dom.planets.length} Planets`;
 
@@ -393,7 +401,7 @@ export function initSkillsSectionAnimations(): (() => void) | undefined {
       if (dom.sunTitle) {
         dom.sunTitle.textContent =
           filter === "all"
-            ? "Fullstack Core"
+            ? "Skills Core"
             : btn.textContent?.trim() || "Category";
       }
 
@@ -480,11 +488,52 @@ export function initSkillsSectionAnimations(): (() => void) | undefined {
     cleanups.push(() => dom.resumeBtn?.removeEventListener("click", onResume));
   }
 
-  // Sun Core Click -> Reset Orbit
+  // Sun Core Click & Keyboard -> Reset Orbit
   if (dom.sunCore) {
     const onSunClick = () => resumeOrbit();
+    const onSunKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        resumeOrbit();
+      }
+    };
     dom.sunCore.addEventListener("click", onSunClick);
-    cleanups.push(() => dom.sunCore?.removeEventListener("click", onSunClick));
+    dom.sunCore.addEventListener("keydown", onSunKeyDown);
+    cleanups.push(() => {
+      dom.sunCore?.removeEventListener("click", onSunClick);
+      dom.sunCore?.removeEventListener("keydown", onSunKeyDown);
+    });
+  }
+
+  // Low-End Mobile Battery & CPU Optimization: Pause rotation when off-screen
+  if (dom.variantOrbital && typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            // Off-screen: halt CSS animations to preserve mobile CPU/GPU
+            dom.rotators.forEach((r) => {
+              r.style.animationPlayState = "paused";
+            });
+            if (dom.coreGyroRing) {
+              dom.coreGyroRing.style.animationPlayState = "paused";
+            }
+          } else if (!state.isPaused) {
+            // In-screen: resume CSS animations if not user-paused
+            dom.rotators.forEach((r) => {
+              r.style.animationPlayState = "running";
+            });
+            if (dom.coreGyroRing) {
+              dom.coreGyroRing.style.animationPlayState = "running";
+            }
+          }
+        });
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(dom.variantOrbital);
+    cleanups.push(() => observer.disconnect());
   }
 
   if (dom.orbitStage) {
