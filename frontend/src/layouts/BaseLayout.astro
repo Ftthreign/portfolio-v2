@@ -6,11 +6,13 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  preloadImage?: string;
 }
 
 const {
   title = "Portofolio - Ftthreign (Fadhil Abdul Fattah)",
   description = "Passionate about creating intuitive digital experiences that connect users with value.",
+  preloadImage,
 } = Astro.props;
 ---
 
@@ -27,7 +29,9 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
 
-    <link rel="preload" as="image" href="/sketch_me.webp" type="image/webp" fetchpriority="high" />
+    {preloadImage && (
+      <link rel="preload" as="image" href={preloadImage} type="image/webp" fetchpriority="high" />
+    )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
@@ -54,24 +58,37 @@ const {
     <Footer />
 
     <script>
-      import { initCustomCursor, initScrollReveals } from '../utils/gsap';
+      import { initCustomCursor } from '../animations/core/cursor';
+      import { initScrollReveals } from '../animations/core/reveals';
 
-      const runAnimations = () => {
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(() => {
-            initCustomCursor();
-            initScrollReveals();
-          });
-        } else {
-          requestAnimationFrame(() => {
-            initCustomCursor();
-            initScrollReveals();
-          });
+      let cleanupCursor: (() => void) | undefined;
+      let cleanupReveals: (() => void) | undefined;
+
+      const cleanup = () => {
+        if (cleanupCursor) {
+          cleanupCursor();
+          cleanupCursor = undefined;
+        }
+        if (cleanupReveals) {
+          cleanupReveals();
+          cleanupReveals = undefined;
         }
       };
 
-      document.addEventListener('DOMContentLoaded', runAnimations);
+      const runAnimations = () => {
+        cleanup();
+        cleanupCursor = initCustomCursor();
+        cleanupReveals = initScrollReveals();
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', runAnimations, { once: true });
+      } else {
+        runAnimations();
+      }
+
       document.addEventListener('astro:page-load', runAnimations);
+      document.addEventListener('astro:before-swap', cleanup);
     </script>
   </body>
 </html>

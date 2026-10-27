@@ -6,15 +6,16 @@ export function initFeaturedProjectsAnimations(): (() => void) | undefined {
   const { gsap, ScrollTrigger } = getGSAP();
   if (!gsap) return;
 
-  const section = document.querySelector(SELECTORS.projects.section) as HTMLElement;
+  const section = document.querySelector(
+    SELECTORS.projects.section,
+  ) as HTMLElement;
   if (!section) return;
 
   const cleanups: Array<() => void> = [];
 
-  // 1. Header Stagger Entrance Reveal on Scroll
   const headerElements = section.querySelectorAll<HTMLElement>(".gsap-reveal");
   if (headerElements.length > 0 && ScrollTrigger) {
-    gsap.fromTo(
+    const headerTween = gsap.fromTo(
       headerElements,
       { opacity: 0, y: 35 },
       {
@@ -28,14 +29,16 @@ export function initFeaturedProjectsAnimations(): (() => void) | undefined {
           start: "top 82%",
           once: true,
         },
-      }
+      },
     );
+    if (headerTween.scrollTrigger) {
+      cleanups.push(() => headerTween.scrollTrigger?.kill());
+    }
   }
 
-  // 2. Bento Cards Staggered ScrollTrigger Entrance
   const cards = section.querySelectorAll<HTMLElement>(".project-card-anim");
   if (cards.length > 0 && ScrollTrigger) {
-    gsap.fromTo(
+    const cardsTween = gsap.fromTo(
       cards,
       { opacity: 0, y: 55, scale: 0.95 },
       {
@@ -50,13 +53,16 @@ export function initFeaturedProjectsAnimations(): (() => void) | undefined {
           start: "top 75%",
           once: true,
         },
-      }
+      },
     );
+    if (cardsTween.scrollTrigger) {
+      cleanups.push(() => cardsTween.scrollTrigger?.kill());
+    }
   }
 
-  // 3. Desktop Interactive 3D Mouse Parallax Tilt
   if (window.innerWidth >= 1024) {
-    const cardElements = section.querySelectorAll<HTMLElement>(".project-card-tilt");
+    const cardElements =
+      section.querySelectorAll<HTMLElement>(".project-card-tilt");
     cardElements.forEach((card) => {
       const img = card.querySelector<HTMLElement>(".project-tilt-target");
       if (!img) return;
@@ -95,7 +101,6 @@ export function initFeaturedProjectsAnimations(): (() => void) | undefined {
     });
   }
 
-  // 4. CTA Arrow Micro-Interaction Hover
   const ctaButtons = section.querySelectorAll<HTMLElement>(".project-cta-btn");
   ctaButtons.forEach((btn) => {
     const arrow = btn.querySelector<HTMLElement>(".project-cta-arrow");

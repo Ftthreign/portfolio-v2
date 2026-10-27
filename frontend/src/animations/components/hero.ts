@@ -30,14 +30,18 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
   ) as HTMLElement;
   if (heroTitle && !heroTitle.dataset.splitDone) {
     heroTitle.dataset.splitDone = "true";
-    
+
     const result: string[] = [];
     const processNode = (node: Node, parentClasses: string = "") => {
       if (node.nodeType === Node.TEXT_NODE) {
         const text = node.textContent || "";
         for (const char of text) {
-          const classAttr = parentClasses ? `char-span inline-block ${parentClasses}` : "char-span inline-block";
-          result.push(`<span class="${classAttr}">${char === " " ? "&nbsp;" : char}</span>`);
+          const classAttr = parentClasses
+            ? `char-span inline-block ${parentClasses}`
+            : "char-span inline-block";
+          result.push(
+            `<span class="${classAttr}">${char === " " ? "&nbsp;" : char}</span>`,
+          );
         }
       } else if (node.nodeType === Node.ELEMENT_NODE) {
         const el = node as HTMLElement;
@@ -113,7 +117,6 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
     );
   }
 
-  // 4. Continuous Floating Sine-Wave Loop on Badges
   if (floatBadges.length > 0) {
     floatBadges.forEach((badge, i) => {
       gsap.to(badge, {
@@ -126,7 +129,6 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
     });
   }
 
-  // 5. 3D Mouse Parallax Tilt & Ambient Glow Mouse Tracking (Desktop only)
   const cleanups: Array<() => void> = [];
 
   if (window.innerWidth >= 1024) {
@@ -186,12 +188,11 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
     });
   }
 
-  // 6. ScrollTrigger Hero Scale-Down on Scroll
   const heroContent = document.querySelector(
     SELECTORS.hero.content,
   ) as HTMLElement;
   if (heroContent) {
-    gsap.to(heroContent, {
+    const heroTween = gsap.to(heroContent, {
       scale: 0.94,
       opacity: 0.65,
       y: -40,
@@ -203,6 +204,9 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
         scrub: true,
       },
     });
+    if (heroTween.scrollTrigger) {
+      cleanups.push(() => heroTween.scrollTrigger?.kill());
+    }
   }
 
   return () => {

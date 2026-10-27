@@ -44,15 +44,29 @@ const techMarqueeItems = [...techStack, ...techStack, ...techStack];
   </div>
 </section>
 
-<!-- Client Script to Initialize Tech & Soft Marquee Loop -->
 <script>
-  import { initTechMarquee } from '../utils/gsap';
+  import { initTechMarquee } from '../animations/components/tech-marquee';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initTechMarquee();
-  });
+  let cleanupMarquee: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initTechMarquee();
-  });
+  const cleanup = () => {
+    if (cleanupMarquee) {
+      cleanupMarquee();
+      cleanupMarquee = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupMarquee = initTechMarquee();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

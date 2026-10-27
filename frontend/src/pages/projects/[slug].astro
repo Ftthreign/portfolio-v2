@@ -177,15 +177,28 @@ const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex +
 </BaseLayout>
 
 <script>
-  import { initScrollReveals, initContainerScrollAnimations } from '../../animations';
+  import { initContainerScrollAnimations } from '../../animations/components/container-scroll';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initScrollReveals();
-    initContainerScrollAnimations();
-  });
+  let cleanupContainerScroll: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initScrollReveals();
-    initContainerScrollAnimations();
-  });
+  const cleanup = () => {
+    if (cleanupContainerScroll) {
+      cleanupContainerScroll();
+      cleanupContainerScroll = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupContainerScroll = initContainerScrollAnimations();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

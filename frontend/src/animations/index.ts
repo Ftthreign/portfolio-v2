@@ -45,9 +45,8 @@ export function initAppAnimations(): (() => void) | undefined {
     initBlogRowAnimations(),
     initSkillsSectionAnimations(),
     initContainerScrollAnimations(),
+    initScrollReveals(),
   ];
-
-  initScrollReveals();
 
   return () => {
     cleanups.forEach((fn) => fn && fn());

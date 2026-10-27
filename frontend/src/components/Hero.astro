@@ -73,14 +73,30 @@ const { name = "Fadhil Abdul Fattah" } = Astro.props;
 
 <!-- Client Script -->
 <script>
-  import { initHeroInteractiveAnimations } from '../utils/gsap';
+  import { initHeroInteractiveAnimations } from '../animations/components/hero';
+
+  let cleanupHero: (() => void) | undefined;
+
+  const cleanup = () => {
+    if (cleanupHero) {
+      cleanupHero();
+      cleanupHero = undefined;
+    }
+  };
 
   const runHeroAnimations = () => {
+    cleanup();
     requestAnimationFrame(() => {
-      initHeroInteractiveAnimations();
+      cleanupHero = initHeroInteractiveAnimations();
     });
   };
 
-  document.addEventListener('DOMContentLoaded', runHeroAnimations);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runHeroAnimations, { once: true });
+  } else {
+    runHeroAnimations();
+  }
+
   document.addEventListener('astro:page-load', runHeroAnimations);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

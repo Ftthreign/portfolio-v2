@@ -18,7 +18,11 @@ const featuredProjects = projects.slice(0, 4);
 const latestBlogPosts = blogPosts.slice(0, 3);
 ---
 
-<BaseLayout title={`${profile.name} - Software Developer & Tech Enthusiastic`} description={profile.bio}>
+<BaseLayout
+  title={`${profile.name} - Software Developer & Tech Enthusiastic`}
+  description={profile.bio}
+  preloadImage="/sketch_me.webp"
+>
   <Hero name={profile.name} tagline={profile.tagline} />
   <TechStackMarquee />
   <ProcessSection />

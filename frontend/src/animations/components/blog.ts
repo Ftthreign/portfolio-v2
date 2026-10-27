@@ -11,10 +11,9 @@ export function initBlogRowAnimations(): (() => void) | undefined {
 
   const cleanups: Array<() => void> = [];
 
-  // 1. ScrollTrigger Reveal for Header and Rows
   const rows = section.querySelectorAll<HTMLElement>(SELECTORS.blog.row);
   if (rows.length > 0 && ScrollTrigger) {
-    gsap.fromTo(
+    const rowsTween = gsap.fromTo(
       rows,
       { opacity: 0, y: 35 },
       {
@@ -28,14 +27,20 @@ export function initBlogRowAnimations(): (() => void) | undefined {
           start: "top 80%",
           once: true,
         },
-      }
+      },
     );
+    if (rowsTween.scrollTrigger) {
+      cleanups.push(() => rowsTween.scrollTrigger?.kill());
+    }
   }
 
-  // 2. Desktop Floating Image Preview Cursor Reveal
   if (window.innerWidth >= 1024) {
-    const previewModal = section.querySelector<HTMLElement>(SELECTORS.blog.previewModal);
-    const previewImg = section.querySelector<HTMLImageElement>(SELECTORS.blog.previewImg);
+    const previewModal = section.querySelector<HTMLElement>(
+      SELECTORS.blog.previewModal,
+    );
+    const previewImg = section.querySelector<HTMLImageElement>(
+      SELECTORS.blog.previewImg,
+    );
 
     if (previewModal && previewImg && rows.length > 0) {
       // Set initial state
@@ -51,8 +56,14 @@ export function initBlogRowAnimations(): (() => void) | undefined {
         yPercent: -50,
       });
 
-      const xTo = gsap.quickTo(previewModal, "x", { duration: 0.35, ease: EASE_PRESETS.powerOut });
-      const yTo = gsap.quickTo(previewModal, "y", { duration: 0.35, ease: EASE_PRESETS.powerOut });
+      const xTo = gsap.quickTo(previewModal, "x", {
+        duration: 0.35,
+        ease: EASE_PRESETS.powerOut,
+      });
+      const yTo = gsap.quickTo(previewModal, "y", {
+        duration: 0.35,
+        ease: EASE_PRESETS.powerOut,
+      });
 
       const onMouseMove = (e: MouseEvent) => {
         xTo(e.clientX);

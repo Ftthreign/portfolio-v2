@@ -141,13 +141,28 @@ const steps = [
 
 <!-- Client Script to Initialize Process Sticky Animation -->
 <script>
-  import { initProcessSticky } from '../utils/gsap';
+  import { initProcessSticky } from '../animations/components/process-sticky';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initProcessSticky();
-  });
+  let cleanupProcess: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initProcessSticky();
-  });
+  const cleanup = () => {
+    if (cleanupProcess) {
+      cleanupProcess();
+      cleanupProcess = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupProcess = initProcessSticky();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

@@ -96,13 +96,3 @@ const projects = await fetchProjects();
     )}
   </section>
 </BaseLayout>
-
-<script>
-  import { initScrollReveals } from '../../utils/gsap';
-  document.addEventListener('DOMContentLoaded', () => {
-    initScrollReveals();
-  });
-  document.addEventListener('astro:page-load', () => {
-    initScrollReveals();
-  });
-</script>

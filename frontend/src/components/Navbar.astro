@@ -157,15 +157,35 @@ const socialLinks = [
 
 <!-- Client Script -->
 <script>
-  import { initFullScreenNavbar, initThemeToggle } from '../utils/gsap';
+  import { initFullScreenNavbar } from '../animations/components/navbar';
+  import { initThemeToggle } from '../animations/core/theme';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initThemeToggle();
-    initFullScreenNavbar();
-  });
+  let cleanupNavbar: (() => void) | undefined;
+  let cleanupTheme: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initThemeToggle();
-    initFullScreenNavbar();
-  });
+  const cleanup = () => {
+    if (cleanupNavbar) {
+      cleanupNavbar();
+      cleanupNavbar = undefined;
+    }
+    if (cleanupTheme) {
+      cleanupTheme();
+      cleanupTheme = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupTheme = initThemeToggle();
+    cleanupNavbar = initFullScreenNavbar();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

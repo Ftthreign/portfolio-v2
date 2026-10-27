@@ -342,13 +342,28 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
 </style>
 
 <script>
-  import { initSkillsSectionAnimations } from '../utils/gsap';
+  import { initSkillsSectionAnimations } from '../animations/components/skills';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initSkillsSectionAnimations();
-  });
+  let cleanupSkills: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initSkillsSectionAnimations();
-  });
+  const cleanup = () => {
+    if (cleanupSkills) {
+      cleanupSkills();
+      cleanupSkills = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupSkills = initSkillsSectionAnimations();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

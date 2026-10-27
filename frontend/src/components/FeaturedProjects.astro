@@ -114,13 +114,28 @@ const { projects } = Astro.props;
 </section>
 
 <script>
-  import { initFeaturedProjectsAnimations } from '../utils/gsap';
+  import { initFeaturedProjectsAnimations } from '../animations/components/projects';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initFeaturedProjectsAnimations();
-  });
+  let cleanupProjects: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initFeaturedProjectsAnimations();
-  });
+  const cleanup = () => {
+    if (cleanupProjects) {
+      cleanupProjects();
+      cleanupProjects = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupProjects = initFeaturedProjectsAnimations();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>

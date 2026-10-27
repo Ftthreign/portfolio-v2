@@ -32,13 +32,28 @@ const { posts, showTags = true } = Astro.props;
 
 <!-- Client Script to Initialize Blog Row Animation Controller -->
 <script>
-  import { initBlogRowAnimations } from '../utils/gsap';
+  import { initBlogRowAnimations } from '../animations/components/blog';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    initBlogRowAnimations();
-  });
+  let cleanupBlog: (() => void) | undefined;
 
-  document.addEventListener('astro:page-load', () => {
-    initBlogRowAnimations();
-  });
+  const cleanup = () => {
+    if (cleanupBlog) {
+      cleanupBlog();
+      cleanupBlog = undefined;
+    }
+  };
+
+  const init = () => {
+    cleanup();
+    cleanupBlog = initBlogRowAnimations();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
 </script>
