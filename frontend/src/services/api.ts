@@ -45,13 +45,14 @@ const getApiBase = (): string => {
       (window.location.hostname === "localhost" ? "http://localhost:8080" : "")
     );
   }
+  if (import.meta.env.DEV) {
+    return "http://localhost:8080";
+  }
   const proc = (globalThis as any).process;
   const procEnv = (proc?.env || {}) as Record<string, string | undefined>;
   return (
     procEnv.INTERNAL_API_URL ||
     (import.meta.env.INTERNAL_API_URL as string) ||
-    procEnv.PUBLIC_API_URL ||
-    (import.meta.env.PUBLIC_API_URL as string) ||
     "http://backend:8080"
   );
 };
