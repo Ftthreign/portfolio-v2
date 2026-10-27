@@ -148,3 +148,18 @@ type SEOSetting struct {
 	OGImageURL  string    `json:"og_image_url"`
 	UpdatedAt   time.Time `json:"updated_at"`
 }
+
+type Certificate struct {
+	ID            uuid.UUID  `json:"id"`
+	Title         string     `json:"title"`
+	Issuer        string     `json:"issuer"`
+	IssueDate     time.Time  `json:"issue_date"`
+	ExpiryDate    *time.Time `json:"expiry_date,omitempty"`
+	CredentialID  string     `json:"credential_id,omitempty"`
+	CredentialURL string     `json:"credential_url,omitempty"`
+	ImageURL      string     `json:"image_url,omitempty"`
+	Skills        []string   `json:"skills"`
+	OrderIndex    int        `json:"order_index"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+}

@@ -89,8 +89,8 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Dashboard(w http.ResponseWriter, r *http.Request) {
-	projects, _ := h.repo.GetProjects(r.Context(), false)
-	posts, _ := h.repo.GetBlogPosts(r.Context(), false)
+	projects, _, _ := h.repo.GetProjects(r.Context(), false, 0, 0)
+	posts, _, _ := h.repo.GetBlogPosts(r.Context(), false, 0, 0)
 	messages, _ := h.repo.GetContactMessages(r.Context())
 
 	_ = h.viewEngine.RenderCMS(w, r, "dashboard", "dashboard", map[string]interface{}{
@@ -101,7 +101,7 @@ func (h *Handler) Dashboard(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Projects(w http.ResponseWriter, r *http.Request) {
-	projects, _ := h.repo.GetProjects(r.Context(), false)
+	projects, _, _ := h.repo.GetProjects(r.Context(), false, 0, 0)
 	_ = h.viewEngine.RenderCMS(w, r, "projects", "projects", map[string]interface{}{
 		"Projects": projects,
 	})
@@ -157,7 +157,7 @@ func (h *Handler) DeleteProject(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Blog(w http.ResponseWriter, r *http.Request) {
-	posts, _ := h.repo.GetBlogPosts(r.Context(), false)
+	posts, _, _ := h.repo.GetBlogPosts(r.Context(), false, 0, 0)
 	_ = h.viewEngine.RenderCMS(w, r, "blog", "blog", map[string]interface{}{
 		"BlogPosts": posts,
 	})

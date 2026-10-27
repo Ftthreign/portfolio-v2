@@ -93,18 +93,120 @@ export interface SocialLink {
   order_index?: number;
 }
 
-const defaultSocialLinks: SocialLink[] = [
-  { platform: 'GitHub', url: 'https://github.com/Ftthreign', icon: 'github', order_index: 1 },
-  { platform: 'LinkedIn', url: 'https://linkedin.com/in/fadhil-fattah', icon: 'linkedin', order_index: 2 },
-  { platform: 'Instagram', url: 'https://instagram.com/ftthreign', icon: 'instagram', order_index: 3 },
-];
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+  has_more: boolean;
+}
+
+export interface PaginatedResult<T> {
+  data: T[];
+  pagination: PaginationMeta;
+}
+
+export interface PaginationParams {
+  page?: number;
+  limit?: number;
+}
+
+function buildPaginationQuery(params?: PaginationParams): string {
+  if (!params) return '';
+  const searchParams = new URLSearchParams();
+  if (params.page !== undefined && params.page > 0) {
+    searchParams.set('page', params.page.toString());
+  }
+  if (params.limit !== undefined && params.limit > 0) {
+    searchParams.set('limit', params.limit.toString());
+  }
+  const str = searchParams.toString();
+  return str ? `?${str}` : '';
+}
+
+function extractData<T>(res: any): T[] {
+  if (Array.isArray(res)) return res;
+  if (res && Array.isArray(res.data)) return res.data;
+  return [];
+}
+
+export interface Certificate {
+  id: string;
+  title: string;
+  issuer: string;
+  issue_date: string;
+  expiry_date?: string | null;
+  credential_id?: string;
+  credential_url?: string;
+  image_url?: string;
+  skills: string[];
+  order_index: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export async function fetchCertificates(params?: PaginationParams): Promise<Certificate[]> {
+  try {
+    const query = buildPaginationQuery(params);
+    const data = await http.get<any>(`/api/v1/certificates${query}`);
+    return extractData<Certificate>(data);
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchCertificatesPaginated(
+  params: PaginationParams = { page: 1, limit: 10 }
+): Promise<PaginatedResult<Certificate>> {
+  try {
+    const query = buildPaginationQuery(params);
+    const res = await http.get<any>(`/api/v1/certificates${query}`);
+    if (res && Array.isArray(res.data) && res.pagination) {
+      return res as PaginatedResult<Certificate>;
+    }
+    const items = extractData<Certificate>(res);
+    return {
+      data: items,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || (items.length > 0 ? items.length : 10),
+        total: items.length,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  } catch {
+    return {
+      data: [],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: 0,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  }
+}
+
+export async function createCertificate(payload: Partial<Certificate>): Promise<Certificate> {
+  return http.post<Certificate>('/api/v1/certificates', payload);
+}
+
+export async function updateCertificate(id: string, payload: Partial<Certificate>): Promise<Certificate> {
+  return http.put<Certificate>(`/api/v1/certificates/${encodeURIComponent(id)}`, payload);
+}
+
+export async function deleteCertificate(id: string): Promise<void> {
+  return http.delete<void>(`/api/v1/certificates/${encodeURIComponent(id)}`);
+}
 
 export async function fetchSocialLinks(): Promise<SocialLink[]> {
   try {
     const data = await http.get<SocialLink[]>('/api/v1/socials');
-    return Array.isArray(data) && data.length > 0 ? data : defaultSocialLinks;
+    return Array.isArray(data) ? data : [];
   } catch {
-    return defaultSocialLinks;
+    return [];
   }
 }
 
@@ -121,24 +223,50 @@ export async function deleteSocialLink(id: string): Promise<void> {
 }
 
 export async function fetchProfile(): Promise<Profile> {
+  return http.get<Profile>('/api/v1/profile');
+}
+
+export async function fetchProjects(params?: PaginationParams): Promise<Project[]> {
   try {
-    return await http.get<Profile>('/api/v1/profile');
+    const query = buildPaginationQuery(params);
+    const data = await http.get<any>(`/api/v1/projects${query}`);
+    return extractData<Project>(data);
   } catch {
-    return {
-      name: "Ftthreign",
-      tagline: "Product Designer & Fullstack Engineer",
-      bio: "Passionate about creating intuitive digital experiences that connect users with value.",
-      location: "Indonesia / Remote",
-    };
+    return [];
   }
 }
 
-export async function fetchProjects(): Promise<Project[]> {
+export async function fetchProjectsPaginated(
+  params: PaginationParams = { page: 1, limit: 10 }
+): Promise<PaginatedResult<Project>> {
   try {
-    const data = await http.get<Project[]>('/api/v1/projects');
-    return Array.isArray(data) ? data : [];
+    const query = buildPaginationQuery(params);
+    const res = await http.get<any>(`/api/v1/projects${query}`);
+    if (res && Array.isArray(res.data) && res.pagination) {
+      return res as PaginatedResult<Project>;
+    }
+    const items = extractData<Project>(res);
+    return {
+      data: items,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || (items.length > 0 ? items.length : 10),
+        total: items.length,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
   } catch {
-    return [];
+    return {
+      data: [],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: 0,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
   }
 }
 
@@ -153,12 +281,47 @@ export async function fetchProjectBySlug(slug: string): Promise<Project | null> 
   }
 }
 
-export async function fetchBlogPosts(): Promise<BlogPost[]> {
+export async function fetchBlogPosts(params?: PaginationParams): Promise<BlogPost[]> {
   try {
-    const data = await http.get<BlogPost[]>('/api/v1/blog');
-    return Array.isArray(data) ? data : [];
+    const query = buildPaginationQuery(params);
+    const data = await http.get<any>(`/api/v1/blog${query}`);
+    return extractData<BlogPost>(data);
   } catch {
     return [];
+  }
+}
+
+export async function fetchBlogPostsPaginated(
+  params: PaginationParams = { page: 1, limit: 10 }
+): Promise<PaginatedResult<BlogPost>> {
+  try {
+    const query = buildPaginationQuery(params);
+    const res = await http.get<any>(`/api/v1/blog${query}`);
+    if (res && Array.isArray(res.data) && res.pagination) {
+      return res as PaginatedResult<BlogPost>;
+    }
+    const items = extractData<BlogPost>(res);
+    return {
+      data: items,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || (items.length > 0 ? items.length : 10),
+        total: items.length,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  } catch {
+    return {
+      data: [],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: 0,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
   }
 }
 
@@ -191,12 +354,47 @@ export async function fetchSkills(): Promise<SkillCategory[]> {
   }
 }
 
-export async function fetchExperiences(): Promise<Experience[]> {
+export async function fetchExperiences(params?: PaginationParams): Promise<Experience[]> {
   try {
-    const data = await http.get<Experience[]>('/api/v1/experiences');
-    return Array.isArray(data) ? data : [];
+    const query = buildPaginationQuery(params);
+    const data = await http.get<any>(`/api/v1/experiences${query}`);
+    return extractData<Experience>(data);
   } catch {
     return [];
+  }
+}
+
+export async function fetchExperiencesPaginated(
+  params: PaginationParams = { page: 1, limit: 10 }
+): Promise<PaginatedResult<Experience>> {
+  try {
+    const query = buildPaginationQuery(params);
+    const res = await http.get<any>(`/api/v1/experiences${query}`);
+    if (res && Array.isArray(res.data) && res.pagination) {
+      return res as PaginatedResult<Experience>;
+    }
+    const items = extractData<Experience>(res);
+    return {
+      data: items,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || (items.length > 0 ? items.length : 10),
+        total: items.length,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  } catch {
+    return {
+      data: [],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: 0,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
   }
 }
 

@@ -8,9 +8,15 @@ import (
 	"github.com/google/uuid"
 )
 
-func (db *DB) GetExperiences(ctx context.Context) ([]domain.Experience, error) {
+func (db *DB) GetExperiences(ctx context.Context, limit, offset int) ([]domain.Experience, int, error) {
 	if db.Pool == nil {
-		return nil, ErrDatabaseUnavailable
+		return nil, 0, ErrDatabaseUnavailable
+	}
+
+	var total int
+	countQuery := `SELECT COUNT(*) FROM experiences`
+	if err := db.Pool.QueryRow(ctx, countQuery).Scan(&total); err != nil {
+		return nil, 0, err
 	}
 
 	query := `
@@ -21,10 +27,15 @@ func (db *DB) GetExperiences(ctx context.Context) ([]domain.Experience, error) {
 		FROM experiences 
 		ORDER BY order_index ASC, start_date DESC
 	`
+	var args []interface{}
+	if limit > 0 {
+		query += ` LIMIT $1 OFFSET $2`
+		args = append(args, limit, offset)
+	}
 
-	rows, err := db.Pool.Query(ctx, query)
+	rows, err := db.Pool.Query(ctx, query, args...)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -44,7 +55,7 @@ func (db *DB) GetExperiences(ctx context.Context) ([]domain.Experience, error) {
 			&e.OrderIndex,
 		)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		list = append(list, e)
 	}
@@ -53,7 +64,7 @@ func (db *DB) GetExperiences(ctx context.Context) ([]domain.Experience, error) {
 		list = []domain.Experience{}
 	}
 
-	return list, nil
+	return list, total, nil
 }
 
 // GetExperienceByID retrieves a single experience by ID.

@@ -8,19 +8,35 @@ import (
 	"github.com/google/uuid"
 )
 
-func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool) ([]domain.BlogPost, error) {
+func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool, limit, offset int) ([]domain.BlogPost, int, error) {
 	if db.Pool == nil {
-		return nil, ErrDatabaseUnavailable
+		return nil, 0, ErrDatabaseUnavailable
 	}
+
+	countQuery := `SELECT COUNT(*) FROM blog_posts`
+	if publishedOnly {
+		countQuery += ` WHERE published = true`
+	}
+	var total int
+	if err := db.Pool.QueryRow(ctx, countQuery).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	query := `SELECT id, title, slug, COALESCE(excerpt, ''), COALESCE(cover_image_url, ''), tags, published, published_at, reading_time_minutes, COALESCE(seo_title, ''), COALESCE(seo_description, ''), created_at, updated_at FROM blog_posts`
 	if publishedOnly {
 		query += ` WHERE published = true`
 	}
 	query += ` ORDER BY created_at DESC`
 
-	rows, err := db.Pool.Query(ctx, query)
+	var args []interface{}
+	if limit > 0 {
+		query += ` LIMIT $1 OFFSET $2`
+		args = append(args, limit, offset)
+	}
+
+	rows, err := db.Pool.Query(ctx, query, args...)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -29,11 +45,14 @@ func (db *DB) GetBlogPosts(ctx context.Context, publishedOnly bool) ([]domain.Bl
 		var b domain.BlogPost
 		err := rows.Scan(&b.ID, &b.Title, &b.Slug, &b.Excerpt, &b.CoverImageURL, &b.Tags, &b.Published, &b.PublishedAt, &b.ReadingTimeMinutes, &b.SEOTitle, &b.SEODescription, &b.CreatedAt, &b.UpdatedAt)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		posts = append(posts, b)
 	}
-	return posts, nil
+	if posts == nil {
+		posts = []domain.BlogPost{}
+	}
+	return posts, total, nil
 }
 
 func (db *DB) GetBlogPostBySlug(ctx context.Context, slug string) (*domain.BlogPost, error) {

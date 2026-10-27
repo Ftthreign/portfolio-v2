@@ -11,32 +11,11 @@ import (
 	"github.com/google/uuid"
 )
 
-var defaultSocialLinks = []domain.SocialLink{
-	{
-		Platform:   "GitHub",
-		URL:        "https://github.com/Ftthreign",
-		Icon:       "github",
-		OrderIndex: 1,
-	},
-	{
-		Platform:   "LinkedIn",
-		URL:        "https://linkedin.com/in/fadhil-fattah",
-		Icon:       "linkedin",
-		OrderIndex: 2,
-	},
-	{
-		Platform:   "Instagram",
-		URL:        "https://instagram.com/ftthreign",
-		Icon:       "instagram",
-		OrderIndex: 3,
-	},
-}
-
 // GetSocialLinks handles GET /api/v1/socials
 func (h *Handler) GetSocialLinks(w http.ResponseWriter, r *http.Request) {
 	links, err := h.repo.GetSocialLinks(r.Context())
 	if err != nil || len(links) == 0 {
-		httphelper.OK(w, defaultSocialLinks)
+		httphelper.OK(w, []domain.SocialLink{})
 		return
 	}
 	httphelper.OK(w, links)

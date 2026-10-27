@@ -17,7 +17,7 @@ type ProfileRepository interface {
 }
 
 type ProjectRepository interface {
-	GetProjects(ctx context.Context, publishedOnly bool) ([]Project, error)
+	GetProjects(ctx context.Context, publishedOnly bool, limit, offset int) ([]Project, int, error)
 	GetProjectBySlug(ctx context.Context, slug string) (*Project, error)
 	CreateProject(ctx context.Context, p *Project) error
 	UpdateProject(ctx context.Context, p *Project) error
@@ -25,7 +25,7 @@ type ProjectRepository interface {
 }
 
 type BlogRepository interface {
-	GetBlogPosts(ctx context.Context, publishedOnly bool) ([]BlogPost, error)
+	GetBlogPosts(ctx context.Context, publishedOnly bool, limit, offset int) ([]BlogPost, int, error)
 	GetBlogPostBySlug(ctx context.Context, slug string) (*BlogPost, error)
 	CreateBlogPost(ctx context.Context, b *BlogPost) error
 	UpdateBlogPost(ctx context.Context, b *BlogPost) error
@@ -55,7 +55,7 @@ type SkillRepository interface {
 }
 
 type ExperienceRepository interface {
-	GetExperiences(ctx context.Context) ([]Experience, error)
+	GetExperiences(ctx context.Context, limit, offset int) ([]Experience, int, error)
 	GetExperienceByID(ctx context.Context, id uuid.UUID) (*Experience, error)
 	CreateExperience(ctx context.Context, exp *Experience) error
 	UpdateExperience(ctx context.Context, exp *Experience) error
@@ -70,6 +70,14 @@ type SocialLinkRepository interface {
 	DeleteSocialLink(ctx context.Context, id uuid.UUID) error
 }
 
+type CertificateRepository interface {
+	GetCertificates(ctx context.Context, limit, offset int) ([]Certificate, int, error)
+	GetCertificateByID(ctx context.Context, id uuid.UUID) (*Certificate, error)
+	CreateCertificate(ctx context.Context, cert *Certificate) error
+	UpdateCertificate(ctx context.Context, cert *Certificate) error
+	DeleteCertificate(ctx context.Context, id uuid.UUID) error
+}
+
 type Repository interface {
 	UserRepository
 	ProfileRepository
@@ -79,5 +87,6 @@ type Repository interface {
 	SkillRepository
 	ExperienceRepository
 	SocialLinkRepository
+	CertificateRepository
 }
 

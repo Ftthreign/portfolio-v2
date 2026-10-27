@@ -8,19 +8,35 @@ import (
 	"github.com/google/uuid"
 )
 
-func (db *DB) GetProjects(ctx context.Context, publishedOnly bool) ([]domain.Project, error) {
+func (db *DB) GetProjects(ctx context.Context, publishedOnly bool, limit, offset int) ([]domain.Project, int, error) {
 	if db.Pool == nil {
-		return nil, ErrDatabaseUnavailable
+		return nil, 0, ErrDatabaseUnavailable
 	}
+
+	countQuery := `SELECT COUNT(*) FROM projects`
+	if publishedOnly {
+		countQuery += ` WHERE published = true`
+	}
+	var total int
+	if err := db.Pool.QueryRow(ctx, countQuery).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects`
 	if publishedOnly {
 		query += ` WHERE published = true`
 	}
 	query += ` ORDER BY order_index ASC, created_at DESC`
 
-	rows, err := db.Pool.Query(ctx, query)
+	var args []interface{}
+	if limit > 0 {
+		query += ` LIMIT $1 OFFSET $2`
+		args = append(args, limit, offset)
+	}
+
+	rows, err := db.Pool.Query(ctx, query, args...)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -29,11 +45,14 @@ func (db *DB) GetProjects(ctx context.Context, publishedOnly bool) ([]domain.Pro
 		var p domain.Project
 		err := rows.Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		projects = append(projects, p)
 	}
-	return projects, nil
+	if projects == nil {
+		projects = []domain.Project{}
+	}
+	return projects, total, nil
 }
 
 func (db *DB) GetProjectBySlug(ctx context.Context, slug string) (*domain.Project, error) {

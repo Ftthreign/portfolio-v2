@@ -1,0 +1,660 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { fetchCertificatesPaginated } from '../services/api';
+
+const initialLimit = 10;
+const { data: certificates, pagination } = await fetchCertificatesPaginated({ page: 1, limit: initialLimit });
+
+const totalCerts = pagination.total || certificates.length;
+const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
+---
+
+<BaseLayout
+  title="Certifications & Accreditations — Fadhil Abdul Fattah"
+  description="Verified industry certifications, cloud architecture credentials, and technical honors earned by Fadhil Abdul Fattah (Ftthreign)."
+>
+  <section class="max-w-container mx-auto px-6 lg:px-12 pt-8 sm:pt-12 pb-24 select-none">
+    <!-- Header Section -->
+    <div class="max-w-3xl mb-12 sm:mb-16 space-y-4 gsap-reveal">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-governor-bay-50 dark:bg-governor-bay-950/60 border border-governor-bay-200/80 dark:border-governor-bay-800/80 text-governor-bay-700 dark:text-governor-bay-300 text-xs font-semibold tracking-wide uppercase font-hero-sans">
+        <span class="w-2 h-2 rounded-full bg-governor-bay-500 animate-pulse"></span>
+        Professional Accreditations
+      </div>
+
+      <h1 class="font-hero-serif italic text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+        Validated Expertise, Continuous Evolution<span class="text-governor-bay-600 not-italic">.</span>
+      </h1>
+
+      <p class="font-hero-sans text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+        A collection of recognized certifications and professional accreditations spanning cloud infrastructure, modern distributed backends, design system architecture, and frontend engineering.
+      </p>
+    </div>
+
+    <!-- Highlights Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-14 gsap-reveal">
+      <div class="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-hero-sans">Accredited Credentials</span>
+        <div class="font-hero-serif italic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-1" id="metric-total-certs">{totalCerts} Awarded</div>
+        <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1 font-hero-sans">100% Industry Verified</p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-hero-sans">Authoritative Issuers</span>
+        <div class="font-hero-serif italic text-3xl sm:text-4xl font-bold text-governor-bay-600 dark:text-governor-bay-400 mt-1">{issuersCount} Organizations</div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 font-hero-sans">AWS, Google Cloud, Meta, CNCF</p>
+      </div>
+
+      <div class="p-6 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-hero-sans">Technical Domains</span>
+        <div class="font-hero-serif italic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-1">Multi-Disciplinary</div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 font-hero-sans">Cloud, Systems, UI Motion & Security</p>
+      </div>
+    </div>
+
+    <!-- Filter Buttons Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-10 pb-6 border-b border-slate-200 dark:border-slate-800 gsap-reveal">
+      <div class="flex flex-wrap items-center gap-2" id="filter-tabs">
+        <button
+          type="button"
+          data-filter="all"
+          class="cert-filter-btn active px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm"
+        >
+          All Credentials ({totalCerts})
+        </button>
+        <button
+          type="button"
+          data-filter="cloud"
+          class="cert-filter-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+        >
+          Cloud & DevOps
+        </button>
+        <button
+          type="button"
+          data-filter="backend"
+          class="cert-filter-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+        >
+          Backend & Systems
+        </button>
+        <button
+          type="button"
+          data-filter="frontend"
+          class="cert-filter-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+        >
+          Frontend & Design
+        </button>
+      </div>
+
+      <!-- Quick Search input -->
+      <div class="relative w-full sm:w-64">
+        <input
+          type="text"
+          id="cert-search"
+          placeholder="Search certificate or skill..."
+          class="w-full px-4 py-2.5 rounded-full text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-governor-bay-500 font-hero-sans shadow-sm"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Certificate Cards Grid -->
+    <div id="cert-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {certificates.map((cert) => {
+        // Derive broad categorization for client-side filtering
+        const skillStr = (cert.skills || []).join(' ').toLowerCase();
+        const titleStr = cert.title.toLowerCase();
+        const issuerStr = cert.issuer.toLowerCase();
+        let categoryClass = 'all';
+
+        if (skillStr.includes('aws') || skillStr.includes('cloud') || skillStr.includes('kubernetes') || skillStr.includes('gcp') || skillStr.includes('docker') || titleStr.includes('cloud') || titleStr.includes('kubernetes') || issuerStr.includes('amazon') || issuerStr.includes('google')) {
+          categoryClass += ' cloud';
+        }
+        if (skillStr.includes('go') || skillStr.includes('grpc') || skillStr.includes('postgresql') || skillStr.includes('redis') || titleStr.includes('golang') || titleStr.includes('microservices')) {
+          categoryClass += ' backend';
+        }
+        if (skillStr.includes('react') || skillStr.includes('design') || skillStr.includes('ux') || skillStr.includes('css') || skillStr.includes('figma') || titleStr.includes('front-end') || titleStr.includes('design')) {
+          categoryClass += ' frontend';
+        }
+
+        const formattedDate = new Date(cert.issue_date).toLocaleDateString('en-US', {
+          month: 'short',
+          year: 'numeric',
+        });
+
+        return (
+          <article
+            class={`cert-card ${categoryClass} group flex flex-col justify-between p-7 rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-governor-bay-400 dark:hover:border-governor-bay-600 transition-all duration-300 relative overflow-hidden`}
+            data-title={cert.title.toLowerCase()}
+            data-issuer={cert.issuer.toLowerCase()}
+            data-skills={(cert.skills || []).join(' ').toLowerCase()}
+          >
+            <!-- Background Subtle Hover Glow -->
+            <div class="absolute -top-16 -right-16 w-36 h-36 bg-governor-bay-500/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500"></div>
+
+            <div class="space-y-5 relative z-10">
+              <!-- Issuer Header Row -->
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-2xl bg-governor-bay-50 dark:bg-governor-bay-950/80 border border-governor-bay-200/60 dark:border-governor-bay-800/60 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-300 font-bold text-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946-.806 3.42 3.42 0 013.138-3.138z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <span class="block text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
+                      {cert.issuer}
+                    </span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                      Issued {formattedDate}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Certificate Title -->
+              <div>
+                <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
+                  {cert.title}
+                </h3>
+                {cert.credential_id && (
+                  <div class="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                    <span>ID: {cert.credential_id}</span>
+                    <button
+                      type="button"
+                      class="copy-id-btn p-1 hover:text-slate-900 dark:hover:text-white transition-colors"
+                      data-id={cert.credential_id}
+                      title="Copy Credential ID"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                      </svg>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <!-- Certificate Image Preview Card (Click to preview in modal) -->
+              {cert.image_url && (
+                <div
+                  class="preview-trigger relative h-40 w-full rounded-2xl overflow-hidden cursor-pointer border border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-800"
+                  data-preview-url={cert.image_url}
+                  data-title={cert.title}
+                  data-issuer={cert.issuer}
+                >
+                  <img
+                    src={cert.image_url}
+                    alt={cert.title}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div class="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                    <span class="px-3.5 py-1.5 rounded-full bg-white/90 text-slate-900 text-xs font-bold shadow-md flex items-center gap-1.5">
+                      <span>View Credential</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <!-- Skills Badges -->
+              {cert.skills && cert.skills.length > 0 && (
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  {cert.skills.map((skill) => (
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <!-- Footer Verification Link -->
+            <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between relative z-10">
+              <span class="text-xs text-slate-400 font-hero-sans">Official Verification</span>
+              {cert.credential_url ? (
+                <a
+                  href={cert.credential_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline font-hero-sans group/link"
+                >
+                  <span>Verify Record</span>
+                  <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                  </svg>
+                </a>
+              ) : (
+                <span class="text-xs text-slate-400 font-mono">Issued via Academy</span>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Show More / Pagination Controls -->
+    <div id="load-more-container" class={`mt-14 text-center ${pagination.has_more ? '' : 'hidden'}`}>
+      <button
+        id="load-more-btn"
+        type="button"
+        data-page="1"
+        data-limit={initialLimit}
+        data-total={totalCerts}
+        data-has-more={pagination.has_more ? "true" : "false"}
+        class="inline-flex items-center gap-3 px-8 py-4 rounded-full font-hero-sans text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 group cursor-pointer"
+      >
+        <span id="load-more-text">Show More Certificates</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] bg-slate-800 dark:bg-slate-200 text-slate-300 dark:text-slate-700 font-mono" id="remaining-count">
+          +{totalCerts - certificates.length} remaining
+        </span>
+        <svg id="load-more-spinner" class="hidden animate-spin w-4 h-4 text-current" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        </svg>
+        <svg id="load-more-arrow" class="w-4 h-4 group-hover:translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+      <p id="all-loaded-text" class="hidden text-xs text-slate-400 dark:text-slate-500 font-hero-sans mt-3">
+        All {totalCerts} certifications and accreditations loaded.
+      </p>
+    </div>
+
+    <!-- Empty State (Shown when search/filter yields 0 items) -->
+    <div id="empty-state" class="hidden text-center py-20">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <h3 class="font-hero-serif italic text-2xl font-bold text-slate-900 dark:text-white">No certifications match your search</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 font-hero-sans">Try searching for other technologies or reset the filters.</p>
+    </div>
+  </section>
+
+  <!-- Interactive Lightbox Modal for Certificate Preview -->
+  <div
+    id="cert-lightbox"
+    class="fixed inset-0 z-[120] bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 sm:p-8"
+  >
+    <div class="relative max-w-4xl w-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-200">
+      <!-- Modal Header -->
+      <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <span id="modal-issuer" class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans"></span>
+          <h4 id="modal-title" class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white"></h4>
+        </div>
+        <button
+          type="button"
+          id="close-lightbox"
+          class="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+          aria-label="Close Preview"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Image -->
+      <div class="p-4 sm:p-6 flex items-center justify-center bg-slate-950/5 dark:bg-slate-950/40 max-h-[70vh] overflow-hidden">
+        <img
+          id="modal-image"
+          src=""
+          alt="Certificate Preview"
+          class="max-h-[62vh] w-auto object-contain rounded-xl shadow-lg border border-slate-200 dark:border-slate-800"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Client Script for Interactive Filtering, Search, Lightbox, and Show More Pagination -->
+  <script>
+    function escapeHTML(str: string): string {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function setupCertificatesUI() {
+      const filterBtns = document.querySelectorAll('.cert-filter-btn');
+      const searchInput = document.getElementById('cert-search') as HTMLInputElement | null;
+      const emptyState = document.getElementById('empty-state');
+      const lightbox = document.getElementById('cert-lightbox');
+      const closeBtn = document.getElementById('close-lightbox');
+      const modalImage = document.getElementById('modal-image') as HTMLImageElement | null;
+      const modalTitle = document.getElementById('modal-title');
+      const modalIssuer = document.getElementById('modal-issuer');
+
+      const grid = document.getElementById('cert-grid');
+      const loadMoreContainer = document.getElementById('load-more-container');
+      const loadMoreBtn = document.getElementById('load-more-btn') as HTMLButtonElement | null;
+      const loadMoreText = document.getElementById('load-more-text');
+      const loadMoreSpinner = document.getElementById('load-more-spinner');
+      const loadMoreArrow = document.getElementById('load-more-arrow');
+      const remainingCount = document.getElementById('remaining-count');
+      const allLoadedText = document.getElementById('all-loaded-text');
+
+      let currentCategory = 'all';
+      let currentQuery = '';
+
+      function applyFilter() {
+        const currentCards = document.querySelectorAll<HTMLElement>('.cert-card');
+        let visibleCount = 0;
+
+        currentCards.forEach((card) => {
+          const matchesCategory = currentCategory === 'all' || card.classList.contains(currentCategory);
+          const title = card.dataset.title || '';
+          const issuer = card.dataset.issuer || '';
+          const skills = card.dataset.skills || '';
+          const matchesQuery = !currentQuery || title.includes(currentQuery) || issuer.includes(currentQuery) || skills.includes(currentQuery);
+
+          if (matchesCategory && matchesQuery) {
+            card.style.display = 'flex';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        if (emptyState) {
+          emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        // Hide load more button if active search or category is filtering items
+        if (loadMoreContainer && loadMoreBtn) {
+          const hasMore = loadMoreBtn.dataset.hasMore === 'true';
+          if (currentCategory !== 'all' || currentQuery !== '') {
+            loadMoreContainer.style.display = 'none';
+          } else if (hasMore) {
+            loadMoreContainer.style.display = 'block';
+          }
+        }
+      }
+
+      function bindCardEvents(card: HTMLElement) {
+        // Copy ID Button
+        const copyBtn = card.querySelector<HTMLButtonElement>('.copy-id-btn');
+        if (copyBtn && !copyBtn.dataset.bound) {
+          copyBtn.dataset.bound = 'true';
+          copyBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const id = copyBtn.getAttribute('data-id');
+            if (!id) return;
+            try {
+              await navigator.clipboard.writeText(id);
+              copyBtn.classList.add('text-emerald-500');
+              setTimeout(() => copyBtn.classList.remove('text-emerald-500'), 1500);
+            } catch {
+              // fallback ignore
+            }
+          });
+        }
+
+        // Preview Trigger
+        const previewTrigger = card.querySelector<HTMLElement>('.preview-trigger');
+        if (previewTrigger && !previewTrigger.dataset.bound) {
+          previewTrigger.dataset.bound = 'true';
+          previewTrigger.addEventListener('click', () => {
+            const url = previewTrigger.getAttribute('data-preview-url');
+            const title = previewTrigger.getAttribute('data-title');
+            const issuer = previewTrigger.getAttribute('data-issuer');
+
+            if (lightbox && modalImage && url) {
+              modalImage.src = url;
+              if (modalTitle) modalTitle.innerText = title || '';
+              if (modalIssuer) modalIssuer.innerText = issuer || '';
+              lightbox.classList.remove('hidden');
+              lightbox.classList.add('flex');
+              document.body.style.overflow = 'hidden';
+            }
+          });
+        }
+      }
+
+      // Bind events to initial cards
+      document.querySelectorAll<HTMLElement>('.cert-card').forEach(bindCardEvents);
+
+      // Filter Tabs
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => {
+            b.classList.remove('active', 'bg-slate-900', 'dark:bg-white', 'text-white', 'dark:text-slate-900');
+            b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+          });
+
+          btn.classList.add('active', 'bg-slate-900', 'dark:bg-white', 'text-white', 'dark:text-slate-900');
+          btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+
+          currentCategory = btn.getAttribute('data-filter') || 'all';
+          applyFilter();
+        });
+      });
+
+      // Search Input
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          currentQuery = (e.target as HTMLInputElement).value.trim().toLowerCase();
+          applyFilter();
+        });
+      }
+
+      // Modal Lightbox Close Handlers
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      });
+
+      // Show More / Pagination Click Handler
+      if (loadMoreBtn && grid) {
+        loadMoreBtn.addEventListener('click', async () => {
+          const currentPage = parseInt(loadMoreBtn.dataset.page || '1', 10);
+          const limit = parseInt(loadMoreBtn.dataset.limit || '10', 10);
+          const total = parseInt(loadMoreBtn.dataset.total || '0', 10);
+          const nextPage = currentPage + 1;
+
+          // Set Loading State
+          loadMoreBtn.disabled = true;
+          if (loadMoreText) loadMoreText.innerText = 'Loading Credentials...';
+          if (loadMoreSpinner) loadMoreSpinner.classList.remove('hidden');
+          if (loadMoreArrow) loadMoreArrow.classList.add('hidden');
+
+          try {
+            const res = await fetch(`/api/v1/certificates?page=${nextPage}&limit=${limit}`);
+            if (!res.ok) throw new Error('Failed to load next page');
+            const result = await res.json();
+
+            const items: any[] = Array.isArray(result) ? result : (result?.data || []);
+            const meta = result?.pagination || null;
+
+            if (items.length > 0) {
+              items.forEach((cert: any) => {
+                const skills: string[] = cert.skills || [];
+                const skillStr = skills.join(' ').toLowerCase();
+                const titleStr = (cert.title || '').toLowerCase();
+                const issuerStr = (cert.issuer || '').toLowerCase();
+                let categoryClass = 'all';
+
+                if (skillStr.includes('aws') || skillStr.includes('cloud') || skillStr.includes('kubernetes') || skillStr.includes('gcp') || skillStr.includes('docker') || titleStr.includes('cloud') || titleStr.includes('kubernetes') || issuerStr.includes('amazon') || issuerStr.includes('google')) {
+                  categoryClass += ' cloud';
+                }
+                if (skillStr.includes('go') || skillStr.includes('grpc') || skillStr.includes('postgresql') || skillStr.includes('redis') || titleStr.includes('golang') || titleStr.includes('microservices')) {
+                  categoryClass += ' backend';
+                }
+                if (skillStr.includes('react') || skillStr.includes('design') || skillStr.includes('ux') || skillStr.includes('css') || skillStr.includes('figma') || titleStr.includes('front-end') || titleStr.includes('design')) {
+                  categoryClass += ' frontend';
+                }
+
+                const formattedDate = new Date(cert.issue_date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  year: 'numeric',
+                });
+
+                const card = document.createElement('article');
+                card.className = `cert-card ${categoryClass} group flex flex-col justify-between p-7 rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-governor-bay-400 dark:hover:border-governor-bay-600 transition-all duration-300 relative overflow-hidden`;
+                card.dataset.title = titleStr;
+                card.dataset.issuer = issuerStr;
+                card.dataset.skills = skillStr;
+
+                card.innerHTML = `
+                  <div class="absolute -top-16 -right-16 w-36 h-36 bg-governor-bay-500/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500"></div>
+
+                  <div class="space-y-5 relative z-10">
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-governor-bay-50 dark:bg-governor-bay-950/80 border border-governor-bay-200/60 dark:border-governor-bay-800/60 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-300 font-bold text-sm shrink-0">
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                          </svg>
+                        </div>
+                        <div>
+                          <span class="block text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
+                            ${escapeHTML(cert.issuer)}
+                          </span>
+                          <span class="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                            Issued ${formattedDate}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
+                        ${escapeHTML(cert.title)}
+                      </h3>
+                      ${cert.credential_id ? `
+                        <div class="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                          <span>ID: ${escapeHTML(cert.credential_id)}</span>
+                          <button
+                            type="button"
+                            class="copy-id-btn p-1 hover:text-slate-900 dark:hover:text-white transition-colors"
+                            data-id="${escapeHTML(cert.credential_id)}"
+                            title="Copy Credential ID"
+                          >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                          </button>
+                        </div>
+                      ` : ''}
+                    </div>
+
+                    ${cert.image_url ? `
+                      <div
+                        class="preview-trigger relative h-40 w-full rounded-2xl overflow-hidden cursor-pointer border border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-800"
+                        data-preview-url="${escapeHTML(cert.image_url)}"
+                        data-title="${escapeHTML(cert.title)}"
+                        data-issuer="${escapeHTML(cert.issuer)}"
+                      >
+                        <img
+                          src="${escapeHTML(cert.image_url)}"
+                          alt="${escapeHTML(cert.title)}"
+                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          loading="lazy"
+                        />
+                        <div class="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                          <span class="px-3.5 py-1.5 rounded-full bg-white/90 text-slate-900 text-xs font-bold shadow-md flex items-center gap-1.5">
+                            <span>View Credential</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                          </span>
+                        </div>
+                      </div>
+                    ` : ''}
+
+                    ${skills.length > 0 ? `
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${skills.map((skill: string) => `
+                          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
+                            ${escapeHTML(skill)}
+                          </span>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between relative z-10">
+                    <span class="text-xs text-slate-400 font-hero-sans">Official Verification</span>
+                    ${cert.credential_url ? `
+                      <a
+                        href="${escapeHTML(cert.credential_url)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline font-hero-sans group/link"
+                      >
+                        <span>Verify Record</span>
+                        <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                      </a>
+                    ` : `
+                      <span class="text-xs text-slate-400 font-mono">Issued via Academy</span>
+                    `}
+                  </div>
+                `;
+
+                grid.appendChild(card);
+                bindCardEvents(card);
+              });
+            }
+
+            loadMoreBtn.dataset.page = nextPage.toString();
+
+            const currentCardCount = document.querySelectorAll('.cert-card').length;
+            const hasMore = meta ? meta.has_more : currentCardCount < total;
+            loadMoreBtn.dataset.hasMore = hasMore ? 'true' : 'false';
+
+            if (!hasMore || items.length === 0) {
+              loadMoreBtn.classList.add('hidden');
+              if (allLoadedText) allLoadedText.classList.remove('hidden');
+            } else {
+              if (remainingCount) {
+                const remaining = Math.max(0, total - currentCardCount);
+                remainingCount.innerText = `+${remaining} remaining`;
+              }
+            }
+
+            applyFilter();
+          } catch (err) {
+            console.error('Error loading more certificates:', err);
+          } finally {
+            loadMoreBtn.disabled = false;
+            if (loadMoreText) loadMoreText.innerText = 'Show More Certificates';
+            if (loadMoreSpinner) loadMoreSpinner.classList.add('hidden');
+            if (loadMoreArrow) loadMoreArrow.classList.remove('hidden');
+          }
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupCertificatesUI, { once: true });
+    } else {
+      setupCertificatesUI();
+    }
+
+    document.addEventListener('astro:page-load', setupCertificatesUI);
+  </script>
+</BaseLayout>

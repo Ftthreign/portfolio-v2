@@ -34,12 +34,13 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetProjects(w http.ResponseWriter, r *http.Request) {
-	projects, err := h.repo.GetProjects(r.Context(), true)
-	if err != nil || len(projects) == 0 {
-		httphelper.OK(w, []domain.Project{})
+	limit, offset, page := httphelper.ParsePagination(r, 10)
+	projects, total, err := h.repo.GetProjects(r.Context(), true, limit, offset)
+	if err != nil {
+		httphelper.InternalError(w, err, "failed to get projects")
 		return
 	}
-	httphelper.OK(w, projects)
+	httphelper.RenderPaginated(w, r, projects, total, page, limit)
 }
 
 func (h *Handler) GetProjectBySlug(w http.ResponseWriter, r *http.Request) {
@@ -53,12 +54,13 @@ func (h *Handler) GetProjectBySlug(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetBlogPosts(w http.ResponseWriter, r *http.Request) {
-	posts, err := h.repo.GetBlogPosts(r.Context(), true)
-	if err != nil || len(posts) == 0 {
-		httphelper.OK(w, []domain.BlogPost{})
+	limit, offset, page := httphelper.ParsePagination(r, 10)
+	posts, total, err := h.repo.GetBlogPosts(r.Context(), true, limit, offset)
+	if err != nil {
+		httphelper.InternalError(w, err, "failed to get blog posts")
 		return
 	}
-	httphelper.OK(w, posts)
+	httphelper.RenderPaginated(w, r, posts, total, page, limit)
 }
 
 func (h *Handler) GetBlogPostBySlug(w http.ResponseWriter, r *http.Request) {
@@ -110,7 +112,7 @@ func (h *Handler) SubmitContactMessage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetTechStack(w http.ResponseWriter, r *http.Request) {
-	projects, err := h.repo.GetProjects(r.Context(), true)
+	projects, _, err := h.repo.GetProjects(r.Context(), true, 0, 0)
 	if err != nil {
 		httphelper.OK(w, []string{})
 		return
@@ -142,10 +144,11 @@ func (h *Handler) GetSkills(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetExperiences(w http.ResponseWriter, r *http.Request) {
-	experiences, err := h.repo.GetExperiences(r.Context())
-	if err != nil || len(experiences) == 0 {
-		httphelper.OK(w, []domain.Experience{})
+	limit, offset, page := httphelper.ParsePagination(r, 10)
+	experiences, total, err := h.repo.GetExperiences(r.Context(), limit, offset)
+	if err != nil {
+		httphelper.InternalError(w, err, "failed to get experiences")
 		return
 	}
-	httphelper.OK(w, experiences)
+	httphelper.RenderPaginated(w, r, experiences, total, page, limit)
 }
