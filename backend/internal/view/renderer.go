@@ -3,12 +3,14 @@ package view
 import (
 	"fmt"
 	"html/template"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 
+	"portfolio/backend/cms"
 	"portfolio/backend/internal/middleware"
 )
 
@@ -20,10 +22,7 @@ type Engine struct {
 }
 
 func NewEngine(baseDir string, devMode bool) (*Engine, error) {
-	resolvedDir, err := resolveTemplateDir(baseDir)
-	if err != nil {
-		return nil, err
-	}
+	resolvedDir, _ := resolveTemplateDir(baseDir)
 
 	e := &Engine{
 		baseDir:   resolvedDir,
@@ -31,14 +30,52 @@ func NewEngine(baseDir string, devMode bool) (*Engine, error) {
 		templates: make(map[string]*template.Template),
 	}
 
-	if err := e.compileAll(); err != nil {
-		return nil, fmt.Errorf("failed to pre-compile templates: %w", err)
+	if e.devMode && e.baseDir != "" {
+		if err := e.compileFromDisk(); err == nil {
+			return e, nil
+		}
+	}
+
+	if err := e.compileFromEmbed(); err != nil {
+		return nil, fmt.Errorf("failed to pre-compile embedded templates: %w", err)
 	}
 
 	return e, nil
 }
 
-func (e *Engine) compileAll() error {
+func (e *Engine) compileFromEmbed() error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+
+	entries, err := fs.ReadDir(cms.TemplateFS, "templates/pages")
+	if err != nil {
+		return fmt.Errorf("failed to read embedded templates/pages: %w", err)
+	}
+
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".html") {
+			continue
+		}
+
+		pageName := strings.TrimSuffix(entry.Name(), ".html")
+		var tmpl *template.Template
+		if pageName == "login" {
+			tmpl, err = template.ParseFS(cms.TemplateFS, "templates/pages/"+entry.Name())
+		} else {
+			tmpl, err = template.ParseFS(cms.TemplateFS, "templates/layouts/base.html", "templates/pages/"+entry.Name())
+		}
+
+		if err != nil {
+			return fmt.Errorf("error parsing embedded template for %s: %w", pageName, err)
+		}
+
+		e.templates[pageName] = tmpl
+	}
+
+	return nil
+}
+
+func (e *Engine) compileFromDisk() error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 
@@ -75,15 +112,11 @@ func (e *Engine) compileAll() error {
 	return nil
 }
 
-// RenderCMS renders a standard CMS dashboard page extending base.html
 func (e *Engine) RenderCMS(w http.ResponseWriter, r *http.Request, pageName string, activeMenu string, data map[string]interface{}) error {
 	pageName = strings.TrimSuffix(pageName, ".html")
 
-	if e.devMode {
-		if err := e.compileAll(); err != nil {
-			http.Error(w, "Template reload error: "+err.Error(), http.StatusInternalServerError)
-			return err
-		}
+	if e.devMode && e.baseDir != "" {
+		_ = e.compileFromDisk()
 	}
 
 	e.mu.RLock()
@@ -113,11 +146,8 @@ func (e *Engine) RenderCMS(w http.ResponseWriter, r *http.Request, pageName stri
 func (e *Engine) RenderStandalone(w http.ResponseWriter, r *http.Request, pageName string, data map[string]interface{}) error {
 	pageName = strings.TrimSuffix(pageName, ".html")
 
-	if e.devMode {
-		if err := e.compileAll(); err != nil {
-			http.Error(w, "Template reload error: "+err.Error(), http.StatusInternalServerError)
-			return err
-		}
+	if e.devMode && e.baseDir != "" {
+		_ = e.compileFromDisk()
 	}
 
 	e.mu.RLock()
@@ -162,5 +192,5 @@ func resolveTemplateDir(customDir string) (string, error) {
 		}
 	}
 
-	return "", fmt.Errorf("CMS templates directory could not be resolved from candidates: %v", candidates)
+	return "", fmt.Errorf("CMS templates directory not found on disk")
 }

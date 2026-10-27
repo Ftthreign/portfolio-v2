@@ -2,12 +2,13 @@ package postgres
 
 import (
 	"context"
+	"io/fs"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"time"
+
+	"portfolio/backend/migrations"
 )
 
 func (db *DB) RunMigrations() {
@@ -15,21 +16,16 @@ func (db *DB) RunMigrations() {
 		return
 	}
 
-	migrationsDir := "migrations"
-	if _, err := os.Stat(migrationsDir); os.IsNotExist(err) {
-		migrationsDir = "backend/migrations"
-	}
-
-	entries, err := os.ReadDir(migrationsDir)
+	entries, err := fs.ReadDir(migrations.MigrationFS, ".")
 	if err != nil {
-		slog.Warn("Failed to read migrations directory", "error", err)
+		slog.Warn("Failed to read embedded migrations", "error", err)
 		return
 	}
 
 	var sqlFiles []string
 	for _, entry := range entries {
 		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".sql") {
-			sqlFiles = append(sqlFiles, filepath.Join(migrationsDir, entry.Name()))
+			sqlFiles = append(sqlFiles, entry.Name())
 		}
 	}
 	sort.Strings(sqlFiles)
@@ -38,9 +34,9 @@ func (db *DB) RunMigrations() {
 	defer cancel()
 
 	for _, file := range sqlFiles {
-		content, err := os.ReadFile(file)
+		content, err := fs.ReadFile(migrations.MigrationFS, file)
 		if err != nil {
-			slog.Warn("Failed to read migration file", "file", file, "error", err)
+			slog.Warn("Failed to read embedded migration file", "file", file, "error", err)
 			continue
 		}
 		_, err = db.Pool.Exec(ctx, string(content))
@@ -48,6 +44,6 @@ func (db *DB) RunMigrations() {
 			slog.Error("Failed to execute migration", "file", file, "error", err)
 			return
 		}
-		slog.Info("Migration executed successfully", "file", filepath.Base(file))
+		slog.Info("Migration executed successfully", "file", file)
 	}
 }

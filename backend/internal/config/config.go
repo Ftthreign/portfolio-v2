@@ -16,6 +16,8 @@ type Config struct {
 	JWTSecret   string
 	DBMaxConns  int
 	DBMinConns  int
+	AutoMigrate bool
+	AutoSeed    bool
 	R2          R2Config
 }
 
@@ -28,13 +30,16 @@ type R2Config struct {
 }
 
 func Load() *Config {
+	env := getEnv("ENVIRONMENT", "development")
 	return &Config{
-		Environment: getEnv("ENVIRONMENT", "development"),
+		Environment: env,
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: getEnv("DATABASE_URL", "postgres://portfolio_user:portfolio_secret@localhost:5432/portfolio_db?sslmode=disable"),
 		JWTSecret:   getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
 		DBMaxConns:  getEnvInt("DB_MAX_CONNS", 25),
 		DBMinConns:  getEnvInt("DB_MIN_CONNS", 5),
+		AutoMigrate: getEnvBool("AUTO_MIGRATE", true),
+		AutoSeed:    getEnvBool("AUTO_SEED", true),
 		R2: R2Config{
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
@@ -69,6 +74,15 @@ func getEnvInt(key string, fallback int) int {
 	if val := os.Getenv(key); val != "" {
 		if n, err := strconv.Atoi(val); err == nil && n > 0 {
 			return n
+		}
+	}
+	return fallback
+}
+
+func getEnvBool(key string, fallback bool) bool {
+	if val := os.Getenv(key); val != "" {
+		if b, err := strconv.ParseBool(val); err == nil {
+			return b
 		}
 	}
 	return fallback

@@ -19,8 +19,6 @@ RUN apk add --no-cache ca-certificates tzdata \
     && adduser -D -u 10001 -g appuser appuser
 
 COPY --from=builder --chown=appuser:appuser /app/server .
-COPY --from=builder --chown=appuser:appuser /app/migrations ./migrations
-COPY --from=builder --chown=appuser:appuser /app/cms ./cms
 
 USER appuser:appuser
 

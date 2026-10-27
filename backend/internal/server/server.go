@@ -1,0 +1,233 @@
+package server
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"portfolio/backend/internal/config"
+	"portfolio/backend/internal/handler/api"
+	"portfolio/backend/internal/handler/cms"
+	"portfolio/backend/internal/middleware"
+	"portfolio/backend/internal/pkg/httphelper"
+	"portfolio/backend/internal/repository/postgres"
+	"portfolio/backend/internal/service"
+	"portfolio/backend/internal/view"
+
+	"github.com/go-chi/chi/v5"
+	chimiddleware "github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
+)
+
+// Server encapsulates the application state and HTTP lifecycle
+type Server struct {
+	cfg         *config.Config
+	db          *postgres.DB
+	authService *service.AuthService
+	r2Service   *service.R2StorageService
+	viewEngine  *view.Engine
+	router      *chi.Mux
+	httpServer  *http.Server
+}
+
+func New(cfg *config.Config) (*Server, error) {
+	db, err := postgres.NewDB(cfg.DatabaseURL, cfg.DBMaxConns, cfg.DBMinConns)
+	if err != nil {
+		slog.Warn("Database connection failed", "error", err)
+	}
+
+	if cfg.AutoMigrate && db != nil && db.Pool != nil {
+		db.RunMigrations()
+	}
+
+	if cfg.AutoSeed && db != nil && db.Pool != nil {
+		seedCtx, seedCancel := context.WithTimeout(context.Background(), 30*time.Second)
+		db.RunSeeds(seedCtx)
+		seedCancel()
+	}
+
+	authService := service.NewAuthService(cfg.JWTSecret)
+	r2Service, err := service.NewR2StorageService(cfg.R2)
+	if err != nil {
+		slog.Warn("R2 Storage Service initialization error", "error", err)
+	} else {
+		_ = r2Service
+		slog.Info("R2 Storage Service ready")
+	}
+
+	viewEngine, err := view.NewEngine("", cfg.Environment != "production")
+	if err != nil {
+		slog.Warn("Template engine initialization error", "error", err)
+	}
+
+	apiHandler := api.NewHandler(db)
+	cmsHandler := cms.NewHandler(db, authService, viewEngine, cfg.Environment == "production")
+
+	r := chi.NewRouter()
+
+	r.Use(chimiddleware.RequestID)
+	r.Use(chimiddleware.RealIP)
+	r.Use(chimiddleware.Logger)
+	r.Use(chimiddleware.Recoverer)
+	r.Use(middleware.SecurityHeaders)
+	r.Use(middleware.CSRFMiddleware(cfg.Environment == "production"))
+	r.Use(chimiddleware.Timeout(60 * time.Second))
+
+	allowedOrigins := []string{
+		"http://localhost:4321",
+		"http://localhost:3000",
+		"http://localhost:8080",
+		"https://*.my-ftthreign.my.id",
+	}
+	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
+		allowedOrigins = httphelper.SplitComma(envOrigins)
+	}
+
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   allowedOrigins,
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "HX-Request", "HX-Target", "HX-Current-URL"},
+		ExposedHeaders:   []string{"Link", "HX-Redirect", "HX-Refresh"},
+		AllowCredentials: true,
+		MaxAge:           300,
+	}))
+
+	r.Get("/livez", func(w http.ResponseWriter, r *http.Request) {
+		httphelper.RenderJSON(w, http.StatusOK, map[string]string{
+			"status": "alive",
+			"time":   time.Now().Format(time.RFC3339),
+		})
+	})
+
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		ctxHealth, cancelHealth := context.WithTimeout(r.Context(), 3*time.Second)
+		defer cancelHealth()
+
+		dbStatus := "connected"
+		healthy := true
+
+		if db == nil || db.Pool == nil {
+			dbStatus = "unavailable"
+			healthy = false
+		} else if err := db.Pool.Ping(ctxHealth); err != nil {
+			dbStatus = "unreachable: " + err.Error()
+			healthy = false
+		}
+
+		statusCode := http.StatusOK
+		statusText := "healthy"
+		if !healthy {
+			statusCode = http.StatusServiceUnavailable
+			statusText = "unhealthy"
+		}
+
+		httphelper.RenderJSON(w, statusCode, map[string]interface{}{
+			"status":      statusText,
+			"environment": cfg.Environment,
+			"database":    dbStatus,
+			"timestamp":   time.Now().Format(time.RFC3339),
+		})
+	})
+
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Use(func(next http.Handler) http.Handler {
+			return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodGet {
+					w.Header().Set("Cache-Control", "public, max-age=60, s-maxage=300")
+				}
+				next.ServeHTTP(w, r)
+			})
+		})
+
+		r.Get("/profile", apiHandler.GetProfile)
+		r.Get("/projects", apiHandler.GetProjects)
+		r.Get("/projects/{slug}", apiHandler.GetProjectBySlug)
+		r.Get("/blog", apiHandler.GetBlogPosts)
+		r.Get("/blog/{slug}", apiHandler.GetBlogPostBySlug)
+		r.With(middleware.ContactRateLimiter()).Post("/contact", apiHandler.SubmitContactMessage)
+	})
+
+	// CMS Router Group
+	r.Route("/cms", func(r chi.Router) {
+		r.Get("/login", cmsHandler.LoginPage)
+		r.With(middleware.LoginRateLimiter()).Post("/login", cmsHandler.Login)
+		r.Get("/logout", cmsHandler.Logout)
+
+		// Protected CMS Pages
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.JWTMiddleware(authService))
+
+			r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+				http.Redirect(w, r, "/cms/dashboard", http.StatusSeeOther)
+			})
+			r.Get("/dashboard", cmsHandler.Dashboard)
+			r.Get("/projects", cmsHandler.Projects)
+			r.Post("/projects/save", cmsHandler.SaveProject)
+			r.Post("/projects/delete", cmsHandler.DeleteProject)
+			r.Get("/blog", cmsHandler.Blog)
+			r.Post("/blog/save", cmsHandler.SaveBlog)
+			r.Post("/blog/delete", cmsHandler.DeleteBlog)
+			r.Get("/messages", cmsHandler.Messages)
+		})
+	})
+
+	httpServer := &http.Server{
+		Addr:         ":" + cfg.Port,
+		Handler:      r,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	return &Server{
+		cfg:         cfg,
+		db:          db,
+		authService: authService,
+		r2Service:   r2Service,
+		viewEngine:  viewEngine,
+		router:      r,
+		httpServer:  httpServer,
+	}, nil
+}
+
+// Run starts the HTTP server and handles graceful shutdown
+func (s *Server) Run() error {
+	defer func() {
+		if s.db != nil {
+			s.db.Close()
+		}
+	}()
+
+	serverErr := make(chan error, 1)
+	go func() {
+		slog.Info("Server listening", "addr", s.httpServer.Addr)
+		if err := s.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			serverErr <- err
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+
+	select {
+	case err := <-serverErr:
+		return fmt.Errorf("server startup failure: %w", err)
+	case sig := <-stop:
+		slog.Info("Shutting down server gracefully...", "signal", sig.String())
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := s.httpServer.Shutdown(ctx); err != nil {
+		return fmt.Errorf("server forced shutdown error: %w", err)
+	}
+
+	slog.Info("Server stopped cleanly.")
+	return nil
+}
