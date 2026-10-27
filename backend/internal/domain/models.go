@@ -37,16 +37,18 @@ type SkillCategory struct {
 	ID         uuid.UUID `json:"id"`
 	Name       string    `json:"name"`
 	OrderIndex int       `json:"order_index"`
-	Skills     []Skill   `json:"skills,omitempty"`
+	Skills     []Skill   `json:"skills"`
 }
 
 type Skill struct {
-	ID          uuid.UUID `json:"id"`
+	ID          uuid.UUID  `json:"id"`
 	CategoryID  *uuid.UUID `json:"category_id,omitempty"`
-	Name        string    `json:"name"`
-	IconURL     string    `json:"icon_url"`
-	Proficiency int       `json:"proficiency"`
-	OrderIndex  int       `json:"order_index"`
+	Name        string     `json:"name"`
+	IconURL     string     `json:"icon_url"`
+	Proficiency int        `json:"proficiency"`
+	Tag         string     `json:"tag"`
+	Description string     `json:"description"`
+	OrderIndex  int        `json:"order_index"`
 }
 
 type Project struct {

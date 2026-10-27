@@ -38,10 +38,16 @@ type ContactRepository interface {
 	MarkContactMessageAsRead(ctx context.Context, id uuid.UUID) error
 }
 
+type SkillRepository interface {
+	GetSkillCategoriesWithSkills(ctx context.Context) ([]SkillCategory, error)
+}
+
 type Repository interface {
 	UserRepository
 	ProfileRepository
 	ProjectRepository
 	BlogRepository
 	ContactRepository
+	SkillRepository
 }
+

@@ -308,3 +308,60 @@ func (db *DB) MarkContactMessageAsRead(ctx context.Context, id uuid.UUID) error 
 	}
 	return nil
 }
+
+// Skill & Skill Category Methods
+func (db *DB) GetSkillCategoriesWithSkills(ctx context.Context) ([]domain.SkillCategory, error) {
+	if db.Pool == nil {
+		return nil, ErrDatabaseUnavailable
+	}
+
+	catQuery := `SELECT id, name, order_index FROM skill_categories ORDER BY order_index ASC, name ASC`
+	catRows, err := db.Pool.Query(ctx, catQuery)
+	if err != nil {
+		return nil, err
+	}
+	defer catRows.Close()
+
+	var categories []domain.SkillCategory
+	catIndexMap := make(map[uuid.UUID]int)
+
+	for catRows.Next() {
+		var c domain.SkillCategory
+		if err := catRows.Scan(&c.ID, &c.Name, &c.OrderIndex); err != nil {
+			return nil, err
+		}
+		c.Skills = []domain.Skill{}
+		catIndexMap[c.ID] = len(categories)
+		categories = append(categories, c)
+	}
+
+	if len(categories) == 0 {
+		return []domain.SkillCategory{}, nil
+	}
+
+	skillQuery := `
+		SELECT id, category_id, name, proficiency, COALESCE(tag, ''), COALESCE(icon_url, ''), COALESCE(description, ''), order_index 
+		FROM skills 
+		ORDER BY order_index ASC, name ASC
+	`
+	skillRows, err := db.Pool.Query(ctx, skillQuery)
+	if err != nil {
+		return nil, err
+	}
+	defer skillRows.Close()
+
+	for skillRows.Next() {
+		var s domain.Skill
+		if err := skillRows.Scan(&s.ID, &s.CategoryID, &s.Name, &s.Proficiency, &s.Tag, &s.IconURL, &s.Description, &s.OrderIndex); err != nil {
+			return nil, err
+		}
+		if s.CategoryID != nil {
+			if idx, ok := catIndexMap[*s.CategoryID]; ok {
+				categories[idx].Skills = append(categories[idx].Skills, s)
+			}
+		}
+	}
+
+	return categories, nil
+}
+

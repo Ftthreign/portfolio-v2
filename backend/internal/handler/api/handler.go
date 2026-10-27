@@ -132,3 +132,13 @@ func (h *Handler) GetTechStack(w http.ResponseWriter, r *http.Request) {
 	httphelper.RenderJSON(w, http.StatusOK, list)
 }
 
+func (h *Handler) GetSkills(w http.ResponseWriter, r *http.Request) {
+	categories, err := h.repo.GetSkillCategoriesWithSkills(r.Context())
+	if err != nil || len(categories) == 0 {
+		httphelper.RenderJSON(w, http.StatusOK, []domain.SkillCategory{})
+		return
+	}
+	httphelper.RenderJSON(w, http.StatusOK, categories)
+}
+
+
