@@ -17,10 +17,6 @@ func RenderJSON(w http.ResponseWriter, status int, v interface{}) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func RenderError(w http.ResponseWriter, status int, message string) {
-	RenderJSON(w, status, map[string]string{"error": message})
-}
-
 func Slugify(text string) string {
 	slug := strings.ToLower(text)
 	slug = strings.ReplaceAll(slug, " ", "-")

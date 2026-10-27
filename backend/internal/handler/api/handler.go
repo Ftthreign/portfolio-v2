@@ -22,7 +22,7 @@ func NewHandler(repo domain.Repository) *Handler {
 func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 	profile, err := h.repo.GetProfile(r.Context())
 	if err != nil || profile == nil {
-		httphelper.RenderJSON(w, http.StatusOK, map[string]string{
+		httphelper.OK(w, map[string]string{
 			"name":     "Ftthreign",
 			"tagline":  "Fullstack Engineer & Systems Builder",
 			"bio":      "Crafting thoughtful digital experiences with Go, TypeScript, Astro, and PostgreSQL.",
@@ -30,51 +30,51 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	httphelper.RenderJSON(w, http.StatusOK, profile)
+	httphelper.OK(w, profile)
 }
 
 func (h *Handler) GetProjects(w http.ResponseWriter, r *http.Request) {
 	projects, err := h.repo.GetProjects(r.Context(), true)
 	if err != nil || len(projects) == 0 {
-		httphelper.RenderJSON(w, http.StatusOK, []domain.Project{})
+		httphelper.OK(w, []domain.Project{})
 		return
 	}
-	httphelper.RenderJSON(w, http.StatusOK, projects)
+	httphelper.OK(w, projects)
 }
 
 func (h *Handler) GetProjectBySlug(w http.ResponseWriter, r *http.Request) {
 	slug := chi.URLParam(r, "slug")
 	project, err := h.repo.GetProjectBySlug(r.Context(), slug)
 	if err != nil || project == nil {
-		httphelper.RenderError(w, http.StatusNotFound, "project not found")
+		httphelper.NotFound(w, "project not found")
 		return
 	}
-	httphelper.RenderJSON(w, http.StatusOK, project)
+	httphelper.OK(w, project)
 }
 
 func (h *Handler) GetBlogPosts(w http.ResponseWriter, r *http.Request) {
 	posts, err := h.repo.GetBlogPosts(r.Context(), true)
 	if err != nil || len(posts) == 0 {
-		httphelper.RenderJSON(w, http.StatusOK, []domain.BlogPost{})
+		httphelper.OK(w, []domain.BlogPost{})
 		return
 	}
-	httphelper.RenderJSON(w, http.StatusOK, posts)
+	httphelper.OK(w, posts)
 }
 
 func (h *Handler) GetBlogPostBySlug(w http.ResponseWriter, r *http.Request) {
 	slug := chi.URLParam(r, "slug")
 	post, err := h.repo.GetBlogPostBySlug(r.Context(), slug)
 	if err != nil || post == nil {
-		httphelper.RenderError(w, http.StatusNotFound, "blog post not found")
+		httphelper.NotFound(w, "blog post not found")
 		return
 	}
-	httphelper.RenderJSON(w, http.StatusOK, post)
+	httphelper.OK(w, post)
 }
 
 func (h *Handler) SubmitContactMessage(w http.ResponseWriter, r *http.Request) {
 	var msg domain.ContactMessage
 	if err := httphelper.ParseJSON(w, r, &msg); err != nil {
-		httphelper.RenderError(w, http.StatusBadRequest, "invalid input: payload too large or invalid json")
+		httphelper.BadRequest(w, "invalid input: payload too large or invalid json")
 		return
 	}
 
@@ -84,26 +84,26 @@ func (h *Handler) SubmitContactMessage(w http.ResponseWriter, r *http.Request) {
 	msg.Email = strings.TrimSpace(msg.Email)
 
 	if msg.Name == "" || msg.Email == "" || msg.Message == "" {
-		httphelper.RenderError(w, http.StatusBadRequest, "nama, email, dan pesan wajib diisi")
+		httphelper.BadRequest(w, "nama, email, dan pesan wajib diisi")
 		return
 	}
 
 	if !service.IsValidEmail(msg.Email) {
-		httphelper.RenderError(w, http.StatusBadRequest, "format email tidak valid")
+		httphelper.BadRequest(w, "format email tidak valid")
 		return
 	}
 
 	if len(msg.Name) > 100 || len(msg.Subject) > 200 || len(msg.Message) > 5000 {
-		httphelper.RenderError(w, http.StatusBadRequest, "karakter input melebihi batas maksimal")
+		httphelper.BadRequest(w, "karakter input melebihi batas maksimal")
 		return
 	}
 
 	if err := h.repo.SaveContactMessage(r.Context(), &msg); err != nil {
-		httphelper.RenderError(w, http.StatusInternalServerError, "gagal menyimpan pesan")
+		httphelper.InternalError(w, err, "gagal menyimpan pesan")
 		return
 	}
 
-	httphelper.RenderJSON(w, http.StatusCreated, map[string]interface{}{
+	httphelper.Created(w, map[string]interface{}{
 		"success": true,
 		"message": "Pesan Anda berhasil diterima",
 	})
@@ -112,7 +112,7 @@ func (h *Handler) SubmitContactMessage(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) GetTechStack(w http.ResponseWriter, r *http.Request) {
 	projects, err := h.repo.GetProjects(r.Context(), true)
 	if err != nil {
-		httphelper.RenderJSON(w, http.StatusOK, []string{})
+		httphelper.OK(w, []string{})
 		return
 	}
 	seen := make(map[string]bool)
@@ -129,16 +129,14 @@ func (h *Handler) GetTechStack(w http.ResponseWriter, r *http.Request) {
 	if list == nil {
 		list = []string{}
 	}
-	httphelper.RenderJSON(w, http.StatusOK, list)
+	httphelper.OK(w, list)
 }
 
 func (h *Handler) GetSkills(w http.ResponseWriter, r *http.Request) {
 	categories, err := h.repo.GetSkillCategoriesWithSkills(r.Context())
 	if err != nil || len(categories) == 0 {
-		httphelper.RenderJSON(w, http.StatusOK, []domain.SkillCategory{})
+		httphelper.OK(w, []domain.SkillCategory{})
 		return
 	}
-	httphelper.RenderJSON(w, http.StatusOK, categories)
+	httphelper.OK(w, categories)
 }
-
-
