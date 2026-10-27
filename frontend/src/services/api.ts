@@ -1,3 +1,7 @@
+import { http, HttpError, getApiBase, request } from './httpClient';
+
+export { http, HttpError, getApiBase, request };
+
 export interface Profile {
   name: string;
   tagline: string;
@@ -38,92 +42,100 @@ export interface BlogPost {
   reading_time_minutes: number;
 }
 
-const getApiBase = (): string => {
-  if (typeof window !== "undefined") {
-    return (
-      (import.meta.env.PUBLIC_API_URL as string) ||
-      (window.location.hostname === "localhost" ? "http://localhost:8080" : "")
-    );
-  }
-  if (import.meta.env.DEV) {
-    return "http://localhost:8080";
-  }
-  const proc = (globalThis as any).process;
-  const procEnv = (proc?.env || {}) as Record<string, string | undefined>;
-  return (
-    procEnv.INTERNAL_API_URL ||
-    (import.meta.env.INTERNAL_API_URL as string) ||
-    "http://backend:8080"
-  );
-};
+export interface Skill {
+  id: string;
+  category_id?: string;
+  name: string;
+  proficiency: number;
+  tag: string;
+  icon_url: string;
+  description: string;
+  order_index: number;
+}
+
+export interface SkillCategory {
+  id: string;
+  name: string;
+  order_index: number;
+  skills: Skill[];
+}
+
+export interface ContactMessagePayload {
+  name: string;
+  email: string;
+  subject?: string;
+  message: string;
+}
+
+export interface ContactMessageResponse {
+  success: boolean;
+  message: string;
+}
 
 export async function fetchProfile(): Promise<Profile> {
-  const res = await fetch(`${getApiBase()}/api/v1/profile`);
-  if (!res.ok) {
-    throw new Error(`Failed to fetch profile: ${res.status} ${res.statusText}`);
-  }
-  return res.json();
+  return http.get<Profile>('/api/v1/profile');
 }
 
 export async function fetchProjects(): Promise<Project[]> {
-  const res = await fetch(`${getApiBase()}/api/v1/projects`);
-  if (!res.ok) {
-    throw new Error(
-      `Failed to fetch projects: ${res.status} ${res.statusText}`,
-    );
+  try {
+    const data = await http.get<Project[]>('/api/v1/projects');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
 }
 
-export async function fetchProjectBySlug(
-  slug: string,
-): Promise<Project | null> {
-  const res = await fetch(
-    `${getApiBase()}/api/v1/projects/${encodeURIComponent(slug)}`,
-  );
-  if (res.status === 404) return null;
-  if (!res.ok) {
-    throw new Error(
-      `Failed to fetch project "${slug}": ${res.status} ${res.statusText}`,
-    );
+export async function fetchProjectBySlug(slug: string): Promise<Project | null> {
+  try {
+    return await http.get<Project>(`/api/v1/projects/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 404) {
+      return null;
+    }
+    throw err;
   }
-  return res.json();
 }
 
 export async function fetchBlogPosts(): Promise<BlogPost[]> {
-  const res = await fetch(`${getApiBase()}/api/v1/blog`);
-  if (!res.ok) {
-    throw new Error(
-      `Failed to fetch blog posts: ${res.status} ${res.statusText}`,
-    );
+  try {
+    const data = await http.get<BlogPost[]>('/api/v1/blog');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
 }
 
-export async function fetchBlogPostBySlug(
-  slug: string,
-): Promise<BlogPost | null> {
-  const res = await fetch(
-    `${getApiBase()}/api/v1/blog/${encodeURIComponent(slug)}`,
-  );
-  if (res.status === 404) return null;
-  if (!res.ok) {
-    throw new Error(
-      `Failed to fetch blog post "${slug}": ${res.status} ${res.statusText}`,
-    );
+export async function fetchBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+  try {
+    return await http.get<BlogPost>(`/api/v1/blog/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 404) {
+      return null;
+    }
+    throw err;
   }
-  return res.json();
 }
 
 export async function fetchTechStack(): Promise<string[]> {
-  const res = await fetch(`${getApiBase()}/api/v1/tech-stack`);
-  if (!res.ok) {
-    throw new Error(
-      `Failed to fetch tech stack: ${res.status} ${res.statusText}`,
-    );
+  try {
+    const data = await http.get<string[]>('/api/v1/tech-stack');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
+}
+
+export async function fetchSkills(): Promise<SkillCategory[]> {
+  try {
+    const data = await http.get<SkillCategory[]>('/api/v1/skills');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function sendContactMessage(
+  payload: ContactMessagePayload
+): Promise<ContactMessageResponse> {
+  return http.post<ContactMessageResponse>('/api/v1/contact', payload);
 }
