@@ -54,6 +54,14 @@ type SkillRepository interface {
 	DeleteSkill(ctx context.Context, id uuid.UUID) error
 }
 
+type ExperienceRepository interface {
+	GetExperiences(ctx context.Context) ([]Experience, error)
+	GetExperienceByID(ctx context.Context, id uuid.UUID) (*Experience, error)
+	CreateExperience(ctx context.Context, exp *Experience) error
+	UpdateExperience(ctx context.Context, exp *Experience) error
+	DeleteExperience(ctx context.Context, id uuid.UUID) error
+}
+
 type Repository interface {
 	UserRepository
 	ProfileRepository
@@ -61,5 +69,6 @@ type Repository interface {
 	BlogRepository
 	ContactRepository
 	SkillRepository
+	ExperienceRepository
 }
 

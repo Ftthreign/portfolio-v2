@@ -140,3 +140,12 @@ func (h *Handler) GetSkills(w http.ResponseWriter, r *http.Request) {
 	}
 	httphelper.OK(w, categories)
 }
+
+func (h *Handler) GetExperiences(w http.ResponseWriter, r *http.Request) {
+	experiences, err := h.repo.GetExperiences(r.Context())
+	if err != nil || len(experiences) == 0 {
+		httphelper.OK(w, []domain.Experience{})
+		return
+	}
+	httphelper.OK(w, experiences)
+}

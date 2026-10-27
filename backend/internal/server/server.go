@@ -150,6 +150,7 @@ func New(cfg *config.Config) (*Server, error) {
 		r.Get("/projects/{slug}", apiHandler.GetProjectBySlug)
 		r.Get("/tech-stack", apiHandler.GetTechStack)
 		r.Get("/skills", apiHandler.GetSkills)
+		r.Get("/experiences", apiHandler.GetExperiences)
 		r.Get("/blog", apiHandler.GetBlogPosts)
 		r.Get("/blog/{slug}", apiHandler.GetBlogPostBySlug)
 		r.With(middleware.ContactRateLimiter()).Post("/contact", apiHandler.SubmitContactMessage)
