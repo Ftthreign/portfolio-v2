@@ -1,5 +1,5 @@
 ---
-import { fetchSkills, type SkillCategory as ApiSkillCategory } from '../services/api';
+import { fetchSkills } from '../services/api';
 
 interface Skill {
   name: string;
@@ -15,71 +15,19 @@ interface SkillCategory {
   skills: Skill[];
 }
 
-const fallbackCategories: SkillCategory[] = [
-  {
-    id: 'c0000000-0000-0000-0000-000000000001',
-    label: 'Programming Languages',
-    skills: [
-      { name: 'TypeScript', level: 95, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/typescript/3178C6', desc: 'Primary language for type-safe fullstack and web architecture' },
-      { name: 'Go (Golang)', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/go/00ADD8', desc: 'High-concurrency microservices, Chi routing, and robust REST APIs' },
-      { name: 'JavaScript (ESNext)', level: 94, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/javascript/F7DF1E', desc: 'Modern asynchronous programming, DOM APIs, and Node/Bun runtimes' },
-      { name: 'SQL', level: 90, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/postgresql/4169E1', desc: 'Complex relational queries, indexing, CTEs, and schema transactions' },
-      { name: 'HTML5 & CSS3', level: 96, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/html5/E34F26', desc: 'Semantic web structure, fluid layouts, and accessibility standards' },
-    ],
-  },
-  {
-    id: 'c0000000-0000-0000-0000-000000000002',
-    label: 'Infrastructure',
-    skills: [
-      { name: 'Docker', level: 84, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/docker/2496ED', desc: 'Multi-stage container packaging, Compose networks, and orchestration' },
-      { name: 'Cloudflare R2', level: 86, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/cloudflare/F38020', desc: 'S3-compatible global edge object storage for assets and user uploads' },
-      { name: 'Linux & VPS', level: 85, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/linux/FCC624', desc: 'Debian/Ubuntu system administration, service security, and SSH workflows' },
-      { name: 'Caddy & Nginx', level: 82, tag: 'Proficient', iconUrl: 'https://cdn.simpleicons.org/caddy/1F88C0', desc: 'Reverse proxying, automated Let\'s Encrypt SSL, and header security' },
-      { name: 'GitHub Actions (CI/CD)', level: 85, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/githubactions/2088FF', desc: 'Automated test suites, container builds, and SSH deploy pipelines' },
-    ],
-  },
-  {
-    id: 'c0000000-0000-0000-0000-000000000003',
-    label: 'Database',
-    skills: [
-      { name: 'PostgreSQL', level: 90, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/postgresql/4169E1', desc: 'Relational data modeling, pgx connection pooling, and B-Tree indexes' },
-      { name: 'Redis', level: 82, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/redis/FF4438', desc: 'In-memory caching, rate limit counters, and session state management' },
-      { name: 'Database Migrations', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/databricks/FF3621', desc: 'Declarative SQL migration versioning and automated test seeders' },
-    ],
-  },
-  {
-    id: 'c0000000-0000-0000-0000-000000000004',
-    label: 'Tools',
-    skills: [
-      { name: 'Figma', level: 95, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E', desc: 'UI/UX interface prototyping, component libraries, and variable tokens' },
-      { name: 'Tailwind CSS', level: 97, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/tailwindcss/06B6D4', desc: 'Utility-first styling, design token systems, and responsive theme design' },
-      { name: 'Git & GitHub', level: 92, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/git/F05032', desc: 'Branching strategy, semantic versioning, code reviews, and releases' },
-      { name: 'GSAP Motion', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/greensock/88CE02', desc: 'High-performance 60fps web animations and ScrollTrigger timelines' },
-      { name: 'Postman / Bruno', level: 89, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/postman/FF6C37', desc: 'HTTP endpoint verification, payload testing, and OpenAPI documentation' },
-    ],
-  },
-];
+const apiCategories = await fetchSkills();
 
-let apiCategories: ApiSkillCategory[] = [];
-try {
-  apiCategories = await fetchSkills();
-} catch (e) {
-  apiCategories = [];
-}
-
-const skillCategories: SkillCategory[] = apiCategories.length > 0
-  ? apiCategories.map((c) => ({
-      id: c.id,
-      label: c.name,
-      skills: (c.skills || []).map((s) => ({
-        name: s.name,
-        level: s.proficiency || 85,
-        tag: s.tag || (s.proficiency >= 90 ? 'Expert' : s.proficiency >= 80 ? 'Advanced' : 'Proficient'),
-        iconUrl: s.icon_url || 'https://cdn.simpleicons.org/typescript/3178C6',
-        desc: s.description || '',
-      })),
-    }))
-  : fallbackCategories;
+const skillCategories: SkillCategory[] = apiCategories.map((c) => ({
+  id: c.id,
+  label: c.name,
+  skills: (c.skills || []).map((s) => ({
+    name: s.name,
+    level: s.proficiency || 85,
+    tag: s.tag || (s.proficiency >= 90 ? 'Expert' : s.proficiency >= 80 ? 'Advanced' : 'Proficient'),
+    iconUrl: s.icon_url || 'https://cdn.simpleicons.org/typescript/3178C6',
+    desc: s.description || '',
+  })),
+}));
 
 const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0);
 ---

@@ -1,131 +1,117 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { fetchProfile } from '../services/api';
+import { fetchProfile, fetchExperiences } from '../services/api';
 
 const profile = await fetchProfile();
 const avatarUrl = profile.avatar_url && profile.avatar_url !== '/sketch_me.png'
   ? profile.avatar_url
   : '/sketch_me.webp';
 
-const experiences = [
-  {
-    period: '2024 — Present',
-    role: 'Principal Product Designer & Digital Architect',
-    company: 'Independent Practice',
-    location: 'San Francisco / Remote',
-    description: 'Advising venture-backed startups and cloud enterprises on scalable design system architecture, UI/UX strategy, and motion design.',
-  },
-  {
-    period: '2022 — 2024',
-    role: 'Lead Design Systems Architect',
-    company: 'Apex Financial Technologies',
-    location: 'San Francisco, CA',
-    description: 'Architected enterprise token systems and component libraries powering 20+ financial applications, reducing engineering friction by 35%.',
-  },
-  {
-    period: '2020 — 2022',
-    role: 'Senior UI/UX Designer',
-    company: 'Lumina Creative AI Labs',
-    location: 'New York, NY',
-    description: 'Designed human-in-the-loop AI workspaces and canvas interactions for over 150,000 active creative professionals.',
-  },
-  {
-    period: '2017 — 2020',
-    role: 'UI/UX Designer',
-    company: 'Vanguard Digital Agency',
-    location: 'Chicago, IL',
-    description: 'Delivered high-impact digital design and web applications for Fortune 500 clients across fintech, healthtech, and ecommerce.',
-  },
-];
+const experiences = await fetchExperiences();
+
+function formatPeriod(startDateStr: string, endDateStr?: string | null): string {
+  if (!startDateStr) return 'Present';
+  const start = new Date(startDateStr);
+  const startFmt = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  if (!endDateStr) {
+    return `${startFmt} — Present`;
+  }
+  const end = new Date(endDateStr);
+  const endFmt = end.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return `${startFmt} — ${endFmt}`;
+}
 ---
 
-<BaseLayout title="About Elian Ross — Biography & Experience" description="Learn about Elian Ross, a Senior Product Designer & Digital Architect specializing in design systems and motion-rich digital experiences.">
+<BaseLayout
+  title={`About ${profile.name} — Biography & Career Experience`}
+  description={`Learn about ${profile.name}, a Fullstack Engineer & Systems Builder specializing in scalable cloud applications, Go, TypeScript, Astro, and PostgreSQL.`}
+>
   <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
     <!-- Header Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-20 gsap-reveal">
       <div class="lg:col-span-7 space-y-6">
-        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">About & Background</span>
-        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 leading-tight">
-          Designing at the intersection of <span class="italic text-emerald-600 font-normal">utility</span>, system logic & visual delight<span class="text-emerald-500">.</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">About & Background</span>
+        <h1 class="font-hero-serif italic text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+          Designing at the intersection of <span class="not-italic text-governor-bay-600 dark:text-governor-bay-400 font-normal">utility</span>, system logic & craftsmanship<span class="text-governor-bay-500 not-italic">.</span>
         </h1>
-        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
-          I'm Elian Ross, a Senior Product Designer & Digital Architect with over 8 years of experience building digital products for high-growth startups and global enterprises.
+        <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed font-hero-sans">
+          I'm {profile.name}, a {profile.tagline || 'Fullstack Engineer & Systems Builder'} with a passion for constructing resilient backend microservices, high-performance web applications, and intuitive user experiences.
         </p>
-        <p class="text-slate-600 text-base leading-relaxed">
-          My work is rooted in systemic thinking—creating design frameworks that don't just look beautiful on Figma canvases, but translate seamlessly into production code and deliver measurable business outcomes.
+        <p class="text-slate-600 dark:text-slate-300 text-base leading-relaxed font-hero-sans">
+          {profile.bio || 'Crafting thoughtful digital experiences with Go, TypeScript, Astro, and PostgreSQL.'}
         </p>
 
         <div class="pt-4 flex flex-wrap items-center gap-4">
           <a
             href="/contact"
-            class="px-6 py-3 rounded-full bg-slate-900 hover:bg-emerald-600 text-white text-sm font-semibold transition-colors"
+            class="px-6 py-3 rounded-full bg-governor-bay-600 hover:bg-governor-bay-700 text-white text-sm font-semibold transition-colors shadow-md"
           >
             Get in Touch
           </a>
           <a
-            href="https://dribbble.com"
+            href="https://github.com/Ftthreign"
             target="_blank"
             rel="noopener noreferrer"
-            class="px-6 py-3 rounded-full bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-sm font-semibold transition-colors"
+            class="px-6 py-3 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-sm font-semibold transition-colors"
           >
-            View Dribbble ↗
+            View GitHub ↗
           </a>
         </div>
       </div>
 
       <!-- Avatar & Quick Facts Card -->
-      <div class="lg:col-span-5 bg-white p-8 rounded-3xl border border-slate-200/80 shadow-card space-y-6">
-        <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/60">
+      <div class="lg:col-span-5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
+        <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
           <img src={avatarUrl} alt={profile.name} class="w-full h-full object-cover" loading="eager" decoding="async" />
         </div>
-        <div class="space-y-3 text-sm">
-          <div class="flex justify-between border-b border-slate-100 pb-2">
+        <div class="space-y-3 text-sm font-hero-sans">
+          <div class="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span class="text-slate-400 font-semibold">Location</span>
-            <span class="text-slate-900 font-bold">{profile.location}</span>
+            <span class="text-slate-900 dark:text-white font-bold">{profile.location || 'Indonesia'}</span>
           </div>
-          <div class="flex justify-between border-b border-slate-100 pb-2">
+          <div class="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span class="text-slate-400 font-semibold">Specialization</span>
-            <span class="text-emerald-600 font-bold">Design Systems & UI/UX</span>
+            <span class="text-governor-bay-600 dark:text-governor-bay-400 font-bold">Fullstack & Systems Architecture</span>
           </div>
-          <div class="flex justify-between border-b border-slate-100 pb-2">
+          <div class="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
             <span class="text-slate-400 font-semibold">Direct Email</span>
-            <span class="text-slate-900 font-mono font-medium">{profile.email}</span>
+            <span class="text-slate-900 dark:text-white font-mono font-medium">{profile.email || 'fadhilfattah4393@gmail.com'}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Design Philosophy -->
+    <!-- Engineering Philosophy -->
     <div class="mb-24">
       <div class="max-w-xl mb-12 gsap-reveal">
-        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Principles</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-2">
-          Design Philosophy<span class="text-emerald-500">.</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">Principles</span>
+        <h2 class="font-hero-serif italic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2">
+          Engineering Philosophy<span class="text-governor-bay-500 not-italic">.</span>
         </h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 gsap-stagger-parent">
-        <div class="gsap-stagger-child bg-white p-8 rounded-3xl border border-slate-200/80 shadow-card space-y-4">
-          <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">01</span>
-          <h3 class="font-serif text-xl font-bold text-slate-900">System First, Screen Second</h3>
-          <p class="text-slate-600 text-sm leading-relaxed">
-            Great products scale when built on disciplined token foundation and reusable UI patterns, not one-off screen designs.
+        <div class="gsap-stagger-child bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
+          <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-300 bg-governor-bay-50 dark:bg-governor-bay-950/60 px-3 py-1 rounded-full border border-governor-bay-200/60 dark:border-governor-bay-800/60">01</span>
+          <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">Architecture Before Code</h3>
+          <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-hero-sans">
+            Scalable software stems from clear domain boundaries, clean API contracts, and predictable relational schema design.
           </p>
         </div>
 
-        <div class="gsap-stagger-child bg-white p-8 rounded-3xl border border-slate-200/80 shadow-card space-y-4">
-          <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">02</span>
-          <h3 class="font-serif text-xl font-bold text-slate-900">Motion is Functional</h3>
-          <p class="text-slate-600 text-sm leading-relaxed">
-            Micro-interactions are not decoration—they establish spatial intuition, confirm user actions, and reduce perceived latency.
+        <div class="gsap-stagger-child bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
+          <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-300 bg-governor-bay-50 dark:bg-governor-bay-950/60 px-3 py-1 rounded-full border border-governor-bay-200/60 dark:border-governor-bay-800/60">02</span>
+          <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">Strict Performance & O(n)</h3>
+          <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-hero-sans">
+            Every query and algorithm is designed for sub-millisecond response times with B-Tree composite indexing and linear time complexity.
           </p>
         </div>
 
-        <div class="gsap-stagger-child bg-white p-8 rounded-3xl border border-slate-200/80 shadow-card space-y-4">
-          <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">03</span>
-          <h3 class="font-serif text-xl font-bold text-slate-900">Code Empathy</h3>
-          <p class="text-slate-600 text-sm leading-relaxed">
-            Designing with a deep understanding of browser engines, React components, and Tailwind tokens leads to seamless engineering collaboration.
+        <div class="gsap-stagger-child bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
+          <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-300 bg-governor-bay-50 dark:bg-governor-bay-950/60 px-3 py-1 rounded-full border border-governor-bay-200/60 dark:border-governor-bay-800/60">03</span>
+          <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">End-to-End Craftsmanship</h3>
+          <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed font-hero-sans">
+            From database connection pooling in Go to fluid 60fps micro-interactions in Astro and GSAP, every layer is executed with precision.
           </p>
         </div>
       </div>
@@ -134,25 +120,62 @@ const experiences = [
     <!-- Career Timeline -->
     <div class="max-w-4xl mx-auto">
       <div class="text-center max-w-xl mx-auto mb-16 gsap-reveal">
-        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Career History</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-2">
-          Experience Timeline<span class="text-emerald-500">.</span>
+        <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">Career History</span>
+        <h2 class="font-hero-serif italic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-2">
+          Experience Timeline<span class="text-governor-bay-500 not-italic">.</span>
         </h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-hero-sans mt-2">
+          Track record across full-stack engineering, academic instruction, and software development.
+        </p>
       </div>
 
       <div class="space-y-6 gsap-stagger-parent">
         {experiences.map((exp) => (
-          <div class="gsap-stagger-child bg-white p-8 rounded-3xl border border-slate-200/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-emerald-300 transition-colors">
-            <div class="md:w-1/3">
-              <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider font-mono">{exp.period}</span>
-              <h3 class="font-serif text-xl font-bold text-slate-900 mt-1">{exp.role}</h3>
-              <p class="text-slate-500 text-sm font-medium">{exp.company}</p>
+          <article class="gsap-stagger-child bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-governor-bay-500/40 transition-all duration-300 group">
+            <div class="md:w-5/12 flex items-start gap-4">
+              {exp.logo_url && (
+                <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 p-2.5 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <img src={exp.logo_url} alt={exp.company} class="w-6 h-6 object-contain" />
+                </div>
+              )}
+              <div>
+                <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 uppercase tracking-wider font-mono">
+                  {formatPeriod(exp.start_date, exp.end_date)}
+                </span>
+                <h3 class="font-hero-serif italic text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
+                  {exp.role}
+                </h3>
+                {exp.company_url ? (
+                  <a
+                    href={exp.company_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1 transition-colors mt-0.5"
+                  >
+                    <span>{exp.company}</span>
+                    <span class="text-[10px]">↗</span>
+                  </a>
+                ) : (
+                  <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium mt-0.5">{exp.company}</p>
+                )}
+              </div>
             </div>
-            <div class="md:w-2/3 space-y-2">
-              <p class="text-slate-600 text-sm leading-relaxed">{exp.description}</p>
-              <span class="inline-block text-xs font-mono text-slate-400">{exp.location}</span>
+
+            <div class="md:w-7/12 space-y-3">
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-hero-sans">
+                {exp.description}
+              </p>
+              {exp.tech_stack && exp.tech_stack.length > 0 && (
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  {exp.tech_stack.map((tech) => (
+                    <span class="text-[11px] font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </div>

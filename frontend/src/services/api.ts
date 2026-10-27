@@ -60,6 +60,19 @@ export interface SkillCategory {
   skills: Skill[];
 }
 
+export interface Experience {
+  id: string;
+  company: string;
+  role: string;
+  description: string;
+  start_date: string;
+  end_date?: string | null;
+  logo_url?: string;
+  company_url?: string;
+  tech_stack: string[];
+  order_index: number;
+}
+
 export interface ContactMessagePayload {
   name: string;
   email: string;
@@ -128,6 +141,15 @@ export async function fetchTechStack(): Promise<string[]> {
 export async function fetchSkills(): Promise<SkillCategory[]> {
   try {
     const data = await http.get<SkillCategory[]>('/api/v1/skills');
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchExperiences(): Promise<Experience[]> {
+  try {
+    const data = await http.get<Experience[]>('/api/v1/experiences');
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
