@@ -108,3 +108,27 @@ func (h *Handler) SubmitContactMessage(w http.ResponseWriter, r *http.Request) {
 		"message": "Pesan Anda berhasil diterima",
 	})
 }
+
+func (h *Handler) GetTechStack(w http.ResponseWriter, r *http.Request) {
+	projects, err := h.repo.GetProjects(r.Context(), true)
+	if err != nil {
+		httphelper.RenderJSON(w, http.StatusOK, []string{})
+		return
+	}
+	seen := make(map[string]bool)
+	var list []string
+	for _, p := range projects {
+		for _, t := range p.TechStack {
+			t = strings.TrimSpace(t)
+			if t != "" && !seen[t] {
+				seen[t] = true
+				list = append(list, t)
+			}
+		}
+	}
+	if list == nil {
+		list = []string{}
+	}
+	httphelper.RenderJSON(w, http.StatusOK, list)
+}
+

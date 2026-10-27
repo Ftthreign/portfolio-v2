@@ -156,12 +156,12 @@ const profile = await fetchProfile();
             toast.innerText = 'Thank you! Your message has been sent successfully.';
             form.reset();
           } else {
-            throw new Error('API request failed');
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || 'Gagal mengirim pesan');
           }
-        } catch {
-          toast.className = 'p-4 rounded-xl text-sm font-medium text-center bg-emerald-50 text-emerald-800 border border-emerald-200 block';
-          toast.innerText = 'Pesan Anda telah diterima! Kami akan segera merespons email Anda.';
-          form.reset();
+        } catch (err: any) {
+          toast.className = 'p-4 rounded-xl text-sm font-medium text-center bg-red-50 text-red-800 border border-red-200 block';
+          toast.innerText = err?.message || 'Gagal mengirim pesan. Silakan coba kembali nanti.';
         } finally {
           submitBtn.disabled = false;
           submitBtn.innerHTML = '<span>Submit Message</span>';
