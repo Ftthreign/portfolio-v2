@@ -37,11 +37,6 @@ interface SolarState {
   activePlanet: HTMLElement | null;
 }
 
-/**
- * Controller class managing the interactive Solar Orbit skills canvas,
- * planetary rotations, category filtering, detail side-panel transitions,
- * and low-end mobile performance optimizations.
- */
 export class SkillsOrbitController {
   private readonly gsap: GSAPInstance;
   private dom!: SolarDOM;
@@ -57,10 +52,6 @@ export class SkillsOrbitController {
     this.gsap = gsapInstance;
   }
 
-  /**
-   * Initializes DOM elements, event listeners, and viewport observers.
-   * Returns true if the component was found and successfully initialized.
-   */
   public init(): boolean {
     this.dom = this.queryDOM();
     if (!this.dom.stageCol && !this.dom.variantOrbital) {
@@ -77,9 +68,6 @@ export class SkillsOrbitController {
     return true;
   }
 
-  /**
-   * Teardown all event listeners, disconnect observers, and cancel active GSAP tweens.
-   */
   public destroy(): void {
     if (this.observer) {
       this.observer.disconnect();
@@ -97,9 +85,6 @@ export class SkillsOrbitController {
     }
   }
 
-  /**
-   * Pauses all planetary orbit rotations and gyroscopic rings.
-   */
   public pause(): void {
     this.state.isPaused = true;
     this.dom.rotators.forEach((rotator) => {
@@ -116,10 +101,6 @@ export class SkillsOrbitController {
     }
   }
 
-  /**
-   * Resumes solar rotations, clears active planet highlighting,
-   * shifts the orbit back to center, and closes the detail card.
-   */
   public resume(): void {
     this.state.isPaused = false;
     this.state.isShifted = false;
@@ -185,9 +166,6 @@ export class SkillsOrbitController {
     this.populateDetailContent(name, iconUrl, tag, desc);
   }
 
-  /**
-   * Filters planets and orbit rings by category ID, or 'all'.
-   */
   public filterCategory(filter: string, filterLabel?: string): void {
     if (this.dom.sunTitle) {
       this.dom.sunTitle.textContent =
@@ -308,10 +286,6 @@ export class SkillsOrbitController {
       }
     }
   }
-
-  // =========================================================================
-  // Private Helper Methods
-  // =========================================================================
 
   private queryDOM(): SolarDOM {
     return {
@@ -481,10 +455,6 @@ export class SkillsOrbitController {
     if (this.dom.detailTag) this.dom.detailTag.textContent = tag;
     if (this.dom.detailDesc) this.dom.detailDesc.textContent = desc;
   }
-
-  // =========================================================================
-  // Event Bindings
-  // =========================================================================
 
   private bindViewSwitcher(): void {
     this.dom.viewBtns.forEach((btn) => {
