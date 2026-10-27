@@ -82,6 +82,7 @@ func New(cfg *config.Config) (*Server, error) {
 		"http://localhost:4321",
 		"http://localhost:3000",
 		"http://localhost:8080",
+		"https://my-ftthreign.my.id",
 		"https://*.my-ftthreign.my.id",
 	}
 	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {

@@ -29,12 +29,38 @@ type R2Config struct {
 	PublicURL       string
 }
 
+func loadDotEnv() {
+	paths := []string{".env", "../.env", "../../.env"}
+	for _, p := range paths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		lines := strings.Split(string(data), "\n")
+		for _, line := range lines {
+			line = strings.TrimSpace(line)
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			parts := strings.SplitN(line, "=", 2)
+			if len(parts) == 2 {
+				key := strings.TrimSpace(parts[0])
+				val := strings.TrimSpace(parts[1])
+				val = strings.Trim(val, `"'`)
+				os.Setenv(key, val)
+			}
+		}
+		break
+	}
+}
+
 func Load() *Config {
+	loadDotEnv()
 	env := getEnv("ENVIRONMENT", "development")
 	return &Config{
 		Environment: env,
 		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://portfolio_user:portfolio_secret@localhost:5432/portfolio_db?sslmode=disable"),
+		DatabaseURL: getEnv("DATABASE_URL", "postgres://portfolio_user:emfkwm124gm@127.0.0.1:5432/portfolio_db?sslmode=disable"),
 		JWTSecret:   getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
 		DBMaxConns:  getEnvInt("DB_MAX_CONNS", 25),
 		DBMinConns:  getEnvInt("DB_MIN_CONNS", 5),

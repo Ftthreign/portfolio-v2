@@ -1,0 +1,6 @@
+.env*
+server
+server.exe
+test_server.exe
+*.log
+.git

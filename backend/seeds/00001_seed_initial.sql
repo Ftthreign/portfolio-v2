@@ -14,13 +14,7 @@ VALUES (
     'Indonesia / Remote',
     NOW()
 )
-ON CONFLICT (id) DO UPDATE SET
-    name = EXCLUDED.name,
-    tagline = EXCLUDED.tagline,
-    bio = EXCLUDED.bio,
-    email = EXCLUDED.email,
-    location = EXCLUDED.location,
-    updated_at = NOW();
+ON CONFLICT (id) DO NOTHING;
 
 -- Seed Sample Showcase Projects
 INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, repo_url, live_url, featured, published, order_index)
