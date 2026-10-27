@@ -12,7 +12,6 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
   const cleanups: Array<() => void> = [];
 
   wrappers.forEach((wrapper) => {
-    const stickyStage = wrapper.querySelector<HTMLElement>(".container-scroll-sticky");
     const card = wrapper.querySelector<HTMLElement>(".container-scroll-card");
     const header = wrapper.querySelector<HTMLElement>(".container-scroll-header");
 

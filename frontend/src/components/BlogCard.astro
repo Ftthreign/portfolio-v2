@@ -7,7 +7,7 @@ interface Props {
   showTags?: boolean;
 }
 
-const { post, index, showTags = true } = Astro.props;
+const { post, index } = Astro.props;
 const formattedIndex = String(index + 1).padStart(2, '0');
 ---
 
