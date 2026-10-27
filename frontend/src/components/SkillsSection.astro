@@ -1,4 +1,6 @@
 ---
+import { fetchSkills, type SkillCategory as ApiSkillCategory } from '../services/api';
+
 interface Skill {
   name: string;
   level: number;
@@ -13,50 +15,71 @@ interface SkillCategory {
   skills: Skill[];
 }
 
-const skillCategories: SkillCategory[] = [
+const fallbackCategories: SkillCategory[] = [
   {
-    id: 'frontend',
-    label: 'Frontend & UI Engineering',
+    id: 'c0000000-0000-0000-0000-000000000001',
+    label: 'Programming Languages',
     skills: [
-      { name: 'TypeScript', level: 95, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/typescript/3178C6', desc: 'Primary language for type-safe frontend & backend architecture' },
-      { name: 'React / Next.js', level: 92, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/react/61DAFB', desc: 'SSR & client web app application architecture' },
-      { name: 'Astro TS', level: 90, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/astro/FF5D01', desc: 'Zero-JS fast content & portfolio sites' },
-      { name: 'Tailwind CSS', level: 97, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/tailwindcss/06B6D4', desc: 'Utility-first fluid design systems' },
-      { name: 'GSAP Motion', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/greensock/88CE02', desc: 'Fluid 60fps micro-interaction animation engine' },
+      { name: 'TypeScript', level: 95, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/typescript/3178C6', desc: 'Primary language for type-safe fullstack and web architecture' },
+      { name: 'Go (Golang)', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/go/00ADD8', desc: 'High-concurrency microservices, Chi routing, and robust REST APIs' },
+      { name: 'JavaScript (ESNext)', level: 94, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/javascript/F7DF1E', desc: 'Modern asynchronous programming, DOM APIs, and Node/Bun runtimes' },
+      { name: 'SQL', level: 90, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/postgresql/4169E1', desc: 'Complex relational queries, indexing, CTEs, and schema transactions' },
+      { name: 'HTML5 & CSS3', level: 96, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/html5/E34F26', desc: 'Semantic web structure, fluid layouts, and accessibility standards' },
     ],
   },
   {
-    id: 'backend',
-    label: 'Backend & Architecture',
+    id: 'c0000000-0000-0000-0000-000000000002',
+    label: 'Infrastructure',
     skills: [
-      { name: 'Go (Golang)', level: 85, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/go/00ADD8', desc: 'High-concurrency microservices & REST APIs' },
-      { name: 'PostgreSQL', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/postgresql/4169E1', desc: 'Relational database schema & index performance' },
-      { name: 'REST APIs', level: 93, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/openapiinitiative/6BA539', desc: 'Clean OpenAPI & Go handler specifications' },
-      { name: 'Docker', level: 78, tag: 'Proficient', iconUrl: 'https://cdn.simpleicons.org/docker/2496ED', desc: 'Containerized deployment & microservice workflows' },
-      { name: 'Redis', level: 80, tag: 'Proficient', iconUrl: 'https://cdn.simpleicons.org/redis/FF4438', desc: 'In-memory caching & session state management' },
+      { name: 'Docker', level: 84, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/docker/2496ED', desc: 'Multi-stage container packaging, Compose networks, and orchestration' },
+      { name: 'Cloudflare R2', level: 86, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/cloudflare/F38020', desc: 'S3-compatible global edge object storage for assets and user uploads' },
+      { name: 'Linux & VPS', level: 85, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/linux/FCC624', desc: 'Debian/Ubuntu system administration, service security, and SSH workflows' },
+      { name: 'Caddy & Nginx', level: 82, tag: 'Proficient', iconUrl: 'https://cdn.simpleicons.org/caddy/1F88C0', desc: 'Reverse proxying, automated Let\'s Encrypt SSL, and header security' },
+      { name: 'GitHub Actions (CI/CD)', level: 85, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/githubactions/2088FF', desc: 'Automated test suites, container builds, and SSH deploy pipelines' },
     ],
   },
   {
-    id: 'design',
-    label: 'Design Systems & Motion',
+    id: 'c0000000-0000-0000-0000-000000000003',
+    label: 'Database',
     skills: [
-      { name: 'Figma Tokens', level: 96, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E', desc: 'Multi-brand design system & variable architecture' },
-      { name: 'Design Tokens', level: 94, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/json/000000', desc: 'JSON dynamic theme tokens & semantic colors' },
-      { name: 'WCAG AA', level: 87, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/w3c/005A9C', desc: 'Accessible contrast & keyboard focus guidelines' },
-      { name: 'ScrollTrigger', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/greensock/88CE02', desc: 'Scroll-linked spatial UI motion interactions' },
+      { name: 'PostgreSQL', level: 90, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/postgresql/4169E1', desc: 'Relational data modeling, pgx connection pooling, and B-Tree indexes' },
+      { name: 'Redis', level: 82, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/redis/FF4438', desc: 'In-memory caching, rate limit counters, and session state management' },
+      { name: 'Database Migrations', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/databricks/FF3621', desc: 'Declarative SQL migration versioning and automated test seeders' },
     ],
   },
   {
-    id: 'product',
-    label: 'Product Strategy & Infrastructure',
+    id: 'c0000000-0000-0000-0000-000000000004',
+    label: 'Tools',
     skills: [
-      { name: 'UX Research', level: 85, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E', desc: 'Qualitative user journeys & interaction flows' },
-      { name: 'System Architecture', level: 82, tag: 'Proficient', iconUrl: 'https://cdn.simpleicons.org/json/000000', desc: 'Scalable cloud component & API specs' },
-      { name: 'GraphQL', level: 84, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/graphql/E10098', desc: 'Declarative data fetching queries' },
-      { name: 'Cloudflare R2', level: 86, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/cloudflare/F38020', desc: 'S3-compatible global edge storage' },
+      { name: 'Figma', level: 95, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/figma/F24E1E', desc: 'UI/UX interface prototyping, component libraries, and variable tokens' },
+      { name: 'Tailwind CSS', level: 97, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/tailwindcss/06B6D4', desc: 'Utility-first styling, design token systems, and responsive theme design' },
+      { name: 'Git & GitHub', level: 92, tag: 'Expert', iconUrl: 'https://cdn.simpleicons.org/git/F05032', desc: 'Branching strategy, semantic versioning, code reviews, and releases' },
+      { name: 'GSAP Motion', level: 88, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/greensock/88CE02', desc: 'High-performance 60fps web animations and ScrollTrigger timelines' },
+      { name: 'Postman / Bruno', level: 89, tag: 'Advanced', iconUrl: 'https://cdn.simpleicons.org/postman/FF6C37', desc: 'HTTP endpoint verification, payload testing, and OpenAPI documentation' },
     ],
   },
 ];
+
+let apiCategories: ApiSkillCategory[] = [];
+try {
+  apiCategories = await fetchSkills();
+} catch (e) {
+  apiCategories = [];
+}
+
+const skillCategories: SkillCategory[] = apiCategories.length > 0
+  ? apiCategories.map((c) => ({
+      id: c.id,
+      label: c.name,
+      skills: (c.skills || []).map((s) => ({
+        name: s.name,
+        level: s.proficiency || 85,
+        tag: s.tag || (s.proficiency >= 90 ? 'Expert' : s.proficiency >= 80 ? 'Advanced' : 'Proficient'),
+        iconUrl: s.icon_url || 'https://cdn.simpleicons.org/typescript/3178C6',
+        desc: s.description || '',
+      })),
+    }))
+  : fallbackCategories;
 
 const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0);
 ---
@@ -119,7 +142,6 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
     <!-- Canvas Container (Responsive Height: 460px on Mobile, 580px Tablet, 800px Desktop) -->
     <div class="relative w-full h-[460px] sm:h-[580px] lg:h-[800px] flex items-center justify-center overflow-hidden lg:overflow-visible">
 
-      <!-- 📄 SIDE SKILL DETAIL CARD (Desktop Upper Right / Mobile Bottom Sheet Drawer) -->
       <aside
         id="solar-side-detail-wrap"
         class="hidden opacity-0 fixed inset-x-3 bottom-3 sm:bottom-6 sm:inset-x-8 max-w-xl mx-auto lg:absolute lg:top-2 lg:bottom-auto lg:left-auto lg:right-16 lg:max-w-2xl lg:inset-auto w-full z-40 pointer-events-none"
@@ -144,11 +166,9 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
             <span id="solar-detail-tag" class="text-[11px] sm:text-xs font-hero-sans font-bold px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-governor-bay-600 text-white shadow-sm shrink-0">Expert</span>
           </div>
 
-
-
           <!-- Description -->
           <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-xs sm:text-base leading-relaxed font-hero-sans line-clamp-2 sm:line-clamp-none">
-            Primary language for type-safe frontend & backend architecture across production web applications.
+            Primary language for type-safe fullstack and web architecture across production web applications.
           </p>
 
           <!-- Key Performance Metric Box -->
@@ -172,13 +192,11 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
         </article>
       </aside>
 
-      <!-- ☀️ ORBIT STAGE (Responsive Scaled: 0.52x Mobile, 0.72x Tablet, 1.0x Desktop) -->
       <div
         id="solar-orbit-stage-col"
         class="solar-orbit-stage absolute inset-0 flex items-center justify-center scale-[0.52] sm:scale-[0.72] lg:scale-100 origin-center style-[will-change:transform]"
       >
 
-        <!-- ☀️ CENTRAL SUN CORE -->
         <div id="solar-sun-core" class="solar-sun relative z-30 flex flex-col items-center justify-center text-center group cursor-pointer pointer-events-auto" title="Click to Resume Orbit Rotation">
           <div class="absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full bg-governor-bay-600/25 blur-3xl animate-pulse pointer-events-none"></div>
           <div class="absolute w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-amber-400/20 blur-xl animate-ping pointer-events-none" style="animation-duration: 4s;"></div>
@@ -187,13 +205,12 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
             <div class="w-full h-full rounded-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 text-slate-900 dark:text-white">
               <span id="solar-sun-icon" class="text-3xl sm:text-5xl mb-1">☀️</span>
               <img id="solar-sun-logo" src="" alt="Selected Stack" class="w-10 h-10 sm:w-12 sm:h-12 object-contain hidden mb-1" />
-              <span id="solar-sun-title" class="font-hero-serif italic font-bold text-xs sm:text-base text-governor-bay-600 dark:text-amber-300 leading-tight">Fullstack Core</span>
+              <span id="solar-sun-title" class="font-hero-serif italic font-bold text-xs sm:text-base text-governor-bay-600 dark:amber-300 leading-tight">Fullstack Core</span>
               <span id="solar-sun-count" class="font-mono text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">{totalSkillsCount} Planets</span>
             </div>
           </div>
         </div>
 
-        <!-- 🪐 DYNAMIC CONCENTRIC ORBIT RINGS -->
         {skillCategories.map((cat, ringIdx) => {
           const diamSm = 340 + ringIdx * 160;
           const radiusSm = diamSm / 2;
@@ -210,7 +227,7 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
             >
               <div class={`orbit-rotator ${spinDirection} w-full h-full relative pointer-events-none`} style={`animation-duration: ${speedSec}s;`}>
                 {cat.skills.map((planet, idx) => {
-                  const angle = idx * (360 / cat.skills.length);
+                  const angle = idx * (360 / Math.max(cat.skills.length, 1));
                   return (
                     <div
                       class="solar-planet-node absolute top-1/2 left-1/2 cursor-pointer group/planet z-20 pointer-events-auto"
