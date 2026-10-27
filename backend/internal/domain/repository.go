@@ -35,11 +35,23 @@ type BlogRepository interface {
 type ContactRepository interface {
 	SaveContactMessage(ctx context.Context, msg *ContactMessage) error
 	GetContactMessages(ctx context.Context) ([]ContactMessage, error)
+	GetContactMessageByID(ctx context.Context, id uuid.UUID) (*ContactMessage, error)
 	MarkContactMessageAsRead(ctx context.Context, id uuid.UUID) error
+	DeleteContactMessage(ctx context.Context, id uuid.UUID) error
 }
 
 type SkillRepository interface {
 	GetSkillCategoriesWithSkills(ctx context.Context) ([]SkillCategory, error)
+	GetSkillCategories(ctx context.Context) ([]SkillCategory, error)
+	GetSkillCategoryByID(ctx context.Context, id uuid.UUID) (*SkillCategory, error)
+	CreateSkillCategory(ctx context.Context, c *SkillCategory) error
+	UpdateSkillCategory(ctx context.Context, c *SkillCategory) error
+	DeleteSkillCategory(ctx context.Context, id uuid.UUID) error
+	GetSkills(ctx context.Context, categoryID *uuid.UUID) ([]Skill, error)
+	GetSkillByID(ctx context.Context, id uuid.UUID) (*Skill, error)
+	CreateSkill(ctx context.Context, s *Skill) error
+	UpdateSkill(ctx context.Context, s *Skill) error
+	DeleteSkill(ctx context.Context, id uuid.UUID) error
 }
 
 type Repository interface {
