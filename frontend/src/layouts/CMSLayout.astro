@@ -1,16 +1,29 @@
 ---
 import '../styles/global.css';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { getApiBase } from '../services/httpClient';
 
 interface Props {
   title?: string;
+  activeNav?: 'dashboard' | 'projects' | 'blog' | 'messages';
 }
 
-const { title = 'CMS Admin Panel — Ftthreign' } = Astro.props;
+const { title = 'CMS Admin Panel - Ftthreign Portfolio', activeNav } = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const active = activeNav || (
+  currentPath === '/cms' || currentPath === '/cms/' ? 'dashboard' :
+  currentPath.startsWith('/cms/projects') ? 'projects' :
+  currentPath.startsWith('/cms/blog') ? 'blog' :
+  currentPath.startsWith('/cms/messages') ? 'messages' : ''
+);
+
+const apiBase = getApiBase().replace(/\/+$/, '');
+const logoutUrl = `${apiBase}/cms/logout`;
 ---
 
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,125 +31,307 @@ const { title = 'CMS Admin Panel — Ftthreign' } = Astro.props;
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+
     <script is:inline>
-      (function() {
-        const savedTheme = localStorage.getItem('theme');
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      })();
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
     </script>
   </head>
-  <body class="bg-paper dark:bg-dark-paper text-ink dark:text-dark-ink font-mono antialiased selection:bg-acid selection:text-ink min-h-screen flex flex-col">
-    <header class="sticky top-0 z-50 bg-paper dark:bg-dark-paper border-b border-black dark:border-dark-border">
-      <div class="max-w-container mx-auto px-4 sm:px-6 md:px-margin-page h-16 flex items-center justify-between">
-        <a href="/cms" class="font-mono font-bold text-sm sm:text-base tracking-wider text-ink dark:text-dark-ink flex items-center gap-2">
-          <span class="bg-acid text-ink dark:text-dark-paper text-xs px-2 py-0.5 font-bold uppercase">CMS ADMIN</span>
-          <span class="hidden sm:inline">Ftthreign</span>
+  <body class="bg-surface dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans relative overflow-x-clip w-full max-w-full transition-colors duration-400">
+    <div class="custom-cursor hidden md:block"></div>
+    <div class="custom-cursor-follower hidden md:block"></div>
+
+    <!-- Mobile Top Navigation Header (< md) -->
+    <header class="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          id="cms-mobile-toggle"
+          aria-label="Buka Menu Sidebar"
+          class="p-2 -ml-1 rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 focus:outline-none transition-colors"
+        >
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <a href="/cms" class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-governor-bay-600 text-white font-bold flex items-center justify-center font-mono text-xs shadow-sm shadow-governor-bay-600/30">
+            FAF
+          </div>
+          <span class="font-serif italic text-lg text-slate-900 dark:text-governor-bay-300">Portfolio CMS</span>
         </a>
+      </div>
 
-        <nav class="flex items-center space-x-2 sm:space-x-4 text-xs font-mono font-bold uppercase tracking-wider">
-          <a href="/cms" class="px-2 py-1 hover:text-acid dark:hover:text-dark-acid transition-colors">Dashboard</a>
-          <a href="/cms/projects" class="px-2 py-1 hover:text-acid dark:hover:text-dark-acid transition-colors">Proyek</a>
-          <a href="/cms/blog" class="px-2 py-1 hover:text-acid dark:hover:text-dark-acid transition-colors">Blog</a>
-          <a href="/cms/messages" class="px-2 py-1 hover:text-acid dark:hover:text-dark-acid transition-colors">Pesan</a>
-        </nav>
-
-        <div class="flex items-center gap-2">
-          <ThemeToggle />
-          <a href="/" class="btn-paper text-[11px] font-bold uppercase tracking-widest px-2.5 py-1.5 hidden sm:inline-block">
-            [ Web Utama ]
-          </a>
-        </div>
+      <div class="flex items-center gap-2">
+        <ThemeToggle />
+        <a
+          href="/"
+          target="_blank"
+          title="Lihat Website Publik"
+          class="p-2 rounded-full text-slate-600 dark:text-slate-400 hover:text-governor-bay-600 dark:hover:text-governor-bay-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
       </div>
     </header>
 
-    <main class="flex-grow">
-      <slot />
-    </main>
+    <!-- Main Flex Container -->
+    <div class="flex min-h-screen w-full relative">
+      <!-- Mobile Backdrop Overlay -->
+      <div
+        id="cms-mobile-overlay"
+        class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300 md:hidden"
+      ></div>
 
-    <footer class="border-t border-black dark:border-dark-border bg-paper-neutral dark:bg-dark-paper-neutral py-6 font-mono text-xs text-muted dark:text-dark-muted">
-      <div class="max-w-container mx-auto px-4 sm:px-6 md:px-margin-page flex justify-between items-center">
-        <span>CMS ADMIN PANEL v2.0</span>
-        <a href="/" class="hover:text-ink dark:hover:text-dark-ink transition-colors">&larr; Kembali ke Website Utama</a>
+      <!-- Responsive Sidebar -->
+      <aside
+        id="cms-sidebar"
+        class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#0f172a] border-r border-slate-200/80 dark:border-slate-800/80 z-50 transform -translate-x-full transition-transform duration-300 ease-in-out md:translate-x-0 md:static md:w-64 lg:w-72 md:min-h-screen flex flex-col shrink-0 shadow-card md:shadow-none"
+      >
+        <!-- Sidebar Header Brand -->
+        <div class="p-6 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between">
+          <a href="/cms" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-2xl bg-governor-bay-600 text-white font-bold flex items-center justify-center font-mono text-sm shadow-md shadow-governor-bay-600/30 group-hover:scale-105 transition-transform">
+              FAF
+            </div>
+            <div>
+              <div class="font-serif italic font-normal text-lg text-slate-900 dark:text-governor-bay-300 leading-tight">
+                Portfolio CMS
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-governor-bay-50 dark:bg-governor-bay-950 text-governor-bay-700 dark:text-governor-bay-300 border border-governor-bay-200/80 dark:border-governor-bay-800/60 mt-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-governor-bay-500 dark:bg-governor-bay-400 animate-pulse"></span>
+                Headless SSR
+              </span>
+            </div>
+          </a>
+
+          <!-- Mobile Close Button -->
+          <button
+            type="button"
+            id="cms-mobile-close"
+            aria-label="Tutup Menu Sidebar"
+            class="md:hidden p-2 rounded-full text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Items -->
+        <nav class="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
+          <div class="space-y-1">
+            <p class="px-3 text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 font-mono">
+              Manajemen Konten
+            </p>
+
+            <!-- Dashboard -->
+            <a
+              href="/cms"
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                active === 'dashboard'
+                  ? 'bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 font-bold border-l-4 border-governor-bay-600 dark:border-governor-bay-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'
+              }`}
+            >
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span>Dashboard</span>
+              </div>
+              <span class="text-[11px] font-mono opacity-60">01</span>
+            </a>
+
+            <!-- Projects -->
+            <a
+              href="/cms/projects"
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                active === 'projects'
+                  ? 'bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 font-bold border-l-4 border-governor-bay-600 dark:border-governor-bay-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'
+              }`}
+            >
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                </svg>
+                <span>Projects</span>
+              </div>
+              <span class="text-[11px] font-mono opacity-60">02</span>
+            </a>
+
+            <!-- Blog Posts -->
+            <a
+              href="/cms/blog"
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                active === 'blog'
+                  ? 'bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 font-bold border-l-4 border-governor-bay-600 dark:border-governor-bay-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'
+              }`}
+            >
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+                <span>Blog Posts</span>
+              </div>
+              <span class="text-[11px] font-mono opacity-60">03</span>
+            </a>
+
+            <!-- Contact Messages -->
+            <a
+              href="/cms/messages"
+              class={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition-all ${
+                active === 'messages'
+                  ? 'bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 font-bold border-l-4 border-governor-bay-600 dark:border-governor-bay-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60 font-medium'
+              }`}
+            >
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+                <span>Pesan Masuk</span>
+              </div>
+              <span class="text-[11px] font-mono opacity-60">04</span>
+            </a>
+          </div>
+
+          <div class="space-y-1 pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
+            <p class="px-3 text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 font-mono">
+              Tautan Eksternal
+            </p>
+
+            <a
+              href="/"
+              target="_blank"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm text-slate-600 dark:text-slate-400 hover:text-governor-bay-600 dark:hover:text-governor-bay-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60 transition-colors font-medium group"
+            >
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+                <span>Lihat Web Publik</span>
+              </div>
+              <svg class="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </nav>
+
+        <!-- Sidebar Footer Controls -->
+        <div class="p-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3 bg-slate-50/60 dark:bg-[#0b1120]/60">
+          <div class="flex items-center justify-between px-2">
+            <span class="text-xs font-mono font-medium text-slate-500 dark:text-slate-400">Mode Tema</span>
+            <ThemeToggle />
+          </div>
+
+          <a
+            href={logoutUrl}
+            class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 text-xs font-bold font-sans transition-colors border border-rose-200/80 dark:border-rose-900/60 shadow-sm cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Logout Sesi</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <div class="flex-1 min-w-0 flex flex-col min-h-screen overflow-x-hidden">
+        <main class="flex-1 w-full max-w-full">
+          <slot />
+        </main>
+
+        <footer class="border-t border-slate-200/80 dark:border-slate-800/80 py-6 px-6 lg:px-12 font-mono text-xs text-slate-400 dark:text-slate-500">
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>Governor Bay Editorial • CMS Admin Portal</span>
+            <a href="/" target="_blank" class="hover:text-governor-bay-600 dark:hover:text-governor-bay-400 transition-colors">
+              Portfolio Ftthreign ↗
+            </a>
+          </div>
+        </footer>
       </div>
-    </footer>
-  </body>
-</html>
+    </div>
 
-<script>
-  function updateAllIcons() {
-    const isDark = document.documentElement.classList.contains('dark');
-    document.querySelectorAll('[data-theme-icon="moon"]').forEach((el) => {
-      el.classList.toggle('hidden', isDark);
-    });
-    document.querySelectorAll('[data-theme-icon="sun"]').forEach((el) => {
-      el.classList.toggle('hidden', !isDark);
-    });
-  }
+    <!-- Responsive Drawer & Motion Scripts -->
+    <script>
+      import { initCustomCursor } from '../animations/core/cursor';
+      import { initThemeToggle } from '../animations/core/theme';
 
-  function setupThemeToggle() {
-    updateAllIcons();
+      let cleanupCursor: (() => void) | undefined;
+      let cleanupTheme: (() => void) | undefined;
 
-    document.addEventListener('click', (e: MouseEvent) => {
-      const target = (e.target as HTMLElement)?.closest('[data-theme-toggle]');
-      if (!target) return;
+      function setupDrawer() {
+        const toggleBtn = document.getElementById('cms-mobile-toggle');
+        const closeBtn = document.getElementById('cms-mobile-close');
+        const overlay = document.getElementById('cms-mobile-overlay');
+        const sidebar = document.getElementById('cms-sidebar');
 
-      const isDark = document.documentElement.classList.contains('dark');
-      const nextThemeIsDark = !isDark;
+        if (!toggleBtn || !sidebar || !overlay) return;
 
-      const applyThemeState = () => {
-        if (nextThemeIsDark) {
-          document.documentElement.classList.add('dark');
-          localStorage.setItem('theme', 'dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-          localStorage.setItem('theme', 'light');
-        }
-        updateAllIcons();
-      };
+        const openSidebar = () => {
+          overlay.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
+            sidebar.classList.remove('-translate-x-full');
+          });
+          document.body.style.overflow = 'hidden';
+        };
 
-      if (!document.startViewTransition) {
-        applyThemeState();
-        return;
+        const closeSidebar = () => {
+          sidebar.classList.add('-translate-x-full');
+          overlay.classList.remove('opacity-100');
+          overlay.classList.add('opacity-0');
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            document.body.style.overflow = '';
+          }, 300);
+        };
+
+        toggleBtn.addEventListener('click', openSidebar);
+        closeBtn?.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeSidebar();
+        });
       }
 
-      const x = e.clientX || window.innerWidth / 2;
-      const y = e.clientY || 30;
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      );
+      function setupCMSLayout() {
+        if (cleanupCursor) cleanupCursor();
+        if (cleanupTheme) cleanupTheme();
 
-      const transition = document.startViewTransition(() => {
-        applyThemeState();
+        cleanupCursor = initCustomCursor();
+        cleanupTheme = initThemeToggle();
+        setupDrawer();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupCMSLayout, { once: true });
+      } else {
+        setupCMSLayout();
+      }
+
+      document.addEventListener('astro:page-load', setupCMSLayout);
+      document.addEventListener('astro:before-swap', () => {
+        if (cleanupCursor) cleanupCursor();
+        if (cleanupTheme) cleanupTheme();
       });
-
-      transition.ready.then(() => {
-        const clipPath = [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${endRadius}px at ${x}px ${y}px)`,
-        ];
-
-        document.documentElement.animate(
-          {
-            clipPath: nextThemeIsDark ? clipPath : clipPath.reverse(),
-          },
-          {
-            duration: 450,
-            easing: 'ease-in-out',
-            pseudoElement: nextThemeIsDark
-              ? '::view-transition-new(root)'
-              : '::view-transition-old(root)',
-          }
-        );
-      });
-    });
-  }
-
-  setupThemeToggle();
-  document.addEventListener('astro:after-swap', updateAllIcons);
-</script>
+    </script>
+  </body>
+</html>
