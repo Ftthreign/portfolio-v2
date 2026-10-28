@@ -152,3 +152,35 @@ func (h *Handler) GetExperiences(w http.ResponseWriter, r *http.Request) {
 	}
 	httphelper.RenderPaginated(w, r, experiences, total, page, limit)
 }
+
+func (h *Handler) GetAdminProjects(w http.ResponseWriter, r *http.Request) {
+	limit, offset, page := httphelper.ParsePagination(r, 50)
+	projects, total, err := h.repo.GetProjects(r.Context(), false, limit, offset)
+	if err != nil {
+		httphelper.InternalError(w, err, "failed to get admin projects")
+		return
+	}
+	httphelper.RenderPaginated(w, r, projects, total, page, limit)
+}
+
+func (h *Handler) GetAdminBlogPosts(w http.ResponseWriter, r *http.Request) {
+	limit, offset, page := httphelper.ParsePagination(r, 50)
+	posts, total, err := h.repo.GetBlogPosts(r.Context(), false, limit, offset)
+	if err != nil {
+		httphelper.InternalError(w, err, "failed to get admin blog posts")
+		return
+	}
+	httphelper.RenderPaginated(w, r, posts, total, page, limit)
+}
+
+func (h *Handler) GetContactMessages(w http.ResponseWriter, r *http.Request) {
+	messages, err := h.repo.GetContactMessages(r.Context())
+	if err != nil {
+		httphelper.InternalError(w, err, "failed to get contact messages")
+		return
+	}
+	if messages == nil {
+		messages = []domain.ContactMessage{}
+	}
+	httphelper.OK(w, messages)
+}

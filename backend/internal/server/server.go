@@ -189,6 +189,19 @@ func New(cfg *config.Config) (*Server, error) {
 			admin.Put("/certificates/{id}", apiHandler.UpdateCertificate)
 			admin.Delete("/certificates/{id}", apiHandler.DeleteCertificate)
 		})
+
+		r.Route("/admin", func(admin chi.Router) {
+			admin.Use(middleware.JWTMiddleware(authService))
+			admin.Get("/projects", apiHandler.GetAdminProjects)
+			admin.Get("/blog", apiHandler.GetAdminBlogPosts)
+			admin.Get("/messages", apiHandler.GetContactMessages)
+			admin.Post("/socials", apiHandler.CreateSocialLink)
+			admin.Put("/socials/{id}", apiHandler.UpdateSocialLink)
+			admin.Delete("/socials/{id}", apiHandler.DeleteSocialLink)
+			admin.Post("/certificates", apiHandler.CreateCertificate)
+			admin.Put("/certificates/{id}", apiHandler.UpdateCertificate)
+			admin.Delete("/certificates/{id}", apiHandler.DeleteCertificate)
+		})
 	})
 
 	// CMS Router Group
