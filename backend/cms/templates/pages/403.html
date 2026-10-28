@@ -1,0 +1,30 @@
+{{ define "content" }}
+<div class="header-bar">
+    <div>
+        <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #ba1a1a; display: inline-block; margin-bottom: 0.25rem;">[HTTP_403_ACCESS_RESTRICTED]</span>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 1.8rem;">Akses Ditolak &mdash; Area Terproteksi</h2>
+        <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 0.2rem;">Identitas Anda tidak memiliki izin clearance untuk mengakses bagian sistem ini.</p>
+    </div>
+</div>
+
+<div class="card" style="border-left: 4px solid #ba1a1a;">
+    <h3 style="font-family: 'JetBrains Mono', monospace; font-size: 1rem; margin-bottom: 0.5rem; text-transform: uppercase;">Keamanan Sesi CMS</h3>
+    <p style="font-size: 0.85rem; line-height: 1.6; opacity: 0.8; margin-bottom: 1.5rem;">
+        Token sesi Anda mungkin telah kedaluwarsa, tidak memiliki hak administratif yang memadai, atau token CSRF tidak valid. Silakan autentikasi ulang untuk memperbarui hak akses.
+    </p>
+
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/cms/dashboard" class="btn">Kembali ke Dashboard</a>
+        <a href="/cms/logout" class="btn btn-secondary">Logout Sesi</a>
+    </div>
+</div>
+
+<div class="card" style="background: rgba(0,0,0,0.02); border-style: dashed;">
+    <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.5;">Telemetry Audit Info</span>
+    <p style="font-size: 0.75rem; font-family: 'JetBrains Mono', monospace; opacity: 0.6; margin-top: 0.4rem; line-height: 1.5;">
+        CODE: 403_FORBIDDEN<br>
+        SECURITY_ZONE: PRIVILEGED_ADMIN_SPACE<br>
+        ACTION: ENFORCE_POLICY_ISOLATION
+    </p>
+</div>
+{{ end }}

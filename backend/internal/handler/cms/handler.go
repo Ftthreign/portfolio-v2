@@ -82,6 +82,17 @@ func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, "Template engine unavailable", http.StatusInternalServerError)
 }
 
+func (h *Handler) ForbiddenPage(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusForbidden)
+	if h.viewEngine != nil {
+		_ = h.viewEngine.RenderCMS(w, r, "403", "forbidden", map[string]interface{}{
+			"Title": "403 Akses Ditolak",
+		})
+		return
+	}
+	http.Error(w, "403 Forbidden", http.StatusForbidden)
+}
+
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 1048576) // 1MB payload limit
 	if err := r.ParseForm(); err != nil {

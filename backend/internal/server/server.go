@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -87,6 +89,36 @@ func New(cfg *config.Config) (*Server, error) {
 		MaxAge:           300,
 	}))
 
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api") || strings.Contains(r.Header.Get("Accept"), "application/json") {
+			httphelper.NotFound(w, "Endpoint tidak ditemukan")
+			return
+		}
+
+		if cfg.FrontendURL != "" {
+			redirectURL := fmt.Sprintf("%s/404?from=%s", strings.TrimRight(cfg.FrontendURL, "/"), url.QueryEscape(r.URL.Path))
+			http.Redirect(w, r, redirectURL, http.StatusSeeOther)
+			return
+		}
+
+		http.Error(w, "404 Page Not Found", http.StatusNotFound)
+	})
+
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api") || strings.Contains(r.Header.Get("Accept"), "application/json") {
+			httphelper.MethodNotAllowed(w, "Metode HTTP tidak diizinkan")
+			return
+		}
+
+		if cfg.FrontendURL != "" {
+			redirectURL := fmt.Sprintf("%s/405?from=%s", strings.TrimRight(cfg.FrontendURL, "/"), url.QueryEscape(r.URL.Path))
+			http.Redirect(w, r, redirectURL, http.StatusSeeOther)
+			return
+		}
+
+		http.Error(w, "405 Method Not Allowed", http.StatusMethodNotAllowed)
+	})
+
 	r.Get("/livez", func(w http.ResponseWriter, r *http.Request) {
 		httphelper.RenderJSON(w, http.StatusOK, map[string]string{
 			"status": "alive",
@@ -164,6 +196,7 @@ func New(cfg *config.Config) (*Server, error) {
 		r.Get("/login", cmsHandler.LoginPage)
 		r.With(middleware.LoginRateLimiter()).Post("/login", cmsHandler.Login)
 		r.Get("/logout", cmsHandler.Logout)
+		r.Get("/forbidden", cmsHandler.ForbiddenPage)
 
 		// Protected CMS Pages
 		r.Group(func(r chi.Router) {
