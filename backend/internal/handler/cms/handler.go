@@ -1,7 +1,10 @@
 package cms
 
 import (
+	"fmt"
 	"net/http"
+	"net/url"
+	"strings"
 
 	"portfolio/backend/internal/domain"
 	"portfolio/backend/internal/pkg/httphelper"
@@ -12,19 +15,63 @@ import (
 )
 
 type Handler struct {
-	repo         domain.Repository
-	authService  *service.AuthService
-	viewEngine   *view.Engine
-	isProduction bool
+	repo           domain.Repository
+	authService    *service.AuthService
+	viewEngine     *view.Engine
+	isProduction   bool
+	frontendURL    string
+	allowedOrigins []string
 }
 
-func NewHandler(repo domain.Repository, authService *service.AuthService, viewEngine *view.Engine, isProduction bool) *Handler {
+func NewHandler(repo domain.Repository, authService *service.AuthService, viewEngine *view.Engine, isProduction bool, frontendURL string, allowedOrigins []string) *Handler {
 	return &Handler{
-		repo:         repo,
-		authService:  authService,
-		viewEngine:   viewEngine,
-		isProduction: isProduction,
+		repo:           repo,
+		authService:    authService,
+		viewEngine:     viewEngine,
+		isProduction:   isProduction,
+		frontendURL:    frontendURL,
+		allowedOrigins: allowedOrigins,
 	}
+}
+
+func (h *Handler) resolveCMSOriginRedirect(r *http.Request, defaultPath string) string {
+	referer := r.Header.Get("Referer")
+	if referer == "" {
+		return defaultPath
+	}
+
+	refURL, err := url.Parse(referer)
+	if err != nil || refURL.Host == "" {
+		return defaultPath
+	}
+
+	// If request came from the same host as the Go backend, retain relative redirect
+	if refURL.Host == r.Host {
+		return defaultPath
+	}
+
+	refOrigin := fmt.Sprintf("%s://%s", refURL.Scheme, refURL.Host)
+	cleanRef := strings.TrimRight(strings.ToLower(refOrigin), "/")
+
+	isAllowed := false
+	for _, allowed := range h.allowedOrigins {
+		cleanAllowed := strings.TrimRight(strings.ToLower(allowed), "/")
+		if cleanAllowed == "*" || cleanAllowed == cleanRef {
+			isAllowed = true
+			break
+		}
+	}
+
+	if !isAllowed && cleanRef != strings.TrimRight(strings.ToLower(h.frontendURL), "/") {
+		return defaultPath
+	}
+
+	targetPath := defaultPath
+	if defaultPath == "/cms/dashboard" {
+		targetPath = "/cms"
+	}
+
+	return fmt.Sprintf("%s%s", refOrigin, targetPath)
 }
 
 func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
@@ -54,6 +101,11 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !valid {
+		redirectURL := h.resolveCMSOriginRedirect(r, "/cms/login")
+		if redirectURL != "/cms/login" {
+			http.Redirect(w, r, redirectURL+"?error=invalid_credentials", http.StatusSeeOther)
+			return
+		}
 		if h.viewEngine != nil {
 			_ = h.viewEngine.RenderStandalone(w, r, "login", map[string]interface{}{
 				"Error": "Email atau password salah.",
@@ -72,7 +124,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   86400 * 3,
 	})
-	http.Redirect(w, r, "/cms/dashboard", http.StatusSeeOther)
+	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/dashboard"), http.StatusSeeOther)
 }
 
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
@@ -85,7 +137,7 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   -1,
 	})
-	http.Redirect(w, r, "/cms/login", http.StatusSeeOther)
+	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/login"), http.StatusSeeOther)
 }
 
 func (h *Handler) Dashboard(w http.ResponseWriter, r *http.Request) {
@@ -143,7 +195,7 @@ func (h *Handler) SaveProject(w http.ResponseWriter, r *http.Request) {
 		Published:        published,
 	}
 	_ = h.repo.CreateProject(r.Context(), project)
-	http.Redirect(w, r, "/cms/projects", http.StatusSeeOther)
+	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/projects"), http.StatusSeeOther)
 }
 
 func (h *Handler) DeleteProject(w http.ResponseWriter, r *http.Request) {
@@ -153,7 +205,7 @@ func (h *Handler) DeleteProject(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		_ = h.repo.DeleteProject(r.Context(), id)
 	}
-	http.Redirect(w, r, "/cms/projects", http.StatusSeeOther)
+	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/projects"), http.StatusSeeOther)
 }
 
 func (h *Handler) Blog(w http.ResponseWriter, r *http.Request) {
@@ -196,7 +248,7 @@ func (h *Handler) SaveBlog(w http.ResponseWriter, r *http.Request) {
 		ReadingTimeMinutes: httphelper.CalculateReadingTime(content),
 	}
 	_ = h.repo.CreateBlogPost(r.Context(), post)
-	http.Redirect(w, r, "/cms/blog", http.StatusSeeOther)
+	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/blog"), http.StatusSeeOther)
 }
 
 func (h *Handler) DeleteBlog(w http.ResponseWriter, r *http.Request) {
@@ -206,7 +258,7 @@ func (h *Handler) DeleteBlog(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		_ = h.repo.DeleteBlogPost(r.Context(), id)
 	}
-	http.Redirect(w, r, "/cms/blog", http.StatusSeeOther)
+	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/blog"), http.StatusSeeOther)
 }
 
 func (h *Handler) Messages(w http.ResponseWriter, r *http.Request) {

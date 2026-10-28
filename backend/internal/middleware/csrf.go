@@ -5,7 +5,10 @@ import (
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/hex"
+	"fmt"
 	"net/http"
+	"net/url"
+	"regexp"
 	"strings"
 )
 
@@ -27,7 +30,27 @@ func generateToken() string {
 	return hex.EncodeToString(bytes)
 }
 
-func CSRFMiddleware(isProduction bool) func(http.Handler) http.Handler {
+func isOriginTrusted(clientOrigin string, allowedOrigins []string) bool {
+	if clientOrigin == "" {
+		return false
+	}
+	cleanClient := strings.TrimRight(strings.ToLower(clientOrigin), "/")
+	for _, allowed := range allowedOrigins {
+		cleanAllowed := strings.TrimRight(strings.ToLower(allowed), "/")
+		if cleanAllowed == "*" || cleanAllowed == cleanClient {
+			return true
+		}
+		if strings.Contains(cleanAllowed, "*") {
+			pattern := "^" + strings.ReplaceAll(regexp.QuoteMeta(cleanAllowed), "\\*", ".*") + "$"
+			if matched, _ := regexp.MatchString(pattern, cleanClient); matched {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func CSRFMiddleware(isProduction bool, allowedOrigins []string, defaultFrontendURL string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			var token string
@@ -50,21 +73,49 @@ func CSRFMiddleware(isProduction bool) func(http.Handler) http.Handler {
 			ctx := context.WithValue(r.Context(), CSRFContextKey, token)
 			r = r.WithContext(ctx)
 
+			// Safe HTTP methods do not modify server state
 			if r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions || r.Method == http.MethodTrace {
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			if strings.HasPrefix(r.URL.Path, "/cms") {
+			if strings.HasPrefix(r.URL.Path, "/cms") && r.URL.Path != "/cms/login" {
+				var clientOrigin string
+				if origin := r.Header.Get("Origin"); origin != "" {
+					clientOrigin = origin
+				} else if referer := r.Header.Get("Referer"); referer != "" {
+					if refURL, err := url.Parse(referer); err == nil && refURL.Host != "" {
+						clientOrigin = fmt.Sprintf("%s://%s", refURL.Scheme, refURL.Host)
+					}
+				}
+
+				isTrusted := isOriginTrusted(clientOrigin, allowedOrigins)
+
 				clientToken := r.Header.Get(CSRFHeaderName)
 				if clientToken == "" {
 					clientToken = r.FormValue(CSRFFormField)
 				}
 
-				if clientToken == "" || subtle.ConstantTimeCompare([]byte(token), []byte(clientToken)) != 1 {
-					http.Error(w, "Forbidden: Invalid or missing CSRF token", http.StatusForbidden)
+				tokenMatches := clientToken != "" && subtle.ConstantTimeCompare([]byte(token), []byte(clientToken)) == 1
+
+				if (!isProduction && isTrusted) || tokenMatches {
+					next.ServeHTTP(w, r)
 					return
 				}
+
+				redirectBase := defaultFrontendURL
+				if isTrusted && clientOrigin != "" {
+					redirectBase = clientOrigin
+				}
+
+				if redirectBase != "" {
+					redirectURL := fmt.Sprintf("%s/403?from=%s&reason=csrf", strings.TrimRight(redirectBase, "/"), url.QueryEscape(r.URL.Path))
+					http.Redirect(w, r, redirectURL, http.StatusSeeOther)
+					return
+				}
+
+				http.Error(w, "Forbidden: Invalid or missing CSRF token", http.StatusForbidden)
+				return
 			}
 
 			next.ServeHTTP(w, r)

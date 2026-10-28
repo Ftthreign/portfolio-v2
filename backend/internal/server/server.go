@@ -66,7 +66,7 @@ func New(cfg *config.Config) (*Server, error) {
 	}
 
 	apiHandler := api.NewHandler(db)
-	cmsHandler := cms.NewHandler(db, authService, viewEngine, cfg.Environment == "production")
+	cmsHandler := cms.NewHandler(db, authService, viewEngine, cfg.Environment == "production", cfg.FrontendURL, cfg.AllowedOrigins)
 
 	r := chi.NewRouter()
 
@@ -75,22 +75,11 @@ func New(cfg *config.Config) (*Server, error) {
 	r.Use(chimiddleware.Logger)
 	r.Use(chimiddleware.Recoverer)
 	r.Use(middleware.SecurityHeaders)
-	r.Use(middleware.CSRFMiddleware(cfg.Environment == "production"))
+	r.Use(middleware.CSRFMiddleware(cfg.Environment == "production", cfg.AllowedOrigins, cfg.FrontendURL))
 	r.Use(chimiddleware.Timeout(60 * time.Second))
 
-	allowedOrigins := []string{
-		"http://localhost:4321",
-		"http://localhost:3000",
-		"http://localhost:8080",
-		"https://my-ftthreign.my.id",
-		"https://*.my-ftthreign.my.id",
-	}
-	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
-		allowedOrigins = httphelper.SplitComma(envOrigins)
-	}
-
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   allowedOrigins,
+		AllowedOrigins:   cfg.AllowedOrigins,
 		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "HX-Request", "HX-Target", "HX-Current-URL"},
 		ExposedHeaders:   []string{"Link", "HX-Redirect", "HX-Refresh"},

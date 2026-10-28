@@ -10,15 +10,17 @@ import (
 const DefaultInsecureJWTSecret = "super-secret-jwt-key-change-in-production-123456789"
 
 type Config struct {
-	Environment string
-	Port        string
-	DatabaseURL string
-	JWTSecret   string
-	DBMaxConns  int
-	DBMinConns  int
-	AutoMigrate bool
-	AutoSeed    bool
-	R2          R2Config
+	Environment    string
+	Port           string
+	DatabaseURL    string
+	JWTSecret      string
+	DBMaxConns     int
+	DBMinConns     int
+	AutoMigrate    bool
+	AutoSeed       bool
+	FrontendURL    string
+	AllowedOrigins []string
+	R2             R2Config
 }
 
 type R2Config struct {
@@ -57,15 +59,43 @@ func loadDotEnv() {
 func Load() *Config {
 	loadDotEnv()
 	env := getEnv("ENVIRONMENT", "development")
+
+	var allowedOrigins []string
+	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
+		for _, o := range strings.Split(envOrigins, ",") {
+			if trimmed := strings.TrimSpace(o); trimmed != "" {
+				allowedOrigins = append(allowedOrigins, trimmed)
+			}
+		}
+	} else {
+		allowedOrigins = []string{
+			"http://localhost:4321",
+			"http://localhost:3000",
+			"http://localhost:8080",
+			"https://my-ftthreign.my.id",
+		}
+	}
+
+	frontendURL := getEnv("FRONTEND_URL", "")
+	if frontendURL == "" {
+		if env == "production" {
+			frontendURL = "https://my-ftthreign.my.id"
+		} else {
+			frontendURL = "http://localhost:4321"
+		}
+	}
+
 	return &Config{
-		Environment: env,
-		Port:        getEnv("PORT", "8080"),
-		DatabaseURL: getEnv("DATABASE_URL", "postgres://portfolio_user:emfkwm124gm@127.0.0.1:5432/portfolio_db?sslmode=disable"),
-		JWTSecret:   getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
-		DBMaxConns:  getEnvInt("DB_MAX_CONNS", 25),
-		DBMinConns:  getEnvInt("DB_MIN_CONNS", 5),
-		AutoMigrate: getEnvBool("AUTO_MIGRATE", true),
-		AutoSeed:    getEnvBool("AUTO_SEED", true),
+		Environment:    env,
+		Port:           getEnv("PORT", "8080"),
+		DatabaseURL:    getEnv("DATABASE_URL", "postgres://portfolio_user:emfkwm124gm@127.0.0.1:5432/portfolio_db?sslmode=disable"),
+		JWTSecret:      getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
+		DBMaxConns:     getEnvInt("DB_MAX_CONNS", 25),
+		DBMinConns:     getEnvInt("DB_MIN_CONNS", 5),
+		AutoMigrate:    getEnvBool("AUTO_MIGRATE", true),
+		AutoSeed:       getEnvBool("AUTO_SEED", true),
+		FrontendURL:    frontendURL,
+		AllowedOrigins: allowedOrigins,
 		R2: R2Config{
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),
