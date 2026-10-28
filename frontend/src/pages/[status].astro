@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorScreen, { ERROR_REGISTRY } from '../components/ErrorScreen.astro';
+
+const { status } = Astro.params;
+const parsed = parseInt(status || '', 10);
+const isErrorCode = !isNaN(parsed) && parsed >= 400 && parsed < 600;
+const statusCode = isErrorCode ? parsed : 404;
+
+const config = ERROR_REGISTRY[statusCode] || {
+  statusCode,
+  statusText: 'Error',
+  badgeText: `HTTP ${statusCode} PROTOCOL`,
+  title: `Error Protocol ${statusCode}`,
+  subtitle: 'Unexpected status code encountered',
+  description: 'An anomalous HTTP status condition occurred while fulfilling this request.',
+  errorCode: `ERR_HTTP_STATUS_${statusCode}`,
+  accentColor: (statusCode >= 500 ? 'rose' : 'amber') as 'rose' | 'amber',
+  showLoginBtn: statusCode === 401 || statusCode === 403,
+};
+
+Astro.response.status = statusCode;
+Astro.response.statusText = config.statusText;
+---
+
+<BaseLayout
+  title={`${statusCode} ${config.statusText} `}
+  description={config.description}
+>
+  <ErrorScreen statusCode={statusCode} />
+</BaseLayout>
