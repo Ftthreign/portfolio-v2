@@ -79,7 +79,8 @@ func CSRFMiddleware(isProduction bool, allowedOrigins []string, defaultFrontendU
 				return
 			}
 
-			if strings.HasPrefix(r.URL.Path, "/cms") && r.URL.Path != "/cms/login" {
+			cleanPath := strings.TrimRight(r.URL.Path, "/")
+			if strings.HasPrefix(cleanPath, "/cms") && cleanPath != "/cms/login" {
 				var clientOrigin string
 				if origin := r.Header.Get("Origin"); origin != "" {
 					clientOrigin = origin
