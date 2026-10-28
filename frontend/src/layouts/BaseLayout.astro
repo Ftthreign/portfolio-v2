@@ -7,13 +7,21 @@ interface Props {
   title?: string;
   description?: string;
   preloadImage?: string;
+  showNavbar?: boolean;
+  showFooter?: boolean;
 }
 
 const {
   title = "Portofolio - Ftthreign (Fadhil Abdul Fattah)",
   description = "Passionate about creating intuitive digital experiences that connect users with value.",
   preloadImage,
+  showNavbar,
+  showFooter,
 } = Astro.props;
+
+const isCMS = Astro.url.pathname.startsWith('/cms');
+const shouldRenderNavbar = showNavbar !== undefined ? showNavbar : !isCMS;
+const shouldRenderFooter = showFooter !== undefined ? showFooter : !isCMS;
 ---
 
 <!DOCTYPE html>
@@ -49,13 +57,13 @@ const {
     <div class="custom-cursor hidden md:block"></div>
     <div class="custom-cursor-follower hidden md:block"></div>
 
-    <Navbar />
+    {shouldRenderNavbar && <Navbar />}
 
-    <main class="flex-grow pt-24 md:pt-28 w-full max-w-full">
+    <main class={`flex-grow ${shouldRenderNavbar ? 'pt-24 md:pt-28' : 'pt-0'} w-full max-w-full`}>
       <slot />
     </main>
 
-    <Footer />
+    {shouldRenderFooter && <Footer />}
 
     <script>
       import { initCustomCursor } from '../animations/core/cursor';
