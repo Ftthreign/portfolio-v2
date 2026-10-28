@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { fetchProjects } from '../../services/api';
+import { fetchAdminProjects } from '../../services/api';
 import { getApiBase } from '../../services/httpClient';
 
-const projects = await fetchProjects();
+const token = Astro.cookies.get('admin_token')?.value;
+const projects = await fetchAdminProjects(token);
 const apiBase = getApiBase().replace(/\/+$/, '');
 const saveAction = `${apiBase}/cms/projects/save`;
 const deleteAction = `${apiBase}/cms/projects/delete`;

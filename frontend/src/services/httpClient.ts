@@ -73,10 +73,14 @@ export function getFriendlyErrorMessage(
 
 export const getApiBase = (): string => {
   if (typeof window !== "undefined") {
-    return (
-      (import.meta.env.PUBLIC_API_URL as string) ||
-      (window.location.hostname === "localhost" ? "http://localhost:8080" : "")
-    );
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      const publicUrl = import.meta.env.PUBLIC_API_URL as string | undefined;
+      if (publicUrl && (publicUrl.includes("localhost") || publicUrl.includes("127.0.0.1"))) {
+        return publicUrl;
+      }
+      return "http://localhost:8080";
+    }
+    return (import.meta.env.PUBLIC_API_URL as string) || "";
   }
   if (import.meta.env.DEV) {
     return "http://localhost:8080";

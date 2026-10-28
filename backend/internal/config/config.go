@@ -84,29 +84,28 @@ func resolveAllowedOrigins(env string) []string {
 	if envOrigins := os.Getenv("ALLOWED_ORIGINS"); envOrigins != "" {
 		for _, o := range strings.Split(envOrigins, ",") {
 			if trimmed := strings.TrimSpace(o); trimmed != "" {
-				origins = append(origins, trimmed)
+				origins = append(origins, strings.TrimRight(trimmed, "/"))
 			}
 		}
+	}
+
+	if frontendURL := os.Getenv("FRONTEND_URL"); frontendURL != "" {
+		origins = append(origins, strings.TrimRight(frontendURL, "/"))
 	}
 
 	if domain := os.Getenv("DOMAIN_NAME"); domain != "" {
 		origins = append(origins, "https://"+domain, "http://"+domain)
 	}
 
-	if publicURL := os.Getenv("PUBLIC_API_URL"); publicURL != "" {
-		clean := strings.TrimRight(publicURL, "/")
-		origins = append(origins, clean)
-	}
-
-	// Fallback to local dev origins only in non-production environment
-	if len(origins) == 0 && env != "production" {
-		origins = []string{
+	// Always ensure local development origins are permitted in non-production environment
+	if env != "production" {
+		origins = append(origins,
 			"http://localhost:4321",
 			"http://localhost:3000",
 			"http://localhost:8080",
 			"http://127.0.0.1:4321",
 			"http://127.0.0.1:8080",
-		}
+		)
 	}
 
 	// Deduplicate origins
@@ -126,19 +125,13 @@ func resolveFrontendURL(env string) string {
 		return strings.TrimRight(url, "/")
 	}
 
-	if publicURL := os.Getenv("PUBLIC_API_URL"); publicURL != "" {
-		return strings.TrimRight(publicURL, "/")
+	// In non-production, always default to the local Astro dev server
+	if env != "production" {
+		return "http://localhost:4321"
 	}
 
 	if domain := os.Getenv("DOMAIN_NAME"); domain != "" {
-		if env == "production" {
-			return "https://" + domain
-		}
-		return "http://" + domain
-	}
-
-	if env != "production" {
-		return "http://localhost:4321"
+		return "https://" + domain
 	}
 
 	return ""

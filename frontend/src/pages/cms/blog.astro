@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { fetchBlogPosts } from '../../services/api';
+import { fetchAdminBlogPosts } from '../../services/api';
 import { getApiBase } from '../../services/httpClient';
 
-const posts = await fetchBlogPosts();
+const token = Astro.cookies.get('admin_token')?.value;
+const posts = await fetchAdminBlogPosts(token);
 const apiBase = getApiBase().replace(/\/+$/, '');
 const saveAction = `${apiBase}/cms/blog/save`;
 const deleteAction = `${apiBase}/cms/blog/delete`;

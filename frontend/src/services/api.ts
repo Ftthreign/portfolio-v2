@@ -1,6 +1,6 @@
-import { http, HttpError, getApiBase, request } from './httpClient';
+import { http, HttpError, getApiBase, request, type RequestOptions } from './httpClient';
 
-export { http, HttpError, getApiBase, request };
+export { http, HttpError, getApiBase, request, type RequestOptions };
 
 export interface Profile {
   name: string;
@@ -71,6 +71,16 @@ export interface Experience {
   company_url?: string;
   tech_stack: string[];
   order_index: number;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  read?: boolean;
+  created_at: string;
 }
 
 export interface ContactMessagePayload {
@@ -403,3 +413,124 @@ export async function sendContactMessage(
 ): Promise<ContactMessageResponse> {
   return http.post<ContactMessageResponse>('/api/v1/contact', payload);
 }
+
+function buildAuthOptions(token?: string, options?: RequestOptions): RequestOptions {
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return {
+    ...options,
+    credentials: 'include',
+    headers: {
+      ...headers,
+      ...options?.headers,
+    },
+  };
+}
+
+export async function fetchAdminProjects(
+  token?: string,
+  params?: PaginationParams
+): Promise<Project[]> {
+  try {
+    const query = buildPaginationQuery(params);
+    const data = await http.get<any>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
+    return extractData<Project>(data);
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchAdminProjectsPaginated(
+  token?: string,
+  params: PaginationParams = { page: 1, limit: 10 }
+): Promise<PaginatedResult<Project>> {
+  try {
+    const query = buildPaginationQuery(params);
+    const res = await http.get<any>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
+    if (res && Array.isArray(res.data) && res.pagination) {
+      return res as PaginatedResult<Project>;
+    }
+    const items = extractData<Project>(res);
+    return {
+      data: items,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || (items.length > 0 ? items.length : 10),
+        total: items.length,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  } catch {
+    return {
+      data: [],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: 0,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  }
+}
+
+export async function fetchAdminBlogPosts(
+  token?: string,
+  params?: PaginationParams
+): Promise<BlogPost[]> {
+  try {
+    const query = buildPaginationQuery(params);
+    const data = await http.get<any>(`/api/v1/admin/blog${query}`, buildAuthOptions(token));
+    return extractData<BlogPost>(data);
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchAdminBlogPostsPaginated(
+  token?: string,
+  params: PaginationParams = { page: 1, limit: 10 }
+): Promise<PaginatedResult<BlogPost>> {
+  try {
+    const query = buildPaginationQuery(params);
+    const res = await http.get<any>(`/api/v1/admin/blog${query}`, buildAuthOptions(token));
+    if (res && Array.isArray(res.data) && res.pagination) {
+      return res as PaginatedResult<BlogPost>;
+    }
+    const items = extractData<BlogPost>(res);
+    return {
+      data: items,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || (items.length > 0 ? items.length : 10),
+        total: items.length,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  } catch {
+    return {
+      data: [],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: 0,
+        total_pages: 1,
+        has_more: false,
+      },
+    };
+  }
+}
+
+export async function fetchContactMessages(token?: string): Promise<ContactMessage[]> {
+  try {
+    const data = await http.get<any>('/api/v1/admin/messages', buildAuthOptions(token));
+    return extractData<ContactMessage>(data);
+  } catch {
+    return [];
+  }
+}
+
