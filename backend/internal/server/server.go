@@ -19,7 +19,6 @@ import (
 	"portfolio/backend/internal/pkg/httphelper"
 	"portfolio/backend/internal/repository/postgres"
 	"portfolio/backend/internal/service"
-	"portfolio/backend/internal/view"
 
 	"github.com/go-chi/chi/v5"
 	chimiddleware "github.com/go-chi/chi/v5/middleware"
@@ -32,7 +31,6 @@ type Server struct {
 	db          *postgres.DB
 	authService *service.AuthService
 	r2Service   *service.R2StorageService
-	viewEngine  *view.Engine
 	router      *chi.Mux
 	httpServer  *http.Server
 }
@@ -62,13 +60,8 @@ func New(cfg *config.Config) (*Server, error) {
 		slog.Info("R2 Storage Service ready")
 	}
 
-	viewEngine, err := view.NewEngine("", cfg.Environment != "production")
-	if err != nil {
-		slog.Warn("Template engine initialization error", "error", err)
-	}
-
 	apiHandler := api.NewHandler(db)
-	cmsHandler := cms.NewHandler(db, authService, viewEngine, cfg.Environment == "production", cfg.FrontendURL, cfg.AllowedOrigins)
+	cmsHandler := cms.NewHandler(db, authService, cfg.Environment == "production", cfg.FrontendURL, cfg.AllowedOrigins)
 
 	r := chi.NewRouter()
 
@@ -242,7 +235,6 @@ func New(cfg *config.Config) (*Server, error) {
 		db:          db,
 		authService: authService,
 		r2Service:   r2Service,
-		viewEngine:  viewEngine,
 		router:      r,
 		httpServer:  httpServer,
 	}, nil
