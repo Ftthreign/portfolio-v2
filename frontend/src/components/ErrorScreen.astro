@@ -1,0 +1,400 @@
+---
+export interface ErrorConfig {
+  statusCode: number;
+  statusText: string;
+  badgeText: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  errorCode: string;
+  accentColor: 'amber' | 'blue' | 'rose' | 'emerald';
+  showLoginBtn: boolean;
+}
+
+export const ERROR_REGISTRY: Record<number, ErrorConfig> = {
+  400: {
+    statusCode: 400,
+    statusText: 'Bad Request',
+    badgeText: 'MALFORMED REQUEST DETECTED',
+    title: 'Invalid Request Protocol',
+    subtitle: 'Syntax or payload anomaly encountered',
+    description: 'The server could not understand or parse the request due to invalid syntax or parameters.',
+    errorCode: 'ERR_BAD_REQUEST_400',
+    accentColor: 'amber',
+    showLoginBtn: false,
+  },
+  401: {
+    statusCode: 401,
+    statusText: 'Unauthorized',
+    badgeText: 'AUTHENTICATION REQUIRED',
+    title: 'Identity Verification Needed',
+    subtitle: 'Unrecognized or missing session token',
+    description: 'You must authenticate with valid credentials before accessing this restricted domain.',
+    errorCode: 'ERR_UNAUTHORIZED_SESSION_401',
+    accentColor: 'amber',
+    showLoginBtn: true,
+  },
+  403: {
+    statusCode: 403,
+    statusText: 'Forbidden',
+    badgeText: 'RESTRICTED CLEARANCE PROTOCOL',
+    title: 'Access Forbidden, Clearance Insufficient',
+    subtitle: 'Privileged clearance required',
+    description: 'This resource or administrative route is strictly restricted. Your current session does not possess the requisite clearance level to access or modify this record.',
+    errorCode: 'ERR_SECURITY_CLEARANCE_403',
+    accentColor: 'amber',
+    showLoginBtn: true,
+  },
+  404: {
+    statusCode: 404,
+    statusText: 'Not Found',
+    badgeText: 'CELESTIAL COORDINATES UNKNOWN',
+    title: 'Page Lost in Digital Space',
+    subtitle: 'Coordinate migration or missing record',
+    description: 'The digital coordinates you are searching for do not exist, have been renamed, or have migrated to another orbit.',
+    errorCode: 'ERR_COORDINATE_NOT_FOUND_404',
+    accentColor: 'blue',
+    showLoginBtn: false,
+  },
+  405: {
+    statusCode: 405,
+    statusText: 'Method Not Allowed',
+    badgeText: 'HTTP METHOD PROHIBITED',
+    title: 'Method Protocol Prohibited',
+    subtitle: 'Disallowed HTTP transport verb',
+    description: 'The requested HTTP action verb is not permitted for the designated target endpoint.',
+    errorCode: 'ERR_METHOD_PROHIBITED_405',
+    accentColor: 'amber',
+    showLoginBtn: false,
+  },
+  429: {
+    statusCode: 429,
+    statusText: 'Too Many Requests',
+    badgeText: 'VELOCITY LIMIT EXCEEDED',
+    title: 'Rate Limit Threshold Reached',
+    subtitle: 'Temporary traffic throttling active',
+    description: 'Too many requests were dispatched in a condensed timeframe. Please pause momentarily before reconnecting.',
+    errorCode: 'ERR_RATE_LIMIT_EXCEEDED_429',
+    accentColor: 'amber',
+    showLoginBtn: false,
+  },
+  500: {
+    statusCode: 500,
+    statusText: 'Internal Server Error',
+    badgeText: 'SYSTEM RESONANCE ANOMALY',
+    title: 'Internal Server Exception',
+    subtitle: 'Downstream cluster resonance breakdown',
+    description: 'An unexpected condition was encountered during server-side processing. The telemetry daemon has logged this occurrence.',
+    errorCode: 'ERR_INTERNAL_SERVER_RES_500',
+    accentColor: 'rose',
+    showLoginBtn: false,
+  },
+  502: {
+    statusCode: 502,
+    statusText: 'Bad Gateway',
+    badgeText: 'GATEWAY COMM ANOMALY',
+    title: 'Upstream Gateway Disconnect',
+    subtitle: 'Invalid response from upstream service',
+    description: 'The proxy or edge server received an invalid response from the upstream application cluster.',
+    errorCode: 'ERR_BAD_GATEWAY_502',
+    accentColor: 'rose',
+    showLoginBtn: false,
+  },
+  503: {
+    statusCode: 503,
+    statusText: 'Service Unavailable',
+    badgeText: 'CIRCUIT BREAKER ENGAGED',
+    title: 'Service Temporarily Offline',
+    subtitle: 'Subsystem maintenance or capacity ceiling',
+    description: 'The server cluster is temporarily unable to fulfill requests due to scheduled maintenance or heavy load.',
+    errorCode: 'ERR_SERVICE_UNAVAILABLE_503',
+    accentColor: 'rose',
+    showLoginBtn: false,
+  },
+};
+
+interface Props {
+  statusCode?: number;
+  badgeText?: string;
+  title?: string;
+  subtitle?: string;
+  description?: string;
+  errorCode?: string;
+  diagnosticDetails?: string;
+  accentColor?: 'amber' | 'blue' | 'rose' | 'emerald';
+  showHomeBtn?: boolean;
+  showLoginBtn?: boolean;
+  showBackBtn?: boolean;
+  showContactBtn?: boolean;
+}
+
+const currentPath = Astro.url.pathname;
+const fromOrigin = Astro.url.searchParams.get('from') || Astro.url.searchParams.get('origin');
+const isCMSContext = currentPath.startsWith('/cms') || (fromOrigin ? fromOrigin.startsWith('/cms') : false);
+
+// Dynamically resolve status code from route, response header, or props
+function resolveStatusCode(explicit?: number): number {
+  if (explicit && explicit >= 100 && explicit < 600) {
+    return explicit;
+  }
+  // 1. Check if Astro.response.status is already non-200
+  if (Astro.response.status && Astro.response.status !== 200) {
+    return Astro.response.status;
+  }
+  // 2. Check route path pattern (e.g. /403, /404, /500, /error/403)
+  const pathMatch = currentPath.match(/\b(40[0-9]|429|50[0-9])\b/);
+  if (pathMatch) {
+    return parseInt(pathMatch[1], 10);
+  }
+  // 3. Check query string (?status=403 or ?code=403)
+  const paramCode = Astro.url.searchParams.get('status') || Astro.url.searchParams.get('code');
+  if (paramCode) {
+    const parsed = parseInt(paramCode, 10);
+    if (!isNaN(parsed) && parsed >= 100 && parsed < 600) {
+      return parsed;
+    }
+  }
+  // 4. Default fallback
+  return 404;
+}
+
+const finalStatusCode = resolveStatusCode(Astro.props.statusCode);
+const fallbackConfig = ERROR_REGISTRY[finalStatusCode] || {
+  statusCode: finalStatusCode,
+  statusText: 'Error',
+  badgeText: `HTTP ${finalStatusCode} ANOMALY`,
+  title: `Error Protocol ${finalStatusCode}`,
+  subtitle: 'Unexpected status code encountered',
+  description: 'An anomalous HTTP status condition occurred while fulfilling this request.',
+  errorCode: `ERR_HTTP_STATUS_${finalStatusCode}`,
+  accentColor: (finalStatusCode >= 500 ? 'rose' : 'amber') as 'rose' | 'amber',
+  showLoginBtn: finalStatusCode === 401 || finalStatusCode === 403 || isCMSContext,
+};
+
+// Set actual HTTP response status on SSR header
+Astro.response.status = finalStatusCode;
+Astro.response.statusText = fallbackConfig.statusText;
+
+const {
+  statusCode = finalStatusCode,
+  badgeText = fallbackConfig.badgeText,
+  title = fallbackConfig.title,
+  subtitle = fallbackConfig.subtitle,
+  description = fallbackConfig.description,
+  errorCode = fallbackConfig.errorCode,
+  diagnosticDetails = fromOrigin
+    ? `ORIGIN: ${fromOrigin}`
+    : `PATH: ${currentPath}`,
+  accentColor = fallbackConfig.accentColor,
+  showHomeBtn = true,
+  showLoginBtn = Astro.props.showLoginBtn !== undefined
+    ? Astro.props.showLoginBtn
+    : (fallbackConfig.showLoginBtn || isCMSContext),
+  showBackBtn = true,
+  showContactBtn = true,
+} = Astro.props;
+
+// Determine badge, border, and glow color schemes
+const accentStyles = {
+  amber: {
+    badge: 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400',
+    dot: 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]',
+    glow: 'bg-amber-500/15',
+    textGlow: 'text-amber-500/30',
+    iconText: 'text-amber-500',
+  },
+  blue: {
+    badge: 'bg-governor-bay-500/10 border-governor-bay-500/20 text-governor-bay-600 dark:text-governor-bay-400',
+    dot: 'bg-governor-bay-500 shadow-[0_0_8px_rgba(37,99,235,0.6)]',
+    glow: 'bg-governor-bay-500/15',
+    textGlow: 'text-governor-bay-500/30',
+    iconText: 'text-governor-bay-500',
+  },
+  rose: {
+    badge: 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400',
+    dot: 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]',
+    glow: 'bg-rose-500/15',
+    textGlow: 'text-rose-500/30',
+    iconText: 'text-rose-500',
+  },
+  emerald: {
+    badge: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
+    dot: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]',
+    glow: 'bg-emerald-500/15',
+    textGlow: 'text-emerald-500/30',
+    iconText: 'text-emerald-500',
+  },
+}[accentColor];
+---
+
+<section class="relative min-h-[80vh] flex items-center justify-center px-6 py-16 sm:py-24 overflow-hidden select-none">
+  <!-- Giant Decorative Status Code Watermark -->
+  <div
+    class="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0"
+    aria-hidden="true"
+  >
+    <span
+      class="font-hero-serif italic font-bold text-[11rem] sm:text-[16rem] md:text-[22rem] lg:text-[28rem] leading-none text-slate-900/[0.03] dark:text-white/[0.03] tracking-tighter"
+    >
+      {statusCode}
+    </span>
+  </div>
+
+  <!-- Ambient Radial Glows -->
+  <div
+    class={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 sm:w-[32rem] h-80 sm:h-[32rem] rounded-full blur-[100px] pointer-events-none z-0 ${accentStyles.glow}`}
+  ></div>
+  <div
+    class="absolute top-1/3 right-1/4 w-60 h-60 bg-governor-bay-500/10 rounded-full blur-[90px] pointer-events-none z-0"
+  ></div>
+
+  <!-- Center Card Content Container -->
+  <div class="relative z-10 w-full max-w-2xl mx-auto text-center space-y-8 gsap-reveal">
+    <!-- Status Badge -->
+    <div class={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border backdrop-blur-md text-xs font-bold tracking-widest uppercase font-mono shadow-sm transition-all duration-300 hover:scale-[1.02] cursor-default mx-auto ${accentStyles.badge}`}>
+      <span class={`w-2 h-2 rounded-full animate-ping ${accentStyles.dot}`}></span>
+      <span>{badgeText}</span>
+    </div>
+
+    <!-- Main Title & Subtitle -->
+    <div class="space-y-3">
+      <h1 class="font-hero-serif italic text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+        {title}
+      </h1>
+      {subtitle && (
+        <p class="font-hero-serif text-lg sm:text-xl text-slate-500 dark:text-slate-400 italic">
+          {subtitle}
+        </p>
+      )}
+      <p class="font-hero-sans text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg mx-auto pt-2">
+        {description}
+      </p>
+    </div>
+
+    <!-- Monospace Diagnostic Trace Block -->
+    <div class="relative max-w-lg mx-auto bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl rounded-2xl p-4 sm:p-5 text-left shadow-sm hover:shadow-md transition-shadow">
+      <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-mono text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>DIAGNOSTIC TELEMETRY</span>
+        </span>
+        <button
+          type="button"
+          id="copy-trace-btn"
+          data-trace={errorCode}
+          class="inline-flex items-center gap-1 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
+          title="Copy Error Code"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          <span id="copy-trace-text">Copy</span>
+        </button>
+      </div>
+
+      <div class="font-mono text-xs space-y-1 text-slate-700 dark:text-slate-300">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 dark:text-slate-500">STATUS_HTTP</span>
+          <span class="font-bold text-slate-900 dark:text-white">{statusCode}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 dark:text-slate-500">TRACE_IDENTIFIER</span>
+          <span class={`font-semibold ${accentStyles.iconText}`}>{errorCode}</span>
+        </div>
+        {diagnosticDetails && (
+          <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/40 text-[11px] text-slate-400">
+            <span>DETAILS</span>
+            <span class="truncate max-w-[240px]">{diagnosticDetails}</span>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- Action Buttons Row -->
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {showHomeBtn && (
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-hero-sans text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer group"
+        >
+          <svg class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          </svg>
+          <span>Return to Safety</span>
+        </a>
+      )}
+
+      {showLoginBtn && (
+        <a
+          href="/cms/login"
+          class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-hero-sans text-xs sm:text-sm font-bold bg-governor-bay-50 hover:bg-governor-bay-100 dark:bg-governor-bay-950/70 dark:hover:bg-governor-bay-900/80 text-governor-bay-700 dark:text-governor-bay-300 border border-governor-bay-200/80 dark:border-governor-bay-800/80 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+          </svg>
+          <span>Authenticate via CMS</span>
+        </a>
+      )}
+
+      {showBackBtn && (
+        <button
+          type="button"
+          onclick="window.history.length > 1 ? window.history.back() : window.location.href = '/'"
+          class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-hero-sans text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all duration-200 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          <span>Previous Screen</span>
+        </button>
+      )}
+
+      {showContactBtn && (
+        <a
+          href="/contact"
+          class="inline-flex items-center gap-1.5 px-4 py-3.5 text-xs font-semibold text-slate-500 hover:text-governor-bay-600 dark:text-slate-400 dark:hover:text-governor-bay-400 transition-colors font-hero-sans"
+        >
+          <span>Need Assistance? Contact</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- Client script for copy diagnostic button -->
+<script>
+  function setupErrorScreen() {
+    const copyBtn = document.getElementById('copy-trace-btn');
+    const copyText = document.getElementById('copy-trace-text');
+
+    if (copyBtn && !copyBtn.dataset.bound) {
+      copyBtn.dataset.bound = 'true';
+      copyBtn.addEventListener('click', async () => {
+        const trace = copyBtn.getAttribute('data-trace');
+        if (!trace) return;
+        try {
+          await navigator.clipboard.writeText(trace);
+          if (copyText) {
+            copyText.textContent = 'Copied!';
+            setTimeout(() => {
+              copyText.textContent = 'Copy';
+            }, 1800);
+          }
+        } catch {
+          // ignore fallback
+        }
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupErrorScreen, { once: true });
+  } else {
+    setupErrorScreen();
+  }
+
+  document.addEventListener('astro:page-load', setupErrorScreen);
+</script>
