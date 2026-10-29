@@ -34,25 +34,25 @@ const [projects, posts, messages] = await Promise.all([
 
     <!-- Metrics Stats Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
+      <div class="bg-white dark:bg-[#0f172a] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Total Projects</span>
         <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white">{projects.length}</div>
         <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">Published & Draft Entries</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
+      <div class="bg-white dark:bg-[#0f172a] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Journal Articles</span>
         <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white">{posts.length}</div>
         <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">Articles & Insights</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
+      <div class="bg-white dark:bg-[#0f172a] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Contact Inquiries</span>
         <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white">{messages.length}</div>
         <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">Received Submissions</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
+      <div class="bg-white dark:bg-[#0f172a] p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Headless API</span>
         <div class="font-serif italic text-3xl font-bold text-governor-bay-600 dark:text-governor-bay-300">Online</div>
         <p class="text-xs text-slate-400 dark:text-slate-500 font-mono truncate">{apiBase}/api/v1</p>
@@ -62,42 +62,42 @@ const [projects, posts, messages] = await Promise.all([
     <!-- Management Quick Actions -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- Projects Module -->
-      <div class="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
+      <div class="bg-white dark:bg-[#0f172a] p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">Projects</h2>
+          <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Projects</h2>
           <a href="/cms/projects" class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline">Manage All →</a>
         </div>
         <p class="text-slate-600 dark:text-slate-400 text-sm">Add, update, or remove portfolio case studies, tech stacks, and live links.</p>
         <div class="pt-2">
-          <a href="/cms/projects" class="inline-block px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-governor-bay-600 dark:hover:bg-governor-bay-400 text-white dark:text-slate-900 hover:text-white text-xs font-bold transition-colors">
+          <a href="/cms/projects" class="inline-block px-5 py-2.5 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white text-xs font-bold font-sans shadow-md shadow-governor-bay-600/20 transition-all">
             + Manage Case Studies
           </a>
         </div>
       </div>
 
       <!-- Blog Module -->
-      <div class="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
+      <div class="bg-white dark:bg-[#0f172a] p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">Blog & Journal</h2>
+          <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Blog & Journal</h2>
           <a href="/cms/blog" class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline">Manage All →</a>
         </div>
         <p class="text-slate-600 dark:text-slate-400 text-sm">Write design articles, manage tags, and publish thought leadership posts.</p>
         <div class="pt-2">
-          <a href="/cms/blog" class="inline-block px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-governor-bay-600 dark:hover:bg-governor-bay-400 text-white dark:text-slate-900 hover:text-white text-xs font-bold transition-colors">
+          <a href="/cms/blog" class="inline-block px-5 py-2.5 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white text-xs font-bold font-sans shadow-md shadow-governor-bay-600/20 transition-all">
             + Write New Article
           </a>
         </div>
       </div>
 
       <!-- Messages Module -->
-      <div class="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
+      <div class="bg-white dark:bg-[#0f172a] p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">Messages</h2>
+          <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Messages</h2>
           <a href="/cms/messages" class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline">View All →</a>
         </div>
         <p class="text-slate-600 dark:text-slate-400 text-sm">Review incoming contact submissions, client inquiries, and job messages.</p>
         <div class="pt-2">
-          <a href="/cms/messages" class="inline-block px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 hover:bg-governor-bay-600 dark:hover:bg-governor-bay-400 text-white dark:text-slate-900 hover:text-white text-xs font-bold transition-colors">
+          <a href="/cms/messages" class="inline-block px-5 py-2.5 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white text-xs font-bold font-sans shadow-md shadow-governor-bay-600/20 transition-all">
             Lihat Pesan ({messages.length})
           </a>
         </div>

@@ -20,7 +20,7 @@ const messages: ContactMessage[] = await fetchContactMessages(token);
     </div>
 
     <!-- Messages Container -->
-    <div class="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
+    <div class="bg-white dark:bg-[#0f172a] p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Received Submissions</h2>
@@ -61,7 +61,7 @@ const messages: ContactMessage[] = await fetchContactMessages(token);
                 </div>
 
                 {m.subject && (
-                  <div class="inline-block text-[11px] font-bold text-governor-bay-700 dark:text-governor-bay-300 bg-governor-bay-100/70 dark:bg-governor-bay-950/70 px-2.5 py-0.5 rounded-md uppercase tracking-wider font-mono">
+                  <div class="inline-block text-[11px] font-bold text-governor-bay-700 dark:text-governor-bay-300 bg-governor-bay-100/70 dark:bg-governor-bay-950/70 px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
                     Subjek: {m.subject}
                   </div>
                 )}

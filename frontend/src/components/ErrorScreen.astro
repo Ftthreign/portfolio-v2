@@ -32,7 +32,7 @@ export const ERROR_REGISTRY: Record<number, ErrorConfig> = {
     description: 'You must authenticate with valid credentials before accessing this restricted domain.',
     errorCode: 'ERR_UNAUTHORIZED_SESSION_401',
     accentColor: 'amber',
-    showLoginBtn: true,
+    showLoginBtn: false,
   },
   403: {
     statusCode: 403,
@@ -43,7 +43,7 @@ export const ERROR_REGISTRY: Record<number, ErrorConfig> = {
     description: 'This resource or administrative route is strictly restricted. Your current session does not possess the requisite clearance level to access or modify this record.',
     errorCode: 'ERR_SECURITY_CLEARANCE_403',
     accentColor: 'amber',
-    showLoginBtn: true,
+    showLoginBtn: false,
   },
   404: {
     statusCode: 404,
@@ -319,18 +319,6 @@ const accentStyles = {
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
           </svg>
           <span>Return to Safety</span>
-        </a>
-      )}
-
-      {showLoginBtn && (
-        <a
-          href="/cms/login"
-          class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-hero-sans text-xs sm:text-sm font-bold bg-governor-bay-50 hover:bg-governor-bay-100 dark:bg-governor-bay-950/70 dark:hover:bg-governor-bay-900/80 text-governor-bay-700 dark:text-governor-bay-300 border border-governor-bay-200/80 dark:border-governor-bay-800/80 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer shadow-sm"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-          </svg>
-          <span>Authenticate via CMS</span>
         </a>
       )}
 
