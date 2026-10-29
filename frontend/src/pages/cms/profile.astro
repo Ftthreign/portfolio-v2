@@ -1,0 +1,583 @@
+---
+import CMSLayout from '../../layouts/CMSLayout.astro';
+import { fetchProfile } from '../../services/api';
+import type { Profile } from '../../services/types';
+
+let profile: Profile = {
+  name: 'Ftthreign',
+  tagline: 'Principal Architect & Full-Stack Engineer',
+  bio: 'Crafting thoughtful digital experiences with Go, TypeScript, Astro, and PostgreSQL.',
+  avatar_url: '',
+  resume_url: '',
+  email: 'fadhil@ftthreign.com',
+  location: 'Bandung / Jakarta, Indonesia',
+};
+
+try {
+  const data = await fetchProfile();
+  if (data && data.name) {
+    profile = { ...profile, ...data };
+  }
+} catch (err) {
+  console.warn('[CMS Profile] Gagal memuat profil awal dari API backend:', err);
+}
+---
+
+<CMSLayout title="Master Profile — Ftthreign CMS" activeNav="profile">
+  <div class="p-6 lg:p-10 space-y-8 max-w-7xl mx-auto" id="profile-container">
+    <!-- Top Bar Navigation & Title -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">
+            MODULE 02 / MASTER PERSONA
+          </span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+        </div>
+        <h1 class="font-serif italic font-normal text-3xl sm:text-4xl text-slate-900 dark:text-governor-bay-300 mt-1">
+          Master Profile & Persona
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 font-sans">
+          Konfigurasi identitas primer arsitek, bio editorial, avatar, resume, dan kanal komunikasi publik.
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-all font-sans"
+        >
+          <span>Lihat Web Publik</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div
+      id="profile-toast"
+      role="status"
+      aria-live="polite"
+      class="hidden transform transition-all duration-300 p-4 rounded-xl text-xs font-medium items-center justify-between shadow-lg"
+    >
+      <div class="flex items-center gap-3">
+        <span id="toast-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <span id="toast-msg">Profil berhasil disimpan.</span>
+      </div>
+      <button
+        type="button"
+        id="toast-close"
+        aria-label="Tutup Notifikasi"
+        class="opacity-70 hover:opacity-100 p-1"
+      >
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <!-- Split View Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left Column: Live Claymorphism Preview Card (5 cols) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-8 space-y-4">
+        <div class="clay-pillar rounded-[28px] p-6 sm:p-7 space-y-6 relative overflow-hidden">
+          <!-- Ambient decorative light glow -->
+          <div class="absolute -top-16 -right-16 w-36 h-36 bg-governor-bay-500/10 dark:bg-governor-bay-400/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
+
+          <!-- Card Header & Status -->
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/80">
+            <span class="font-mono text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[14px] text-governor-bay-600 dark:text-governor-bay-400" aria-hidden="true">visibility</span>
+              <span>Live Persona View</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+              Active Preview
+            </span>
+          </div>
+
+          <!-- Avatar & Monogram Unit (Guaranteed Aspect-Square) -->
+          <div class="flex items-center gap-4">
+            <div class="relative w-20 h-20 min-w-[5rem] min-h-[5rem] aspect-square rounded-2xl overflow-hidden shrink-0 clay-sunken flex items-center justify-center border border-slate-200/80 dark:border-slate-700/80 shadow-inner group">
+              <img
+                id="preview-avatar"
+                src={profile.avatar_url || undefined}
+                alt={`Avatar Persona ${profile.name}`}
+                class={`w-full h-full object-cover aspect-square transition-transform duration-300 group-hover:scale-105 ${profile.avatar_url ? 'block' : 'hidden'}`}
+              />
+              <div
+                id="preview-avatar-fallback"
+                class={`w-full h-full aspect-square bg-gradient-to-br from-governor-bay-600 to-governor-bay-800 flex items-center justify-center text-white font-serif italic text-3xl font-medium shadow-inner ${profile.avatar_url ? 'hidden' : 'flex'}`}
+              >
+                <span id="preview-monogram">{profile.name.charAt(0) || 'F'}</span>
+              </div>
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-1">
+              <h2 id="preview-name" class="font-serif italic text-2xl font-normal text-slate-900 dark:text-governor-bay-300 leading-tight break-words">
+                {profile.name}
+              </h2>
+              <p id="preview-tagline" class="text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 font-mono tracking-wide line-clamp-2">
+                {profile.tagline}
+              </p>
+            </div>
+          </div>
+
+          <!-- Editorial Bio Blockquote Box -->
+          <div class="space-y-2">
+            <span class="font-mono text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[13px] text-governor-bay-600 dark:text-governor-bay-400" aria-hidden="true">history_edu</span>
+              <span>Editorial Biography</span>
+            </span>
+            <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 clay-sunken border border-slate-200/60 dark:border-slate-700/60">
+              <div
+                id="preview-bio"
+                class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans italic min-h-[44px] whitespace-pre-line"
+              >
+                {profile.bio || 'Belum ada biografi arsitek yang ditambahkan.'}
+              </div>
+            </div>
+          </div>
+
+          <!-- Structured Metadata Chips (Location, Email, Resume) -->
+          <div class="space-y-2.5 pt-2">
+            <span class="font-mono text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400">
+              Channels & Coordinates
+            </span>
+
+            <!-- Location Chip -->
+            <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 text-xs">
+              <span class="material-symbols-outlined text-[18px] text-governor-bay-600 dark:text-governor-bay-400 shrink-0" aria-hidden="true">location_on</span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Location Base</span>
+                <span id="preview-location" class="font-sans font-medium text-slate-800 dark:text-slate-200 truncate leading-snug">
+                  {profile.location || 'Lokasi belum diatur'}
+                </span>
+              </div>
+            </div>
+
+            <!-- Email Chip -->
+            <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 text-xs">
+              <span class="material-symbols-outlined text-[18px] text-governor-bay-600 dark:text-governor-bay-400 shrink-0" aria-hidden="true">alternate_email</span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Direct Inquiries</span>
+                <span id="preview-email" class="font-mono text-slate-800 dark:text-slate-200 truncate leading-snug">
+                  {profile.email || 'Email belum diatur'}
+                </span>
+              </div>
+            </div>
+
+            <!-- Resume Link Chip -->
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 text-xs">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-governor-bay-600 dark:text-governor-bay-400 shrink-0" aria-hidden="true">description</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Curriculum Vitae</span>
+                  <span id="preview-resume-label" class="font-mono text-slate-800 dark:text-slate-200 truncate leading-snug">
+                    {profile.resume_url ? 'Dokumen Resume / CV' : 'Resume belum ditautkan'}
+                  </span>
+                </div>
+              </div>
+              <a
+                id="preview-resume"
+                href={profile.resume_url || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={`p-1.5 rounded-lg text-governor-bay-600 dark:text-governor-bay-400 hover:bg-governor-bay-50 dark:hover:bg-slate-800 transition-colors ${profile.resume_url ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}
+                aria-label="Buka dokumen resume"
+                aria-disabled={profile.resume_url ? 'false' : 'true'}
+              >
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Preview Footer Disclaimer -->
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-sans">
+            <span class="material-symbols-outlined text-[16px] text-governor-bay-500/70" aria-hidden="true">info</span>
+            <span>Pratinjau ini diperbarui secara langsung saat Anda mengetik form di samping.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Tactile Claymorphism Form Card (7 cols) -->
+      <div class="lg:col-span-7">
+        <form id="profile-form" class="clay-pillar rounded-[28px] p-6 sm:p-8 space-y-6">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/80">
+            <div>
+              <h2 class="font-serif italic text-xl font-normal text-slate-900 dark:text-governor-bay-300">
+                Edit Master Details
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-sans mt-0.5">
+                Pastikan nama alias dan tagline tetap mencerminkan brand identity persona Ftthreign.
+              </p>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 text-[24px]" aria-hidden="true">tune</span>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Full Name / Alias & Tagline -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="profile-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                  Nama Persona / Brand *
+                </label>
+                <input
+                  type="text"
+                  id="profile-name"
+                  name="name"
+                  required
+                  value={profile.name}
+                  placeholder="Contoh: Ftthreign"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-serif"
+                />
+              </div>
+
+              <div>
+                <label for="profile-tagline" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                  Professional Tagline *
+                </label>
+                <input
+                  type="text"
+                  id="profile-tagline"
+                  name="tagline"
+                  required
+                  value={profile.tagline}
+                  placeholder="Principal Architect & Full-Stack Engineer"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-mono"
+                />
+              </div>
+            </div>
+
+            <!-- Email & Location -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="profile-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                  Contact Email
+                </label>
+                <input
+                  type="email"
+                  id="profile-email"
+                  name="email"
+                  value={profile.email || ''}
+                  placeholder="fadhil@ftthreign.com"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-mono"
+                />
+              </div>
+
+              <div>
+                <label for="profile-location" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                  Domisili / Lokasi Kerja
+                </label>
+                <input
+                  type="text"
+                  id="profile-location"
+                  name="location"
+                  value={profile.location || ''}
+                  placeholder="Bandung / Jakarta, Indonesia"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-sans"
+                />
+              </div>
+            </div>
+
+            <!-- Avatar Image URL -->
+            <div>
+              <label for="profile-avatar" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                Avatar Image URL (HTTPS)
+              </label>
+              <input
+                type="url"
+                id="profile-avatar"
+                name="avatar_url"
+                value={profile.avatar_url || ''}
+                placeholder="https://images.unsplash.com/... atau CDN URL"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-mono"
+              />
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-sans">
+                Biarkan kosong jika ingin menggunakan initial monogram 3D ("F") secara otomatis.
+              </span>
+            </div>
+
+            <!-- Resume / CV Document URL -->
+            <div>
+              <label for="profile-resume" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                Resume / CV Document URL (PDF / Drive)
+              </label>
+              <input
+                type="url"
+                id="profile-resume"
+                name="resume_url"
+                value={profile.resume_url || ''}
+                placeholder="https://drive.google.com/... atau URL dokumen PDF"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-mono"
+              />
+            </div>
+
+            <!-- Editorial Biography -->
+            <div>
+              <label for="profile-bio" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
+                Editorial Biography (Narrative Overview)
+              </label>
+              <textarea
+                id="profile-bio"
+                name="bio"
+                rows="5"
+                placeholder="Deskripsikan filosofi arsitektur, latar belakang rekayasa perangkat lunak, dan keahlian inti Anda..."
+                class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white transition-all clay-sunken font-sans leading-relaxed"
+              >{profile.bio}</textarea>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-sans">
+                Teks biografi ini mendukung format multi-baris dan sanitasi HTML otomatis di sisi backend.
+              </span>
+            </div>
+          </div>
+
+          <!-- Action Button Cluster -->
+          <div class="pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <button
+              type="button"
+              id="btn-reset-profile"
+              class="w-full sm:w-auto px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all font-sans inline-flex items-center justify-center gap-2"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+              <span>Reset ke Awal</span>
+            </button>
+
+            <button
+              type="submit"
+              id="btn-save-profile"
+              class="w-full sm:w-auto px-7 py-2.5 rounded-xl clay-pill-active text-white text-xs font-bold tracking-wide uppercase shadow-[0_8px_18px_-4px_rgba(29,78,216,0.35)] hover:brightness-110 active:scale-95 transition-all font-sans inline-flex items-center justify-center gap-2"
+            >
+              <span id="save-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+              <span id="save-spinner" class="material-symbols-outlined text-[18px] animate-spin hidden" aria-hidden="true">progress_activity</span>
+              <span id="save-label">Simpan Perubahan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</CMSLayout>
+
+<script>
+  import { updateProfile } from '../../services/api';
+  import type { Profile } from '../../services/types';
+
+  function initProfileManager() {
+    const container = document.getElementById('profile-container');
+    if (!container) return;
+
+    // Hindari duplikasi listener pada ViewTransitions
+    if ((container as any).__profileInit) return;
+    (container as any).__profileInit = true;
+
+    const form = document.getElementById('profile-form') as HTMLFormElement | null;
+    const inputName = document.getElementById('profile-name') as HTMLInputElement | null;
+    const inputTagline = document.getElementById('profile-tagline') as HTMLInputElement | null;
+    const inputEmail = document.getElementById('profile-email') as HTMLInputElement | null;
+    const inputLocation = document.getElementById('profile-location') as HTMLInputElement | null;
+    const inputAvatar = document.getElementById('profile-avatar') as HTMLInputElement | null;
+    const inputResume = document.getElementById('profile-resume') as HTMLInputElement | null;
+    const inputBio = document.getElementById('profile-bio') as HTMLTextAreaElement | null;
+
+    const previewName = document.getElementById('preview-name');
+    const previewTagline = document.getElementById('preview-tagline');
+    const previewEmail = document.getElementById('preview-email');
+    const previewLocation = document.getElementById('preview-location');
+    const previewAvatar = document.getElementById('preview-avatar') as HTMLImageElement | null;
+    const previewAvatarFallback = document.getElementById('preview-avatar-fallback');
+    const previewMonogram = document.getElementById('preview-monogram');
+    const previewResume = document.getElementById('preview-resume') as HTMLAnchorElement | null;
+    const previewResumeLabel = document.getElementById('preview-resume-label');
+    const previewBio = document.getElementById('preview-bio');
+
+    const btnReset = document.getElementById('btn-reset-profile');
+    const btnSave = document.getElementById('btn-save-profile') as HTMLButtonElement | null;
+    const saveIcon = document.getElementById('save-icon');
+    const saveSpinner = document.getElementById('save-spinner');
+    const saveLabel = document.getElementById('save-label');
+
+    const toast = document.getElementById('profile-toast');
+    const toastMsg = document.getElementById('toast-msg');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastClose = document.getElementById('toast-close');
+
+    // Simpan snapshot nilai awal untuk reset
+    const initialSnapshot: Profile = {
+      name: inputName?.value || '',
+      tagline: inputTagline?.value || '',
+      email: inputEmail?.value || '',
+      location: inputLocation?.value || '',
+      avatar_url: inputAvatar?.value || '',
+      resume_url: inputResume?.value || '',
+      bio: inputBio?.value || '',
+    };
+
+    function showToast(message: string, isError = false) {
+      if (!toast || !toastMsg || !toastIcon) return;
+      toastMsg.textContent = message;
+
+      toast.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'dark:bg-red-950/70', 'dark:text-red-300', 'dark:border-red-800/60', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'dark:bg-emerald-950/70', 'dark:text-emerald-300', 'dark:border-emerald-800/60');
+      toast.classList.add('flex', 'border');
+
+      if (isError) {
+        toast.classList.add('bg-red-50', 'text-red-700', 'border-red-200', 'dark:bg-red-950/70', 'dark:text-red-300', 'dark:border-red-800/60');
+        toastIcon.textContent = 'error';
+      } else {
+        toast.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'dark:bg-emerald-950/70', 'dark:text-emerald-300', 'dark:border-emerald-800/60');
+        toastIcon.textContent = 'check_circle';
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    toastClose?.addEventListener('click', () => {
+      toast?.classList.add('hidden');
+      toast?.classList.remove('flex');
+    });
+
+    // Real-time synchronization
+    inputName?.addEventListener('input', () => {
+      const val = inputName.value.trim() || 'Ftthreign';
+      if (previewName) previewName.textContent = val;
+      if (previewMonogram) previewMonogram.textContent = val.charAt(0) || 'F';
+    });
+
+    inputTagline?.addEventListener('input', () => {
+      const val = inputTagline.value.trim() || 'Principal Architect & Full-Stack Engineer';
+      if (previewTagline) previewTagline.textContent = val;
+    });
+
+    inputEmail?.addEventListener('input', () => {
+      const val = inputEmail.value.trim() || 'Email belum diatur';
+      if (previewEmail) previewEmail.textContent = val;
+    });
+
+    inputLocation?.addEventListener('input', () => {
+      const val = inputLocation.value.trim() || 'Lokasi belum diatur';
+      if (previewLocation) previewLocation.textContent = val;
+    });
+
+    inputBio?.addEventListener('input', () => {
+      const val = inputBio.value.trim() || 'Belum ada biografi arsitek yang ditambahkan.';
+      if (previewBio) previewBio.textContent = val;
+    });
+
+    // Debounced Avatar Input untuk mencegah spam HTTP fetch saat mengetik URL
+    let avatarDebounceTimer: number | undefined;
+    inputAvatar?.addEventListener('input', () => {
+      clearTimeout(avatarDebounceTimer);
+      avatarDebounceTimer = window.setTimeout(() => {
+        const val = inputAvatar.value.trim();
+        if (val && previewAvatar && previewAvatarFallback) {
+          previewAvatar.src = val;
+          previewAvatar.classList.remove('hidden');
+          previewAvatarFallback.classList.add('hidden');
+        } else if (previewAvatar && previewAvatarFallback) {
+          previewAvatar.removeAttribute('src');
+          previewAvatar.classList.add('hidden');
+          previewAvatarFallback.classList.remove('hidden');
+        }
+      }, 350);
+    });
+
+    previewAvatar?.addEventListener('error', () => {
+      if (previewAvatar && previewAvatarFallback) {
+        previewAvatar.classList.add('hidden');
+        previewAvatarFallback.classList.remove('hidden');
+      }
+    });
+
+    inputResume?.addEventListener('input', () => {
+      const val = inputResume.value.trim();
+      if (previewResume && previewResumeLabel) {
+        if (val) {
+          previewResume.href = val;
+          previewResume.classList.remove('opacity-40', 'pointer-events-none');
+          previewResume.classList.add('opacity-100');
+          previewResume.setAttribute('aria-disabled', 'false');
+          previewResumeLabel.textContent = 'Dokumen Resume / CV';
+        } else {
+          previewResume.href = '#';
+          previewResume.classList.add('opacity-40', 'pointer-events-none');
+          previewResume.classList.remove('opacity-100');
+          previewResume.setAttribute('aria-disabled', 'true');
+          previewResumeLabel.textContent = 'Resume belum ditautkan';
+        }
+      }
+    });
+
+    // Reset button
+    btnReset?.addEventListener('click', () => {
+      if (inputName) inputName.value = initialSnapshot.name;
+      if (inputTagline) inputTagline.value = initialSnapshot.tagline;
+      if (inputEmail) inputEmail.value = initialSnapshot.email || '';
+      if (inputLocation) inputLocation.value = initialSnapshot.location || '';
+      if (inputAvatar) inputAvatar.value = initialSnapshot.avatar_url || '';
+      if (inputResume) inputResume.value = initialSnapshot.resume_url || '';
+      if (inputBio) inputBio.value = initialSnapshot.bio;
+
+      inputName?.dispatchEvent(new Event('input'));
+      inputTagline?.dispatchEvent(new Event('input'));
+      inputEmail?.dispatchEvent(new Event('input'));
+      inputLocation?.dispatchEvent(new Event('input'));
+      inputAvatar?.dispatchEvent(new Event('input'));
+      inputResume?.dispatchEvent(new Event('input'));
+      inputBio?.dispatchEvent(new Event('input'));
+
+      showToast('Form telah direset kembali ke nilai awal.');
+    });
+
+    // Submit handler (mengandalkan HttpOnly cookie via credentials: include)
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const nameVal = inputName?.value.trim() || '';
+      if (!nameVal) {
+        showToast('Nama persona arsitek wajib diisi.', true);
+        inputName?.focus();
+        return;
+      }
+
+      const payload: Partial<Profile> = {
+        name: nameVal,
+        tagline: inputTagline?.value.trim() || '',
+        email: inputEmail?.value.trim() || '',
+        location: inputLocation?.value.trim() || '',
+        avatar_url: inputAvatar?.value.trim() || '',
+        resume_url: inputResume?.value.trim() || '',
+        bio: inputBio?.value.trim() || '',
+      };
+
+      // Set saving state
+      if (btnSave) btnSave.disabled = true;
+      saveIcon?.classList.add('hidden');
+      saveSpinner?.classList.remove('hidden');
+      if (saveLabel) saveLabel.textContent = 'Menyimpan...';
+
+      try {
+        await updateProfile(payload);
+        showToast('Profil master arsitek berhasil diperbarui.');
+
+        // Update snapshot
+        initialSnapshot.name = payload.name || '';
+        initialSnapshot.tagline = payload.tagline || '';
+        initialSnapshot.email = payload.email || '';
+        initialSnapshot.location = payload.location || '';
+        initialSnapshot.avatar_url = payload.avatar_url || '';
+        initialSnapshot.resume_url = payload.resume_url || '';
+        initialSnapshot.bio = payload.bio || '';
+      } catch (err: any) {
+        console.error('Error saat menyimpan profil:', err);
+        const errMsg = err?.friendlyMessage || err?.message || 'Gagal menyimpan profil master.';
+        showToast(errMsg, true);
+      } finally {
+        if (btnSave) btnSave.disabled = false;
+        saveIcon?.classList.remove('hidden');
+        saveSpinner?.classList.add('hidden');
+        if (saveLabel) saveLabel.textContent = 'Simpan Perubahan';
+      }
+    });
+  }
+
+  // Gunakan astro:page-load agar kompatibel dengan Astro ViewTransitions & direct navigation
+  document.addEventListener('astro:page-load', initProfileManager);
+</script>
