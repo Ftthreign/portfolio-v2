@@ -68,13 +68,29 @@ func (db *DB) GetBlogPostBySlug(ctx context.Context, slug string) (*domain.BlogP
 	return b, nil
 }
 
+func (db *DB) GetBlogPostByID(ctx context.Context, id uuid.UUID) (*domain.BlogPost, error) {
+	if db.Pool == nil {
+		return nil, ErrDatabaseUnavailable
+	}
+	b := &domain.BlogPost{}
+	query := `SELECT id, title, slug, COALESCE(excerpt, ''), content, COALESCE(cover_image_url, ''), tags, published, published_at, reading_time_minutes, COALESCE(seo_title, ''), COALESCE(seo_description, ''), created_at, updated_at FROM blog_posts WHERE id = $1`
+	err := db.Pool.QueryRow(ctx, query, id).Scan(&b.ID, &b.Title, &b.Slug, &b.Excerpt, &b.Content, &b.CoverImageURL, &b.Tags, &b.Published, &b.PublishedAt, &b.ReadingTimeMinutes, &b.SEOTitle, &b.SEODescription, &b.CreatedAt, &b.UpdatedAt)
+	if err != nil {
+		return nil, err
+	}
+	return b, nil
+}
+
 func (db *DB) CreateBlogPost(ctx context.Context, b *domain.BlogPost) error {
 	if db.Pool == nil {
 		return ErrDatabaseUnavailable
 	}
-	query := `INSERT INTO blog_posts (title, slug, excerpt, content, cover_image_url, tags, published, reading_time_minutes, seo_title, seo_description) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`
-	_, err := db.Pool.Exec(ctx, query, b.Title, b.Slug, b.Excerpt, b.Content, b.CoverImageURL, b.Tags, b.Published, b.ReadingTimeMinutes, b.SEOTitle, b.SEODescription)
-	return err
+	query := `
+		INSERT INTO blog_posts (title, slug, excerpt, content, cover_image_url, tags, published, reading_time_minutes, seo_title, seo_description) 
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+		RETURNING id, created_at, updated_at
+	`
+	return db.Pool.QueryRow(ctx, query, b.Title, b.Slug, b.Excerpt, b.Content, b.CoverImageURL, b.Tags, b.Published, b.ReadingTimeMinutes, b.SEOTitle, b.SEODescription).Scan(&b.ID, &b.CreatedAt, &b.UpdatedAt)
 }
 
 func (db *DB) UpdateBlogPost(ctx context.Context, b *domain.BlogPost) error {

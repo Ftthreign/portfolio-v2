@@ -68,16 +68,31 @@ func (db *DB) GetProjectBySlug(ctx context.Context, slug string) (*domain.Projec
 	return p, nil
 }
 
+func (db *DB) GetProjectByID(ctx context.Context, id uuid.UUID) (*domain.Project, error) {
+	if db.Pool == nil {
+		return nil, ErrDatabaseUnavailable
+	}
+	p := &domain.Project{}
+	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects WHERE id = $1`
+	err := db.Pool.QueryRow(ctx, query, id).Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
+	if err != nil {
+		return nil, err
+	}
+	return p, nil
+}
+
 func (db *DB) CreateProject(ctx context.Context, p *domain.Project) error {
 	if db.Pool == nil {
 		return ErrDatabaseUnavailable
 	}
-	query := `INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, repo_url, live_url, featured, published, order_index) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`
-	_, err := db.Pool.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex)
-	return err
+	query := `
+		INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, repo_url, live_url, featured, published, order_index) 
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+		RETURNING id, created_at, updated_at
+	`
+	return db.Pool.QueryRow(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
 }
 
-// UpdateProject updates an existing project by ID.
 func (db *DB) UpdateProject(ctx context.Context, p *domain.Project) error {
 	if db.Pool == nil {
 		return ErrDatabaseUnavailable

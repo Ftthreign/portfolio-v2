@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 	"time"
 
@@ -41,8 +40,8 @@ func (h *Handler) GetCertificateByID(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CreateCertificate(w http.ResponseWriter, r *http.Request) {
 	var cert domain.Certificate
-	if err := json.NewDecoder(r.Body).Decode(&cert); err != nil {
-		httphelper.BadRequest(w, "Format payload tidak valid")
+	if err := httphelper.ParseJSON(w, r, &cert); err != nil {
+		httphelper.BadRequest(w, "Format payload tidak valid atau melebihi batas ukuran (maksimal 1MB)")
 		return
 	}
 
@@ -72,8 +71,8 @@ func (h *Handler) UpdateCertificate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var cert domain.Certificate
-	if err := json.NewDecoder(r.Body).Decode(&cert); err != nil {
-		httphelper.BadRequest(w, "Format payload tidak valid")
+	if err := httphelper.ParseJSON(w, r, &cert); err != nil {
+		httphelper.BadRequest(w, "Format payload tidak valid atau melebihi batas ukuran (maksimal 1MB)")
 		return
 	}
 

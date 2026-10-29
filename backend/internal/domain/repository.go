@@ -19,6 +19,7 @@ type ProfileRepository interface {
 type ProjectRepository interface {
 	GetProjects(ctx context.Context, publishedOnly bool, limit, offset int) ([]Project, int, error)
 	GetProjectBySlug(ctx context.Context, slug string) (*Project, error)
+	GetProjectByID(ctx context.Context, id uuid.UUID) (*Project, error)
 	CreateProject(ctx context.Context, p *Project) error
 	UpdateProject(ctx context.Context, p *Project) error
 	DeleteProject(ctx context.Context, id uuid.UUID) error
@@ -27,6 +28,7 @@ type ProjectRepository interface {
 type BlogRepository interface {
 	GetBlogPosts(ctx context.Context, publishedOnly bool, limit, offset int) ([]BlogPost, int, error)
 	GetBlogPostBySlug(ctx context.Context, slug string) (*BlogPost, error)
+	GetBlogPostByID(ctx context.Context, id uuid.UUID) (*BlogPost, error)
 	CreateBlogPost(ctx context.Context, b *BlogPost) error
 	UpdateBlogPost(ctx context.Context, b *BlogPost) error
 	DeleteBlogPost(ctx context.Context, id uuid.UUID) error

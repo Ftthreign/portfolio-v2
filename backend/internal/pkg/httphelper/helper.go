@@ -7,7 +7,11 @@ import (
 )
 
 func ParseJSON(w http.ResponseWriter, r *http.Request, v interface{}) error {
-	r.Body = http.MaxBytesReader(w, r.Body, 1048576)
+	return ParseJSONWithLimit(w, r, v, 1048576) 
+}
+
+func ParseJSONWithLimit(w http.ResponseWriter, r *http.Request, v interface{}, maxBytes int64) error {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
 	return json.NewDecoder(r.Body).Decode(v)
 }
 

@@ -1,4 +1,10 @@
-import { http, HttpError, getApiBase, request, type RequestOptions } from './httpClient';
+import {
+  http,
+  HttpError,
+  getApiBase,
+  request,
+  type RequestOptions,
+} from "./httpClient";
 
 export { http, HttpError, getApiBase, request, type RequestOptions };
 
@@ -122,16 +128,16 @@ export interface PaginationParams {
 }
 
 function buildPaginationQuery(params?: PaginationParams): string {
-  if (!params) return '';
+  if (!params) return "";
   const searchParams = new URLSearchParams();
   if (params.page !== undefined && params.page > 0) {
-    searchParams.set('page', params.page.toString());
+    searchParams.set("page", params.page.toString());
   }
   if (params.limit !== undefined && params.limit > 0) {
-    searchParams.set('limit', params.limit.toString());
+    searchParams.set("limit", params.limit.toString());
   }
   const str = searchParams.toString();
-  return str ? `?${str}` : '';
+  return str ? `?${str}` : "";
 }
 
 function extractData<T>(res: any): T[] {
@@ -155,7 +161,9 @@ export interface Certificate {
   updated_at?: string;
 }
 
-export async function fetchCertificates(params?: PaginationParams): Promise<Certificate[]> {
+export async function fetchCertificates(
+  params?: PaginationParams,
+): Promise<Certificate[]> {
   try {
     const query = buildPaginationQuery(params);
     const data = await http.get<any>(`/api/v1/certificates${query}`);
@@ -166,7 +174,7 @@ export async function fetchCertificates(params?: PaginationParams): Promise<Cert
 }
 
 export async function fetchCertificatesPaginated(
-  params: PaginationParams = { page: 1, limit: 10 }
+  params: PaginationParams = { page: 1, limit: 10 },
 ): Promise<PaginatedResult<Certificate>> {
   try {
     const query = buildPaginationQuery(params);
@@ -199,44 +207,88 @@ export async function fetchCertificatesPaginated(
   }
 }
 
-export async function createCertificate(payload: Partial<Certificate>): Promise<Certificate> {
-  return http.post<Certificate>('/api/v1/certificates', payload);
+export async function createCertificate(
+  payload: Partial<Certificate>,
+  token?: string,
+): Promise<Certificate> {
+  return http.post<Certificate>(
+    "/api/v1/admin/certificates",
+    payload,
+    buildAuthOptions(token),
+  );
 }
 
-export async function updateCertificate(id: string, payload: Partial<Certificate>): Promise<Certificate> {
-  return http.put<Certificate>(`/api/v1/certificates/${encodeURIComponent(id)}`, payload);
+export async function updateCertificate(
+  id: string,
+  payload: Partial<Certificate>,
+  token?: string,
+): Promise<Certificate> {
+  return http.put<Certificate>(
+    `/api/v1/admin/certificates/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
 }
 
-export async function deleteCertificate(id: string): Promise<void> {
-  return http.delete<void>(`/api/v1/certificates/${encodeURIComponent(id)}`);
+export async function deleteCertificate(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/certificates/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
 }
 
 export async function fetchSocialLinks(): Promise<SocialLink[]> {
   try {
-    const data = await http.get<SocialLink[]>('/api/v1/socials');
+    const data = await http.get<SocialLink[]>("/api/v1/socials");
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
 }
 
-export async function createSocialLink(payload: SocialLink): Promise<SocialLink> {
-  return http.post<SocialLink>('/api/v1/socials', payload);
+export async function createSocialLink(
+  payload: SocialLink,
+  token?: string,
+): Promise<SocialLink> {
+  return http.post<SocialLink>(
+    "/api/v1/admin/socials",
+    payload,
+    buildAuthOptions(token),
+  );
 }
 
-export async function updateSocialLink(id: string, payload: SocialLink): Promise<SocialLink> {
-  return http.put<SocialLink>(`/api/v1/socials/${encodeURIComponent(id)}`, payload);
+export async function updateSocialLink(
+  id: string,
+  payload: SocialLink,
+  token?: string,
+): Promise<SocialLink> {
+  return http.put<SocialLink>(
+    `/api/v1/admin/socials/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
 }
 
-export async function deleteSocialLink(id: string): Promise<void> {
-  return http.delete<void>(`/api/v1/socials/${encodeURIComponent(id)}`);
+export async function deleteSocialLink(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/socials/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
 }
 
 export async function fetchProfile(): Promise<Profile> {
-  return http.get<Profile>('/api/v1/profile');
+  return http.get<Profile>("/api/v1/profile");
 }
 
-export async function fetchProjects(params?: PaginationParams): Promise<Project[]> {
+export async function fetchProjects(
+  params?: PaginationParams,
+): Promise<Project[]> {
   try {
     const query = buildPaginationQuery(params);
     const data = await http.get<any>(`/api/v1/projects${query}`);
@@ -247,7 +299,7 @@ export async function fetchProjects(params?: PaginationParams): Promise<Project[
 }
 
 export async function fetchProjectsPaginated(
-  params: PaginationParams = { page: 1, limit: 10 }
+  params: PaginationParams = { page: 1, limit: 10 },
 ): Promise<PaginatedResult<Project>> {
   try {
     const query = buildPaginationQuery(params);
@@ -280,9 +332,13 @@ export async function fetchProjectsPaginated(
   }
 }
 
-export async function fetchProjectBySlug(slug: string): Promise<Project | null> {
+export async function fetchProjectBySlug(
+  slug: string,
+): Promise<Project | null> {
   try {
-    return await http.get<Project>(`/api/v1/projects/${encodeURIComponent(slug)}`);
+    return await http.get<Project>(
+      `/api/v1/projects/${encodeURIComponent(slug)}`,
+    );
   } catch (err) {
     if (err instanceof HttpError && err.status === 404) {
       return null;
@@ -291,7 +347,9 @@ export async function fetchProjectBySlug(slug: string): Promise<Project | null> 
   }
 }
 
-export async function fetchBlogPosts(params?: PaginationParams): Promise<BlogPost[]> {
+export async function fetchBlogPosts(
+  params?: PaginationParams,
+): Promise<BlogPost[]> {
   try {
     const query = buildPaginationQuery(params);
     const data = await http.get<any>(`/api/v1/blog${query}`);
@@ -302,7 +360,7 @@ export async function fetchBlogPosts(params?: PaginationParams): Promise<BlogPos
 }
 
 export async function fetchBlogPostsPaginated(
-  params: PaginationParams = { page: 1, limit: 10 }
+  params: PaginationParams = { page: 1, limit: 10 },
 ): Promise<PaginatedResult<BlogPost>> {
   try {
     const query = buildPaginationQuery(params);
@@ -335,7 +393,9 @@ export async function fetchBlogPostsPaginated(
   }
 }
 
-export async function fetchBlogPostBySlug(slug: string): Promise<BlogPost | null> {
+export async function fetchBlogPostBySlug(
+  slug: string,
+): Promise<BlogPost | null> {
   try {
     return await http.get<BlogPost>(`/api/v1/blog/${encodeURIComponent(slug)}`);
   } catch (err) {
@@ -348,7 +408,7 @@ export async function fetchBlogPostBySlug(slug: string): Promise<BlogPost | null
 
 export async function fetchTechStack(): Promise<string[]> {
   try {
-    const data = await http.get<string[]>('/api/v1/tech-stack');
+    const data = await http.get<string[]>("/api/v1/tech-stack");
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
@@ -357,14 +417,16 @@ export async function fetchTechStack(): Promise<string[]> {
 
 export async function fetchSkills(): Promise<SkillCategory[]> {
   try {
-    const data = await http.get<SkillCategory[]>('/api/v1/skills');
+    const data = await http.get<SkillCategory[]>("/api/v1/skills");
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
 }
 
-export async function fetchExperiences(params?: PaginationParams): Promise<Experience[]> {
+export async function fetchExperiences(
+  params?: PaginationParams,
+): Promise<Experience[]> {
   try {
     const query = buildPaginationQuery(params);
     const data = await http.get<any>(`/api/v1/experiences${query}`);
@@ -375,7 +437,7 @@ export async function fetchExperiences(params?: PaginationParams): Promise<Exper
 }
 
 export async function fetchExperiencesPaginated(
-  params: PaginationParams = { page: 1, limit: 10 }
+  params: PaginationParams = { page: 1, limit: 10 },
 ): Promise<PaginatedResult<Experience>> {
   try {
     const query = buildPaginationQuery(params);
@@ -409,19 +471,22 @@ export async function fetchExperiencesPaginated(
 }
 
 export async function sendContactMessage(
-  payload: ContactMessagePayload
+  payload: ContactMessagePayload,
 ): Promise<ContactMessageResponse> {
-  return http.post<ContactMessageResponse>('/api/v1/contact', payload);
+  return http.post<ContactMessageResponse>("/api/v1/contact", payload);
 }
 
-function buildAuthOptions(token?: string, options?: RequestOptions): RequestOptions {
+function buildAuthOptions(
+  token?: string,
+  options?: RequestOptions,
+): RequestOptions {
   const headers: Record<string, string> = {};
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers["Authorization"] = `Bearer ${token}`;
   }
   return {
     ...options,
-    credentials: 'include',
+    credentials: "include",
     headers: {
       ...headers,
       ...options?.headers,
@@ -431,11 +496,14 @@ function buildAuthOptions(token?: string, options?: RequestOptions): RequestOpti
 
 export async function fetchAdminProjects(
   token?: string,
-  params?: PaginationParams
+  params?: PaginationParams,
 ): Promise<Project[]> {
   try {
     const query = buildPaginationQuery(params);
-    const data = await http.get<any>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
+    const data = await http.get<any>(
+      `/api/v1/admin/projects${query}`,
+      buildAuthOptions(token),
+    );
     return extractData<Project>(data);
   } catch {
     return [];
@@ -444,11 +512,14 @@ export async function fetchAdminProjects(
 
 export async function fetchAdminProjectsPaginated(
   token?: string,
-  params: PaginationParams = { page: 1, limit: 10 }
+  params: PaginationParams = { page: 1, limit: 10 },
 ): Promise<PaginatedResult<Project>> {
   try {
     const query = buildPaginationQuery(params);
-    const res = await http.get<any>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
+    const res = await http.get<any>(
+      `/api/v1/admin/projects${query}`,
+      buildAuthOptions(token),
+    );
     if (res && Array.isArray(res.data) && res.pagination) {
       return res as PaginatedResult<Project>;
     }
@@ -479,11 +550,14 @@ export async function fetchAdminProjectsPaginated(
 
 export async function fetchAdminBlogPosts(
   token?: string,
-  params?: PaginationParams
+  params?: PaginationParams,
 ): Promise<BlogPost[]> {
   try {
     const query = buildPaginationQuery(params);
-    const data = await http.get<any>(`/api/v1/admin/blog${query}`, buildAuthOptions(token));
+    const data = await http.get<any>(
+      `/api/v1/admin/blog${query}`,
+      buildAuthOptions(token),
+    );
     return extractData<BlogPost>(data);
   } catch {
     return [];
@@ -492,11 +566,14 @@ export async function fetchAdminBlogPosts(
 
 export async function fetchAdminBlogPostsPaginated(
   token?: string,
-  params: PaginationParams = { page: 1, limit: 10 }
+  params: PaginationParams = { page: 1, limit: 10 },
 ): Promise<PaginatedResult<BlogPost>> {
   try {
     const query = buildPaginationQuery(params);
-    const res = await http.get<any>(`/api/v1/admin/blog${query}`, buildAuthOptions(token));
+    const res = await http.get<any>(
+      `/api/v1/admin/blog${query}`,
+      buildAuthOptions(token),
+    );
     if (res && Array.isArray(res.data) && res.pagination) {
       return res as PaginatedResult<BlogPost>;
     }
@@ -525,12 +602,264 @@ export async function fetchAdminBlogPostsPaginated(
   }
 }
 
-export async function fetchContactMessages(token?: string): Promise<ContactMessage[]> {
+export async function fetchContactMessages(
+  token?: string,
+): Promise<ContactMessage[]> {
   try {
-    const data = await http.get<any>('/api/v1/admin/messages', buildAuthOptions(token));
+    const data = await http.get<any>(
+      "/api/v1/admin/messages",
+      buildAuthOptions(token),
+    );
     return extractData<ContactMessage>(data);
   } catch {
     return [];
   }
 }
 
+export async function markContactMessageRead(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.put<void>(
+    `/api/v1/admin/messages/${encodeURIComponent(id)}/read`,
+    {},
+    buildAuthOptions(token),
+  );
+}
+
+export async function deleteContactMessage(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/messages/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function updateProfile(
+  payload: Partial<Profile>,
+  token?: string,
+): Promise<Profile> {
+  return http.put<Profile>(
+    "/api/v1/admin/profile",
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function fetchAdminProjectByID(
+  id: string,
+  token?: string,
+): Promise<Project> {
+  return http.get<Project>(
+    `/api/v1/admin/projects/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function createAdminProject(
+  payload: Partial<Project>,
+  token?: string,
+): Promise<Project> {
+  return http.post<Project>(
+    "/api/v1/admin/projects",
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function updateAdminProject(
+  id: string,
+  payload: Partial<Project>,
+  token?: string,
+): Promise<Project> {
+  return http.put<Project>(
+    `/api/v1/admin/projects/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function deleteAdminProject(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/projects/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function fetchAdminBlogPostByID(
+  id: string,
+  token?: string,
+): Promise<BlogPost> {
+  return http.get<BlogPost>(
+    `/api/v1/admin/blog/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function createAdminBlogPost(
+  payload: Partial<BlogPost>,
+  token?: string,
+): Promise<BlogPost> {
+  return http.post<BlogPost>(
+    "/api/v1/admin/blog",
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function updateAdminBlogPost(
+  id: string,
+  payload: Partial<BlogPost>,
+  token?: string,
+): Promise<BlogPost> {
+  return http.put<BlogPost>(
+    `/api/v1/admin/blog/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function deleteAdminBlogPost(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/blog/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function fetchExperienceByID(
+  id: string,
+  token?: string,
+): Promise<Experience> {
+  return http.get<Experience>(
+    `/api/v1/admin/experiences/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function createExperience(
+  payload: Partial<Experience>,
+  token?: string,
+): Promise<Experience> {
+  return http.post<Experience>(
+    "/api/v1/admin/experiences",
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function updateExperience(
+  id: string,
+  payload: Partial<Experience>,
+  token?: string,
+): Promise<Experience> {
+  return http.put<Experience>(
+    `/api/v1/admin/experiences/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function deleteExperience(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/experiences/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function fetchSkillByID(
+  id: string,
+  token?: string,
+): Promise<Skill> {
+  return http.get<Skill>(
+    `/api/v1/admin/skills/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function createSkill(
+  payload: Partial<Skill>,
+  token?: string,
+): Promise<Skill> {
+  return http.post<Skill>(
+    "/api/v1/admin/skills",
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function updateSkill(
+  id: string,
+  payload: Partial<Skill>,
+  token?: string,
+): Promise<Skill> {
+  return http.put<Skill>(
+    `/api/v1/admin/skills/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function deleteSkill(id: string, token?: string): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/skills/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}
+
+export async function fetchSkillCategories(
+  token?: string,
+): Promise<SkillCategory[]> {
+  try {
+    const data = await http.get<SkillCategory[]>(
+      "/api/v1/admin/skill-categories",
+      buildAuthOptions(token),
+    );
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function createSkillCategory(
+  payload: Partial<SkillCategory>,
+  token?: string,
+): Promise<SkillCategory> {
+  return http.post<SkillCategory>(
+    "/api/v1/admin/skill-categories",
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function updateSkillCategory(
+  id: string,
+  payload: Partial<SkillCategory>,
+  token?: string,
+): Promise<SkillCategory> {
+  return http.put<SkillCategory>(
+    `/api/v1/admin/skill-categories/${encodeURIComponent(id)}`,
+    payload,
+    buildAuthOptions(token),
+  );
+}
+
+export async function deleteSkillCategory(
+  id: string,
+  token?: string,
+): Promise<void> {
+  return http.delete<void>(
+    `/api/v1/admin/skill-categories/${encodeURIComponent(id)}`,
+    buildAuthOptions(token),
+  );
+}

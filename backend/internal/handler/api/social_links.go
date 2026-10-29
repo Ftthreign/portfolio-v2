@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"portfolio/backend/internal/domain"
@@ -42,8 +41,8 @@ func (h *Handler) GetSocialLinkByID(w http.ResponseWriter, r *http.Request) {
 // CreateSocialLink handles POST /api/v1/socials
 func (h *Handler) CreateSocialLink(w http.ResponseWriter, r *http.Request) {
 	var link domain.SocialLink
-	if err := json.NewDecoder(r.Body).Decode(&link); err != nil {
-		httphelper.BadRequest(w, "Format payload tidak valid")
+	if err := httphelper.ParseJSON(w, r, &link); err != nil {
+		httphelper.BadRequest(w, "Format payload tidak valid atau melebihi batas ukuran (maksimal 1MB)")
 		return
 	}
 
@@ -70,8 +69,8 @@ func (h *Handler) UpdateSocialLink(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var link domain.SocialLink
-	if err := json.NewDecoder(r.Body).Decode(&link); err != nil {
-		httphelper.BadRequest(w, "Format payload tidak valid")
+	if err := httphelper.ParseJSON(w, r, &link); err != nil {
+		httphelper.BadRequest(w, "Format payload tidak valid atau melebihi batas ukuran (maksimal 1MB)")
 		return
 	}
 
