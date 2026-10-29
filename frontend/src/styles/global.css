@@ -19,12 +19,19 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family:
+      "Plus Jakarta Sans",
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
     background-color: #fcf8f8;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.4s ease, color 0.4s ease;
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
   }
 
   html.dark {
@@ -50,17 +57,21 @@
 
 /* Typography & Theme Rule Overrides */
 .font-hero-sans {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 }
 
 .font-hero-serif {
-  font-family: 'Playfair Display', 'Libre Caslon Text', Georgia, serif;
+  font-family: "Playfair Display", "Libre Caslon Text", Georgia, serif;
 }
 
 /* GSAP Rotating Role Target Theme Color Sync */
 .rotating-role-target {
   color: #0f172a !important;
-  transition: color 0.4s ease, transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+  transition:
+    color 0.4s ease,
+    transform 0.4s ease,
+    opacity 0.4s ease,
+    filter 0.4s ease;
 }
 
 html.dark .rotating-role-target {
@@ -73,7 +84,9 @@ html.dark .rotating-role-target {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(226, 232, 240, 0.8);
-  transition: background 0.4s ease, border-color 0.4s ease;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease;
 }
 
 html.dark .glass-panel {
@@ -88,7 +101,9 @@ html.dark .glass-panel {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(226, 232, 240, 0.6);
-  transition: background 0.4s ease, border-color 0.4s ease;
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease;
 }
 
 html.dark .glass-nav {
@@ -129,7 +144,12 @@ html.dark ::-webkit-scrollbar-thumb {
   background-color: var(--color-governor-bay-600);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  transition: transform 0.15s ease-out, width 0.2s ease, height 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.15s ease-out,
+    width 0.2s ease,
+    height 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
   mix-blend-mode: difference;
 }
 
@@ -144,7 +164,10 @@ html.dark ::-webkit-scrollbar-thumb {
   border: 1.5px solid rgba(37, 99, 235, 0.5);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  transition: transform 0.25s ease-out, width 0.3s ease, height 0.3s ease;
+  transition:
+    transform 0.25s ease-out,
+    width 0.3s ease,
+    height 0.3s ease;
 }
 
 body.cursor-hover .custom-cursor {
@@ -158,4 +181,60 @@ body.cursor-hover .custom-cursor-follower {
   width: 64px;
   height: 64px;
   border-color: var(--color-governor-bay-600);
+}
+
+.clay-pillar {
+  background: #ffffff;
+  box-shadow:
+    0 20px 35px -10px rgba(15, 23, 42, 0.06),
+    0 4px 10px -2px rgba(15, 23, 42, 0.04),
+    inset 1px 1px 0px 0px rgba(255, 255, 255, 0.95),
+    inset -1px -1px 0px 0px rgba(226, 232, 240, 0.5);
+}
+
+html.dark .clay-pillar {
+  background: #0f172a;
+  box-shadow:
+    0 20px 35px -10px rgba(0, 0, 0, 0.6),
+    0 4px 10px -2px rgba(0, 0, 0, 0.4),
+    inset 1px 1px 0px 0px rgba(147, 197, 253, 0.15),
+    inset -1px -1px 0px 0px rgba(30, 41, 59, 0.6);
+}
+
+.clay-sunken {
+  background: #f1eded;
+  box-shadow:
+    inset 0 3px 6px 0 rgba(15, 23, 42, 0.06),
+    inset 0 1px 2px 0 rgba(15, 23, 42, 0.04),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.8);
+}
+
+html.dark .clay-sunken {
+  background: #090e17;
+  box-shadow:
+    inset 0 3px 6px 0 rgba(0, 0, 0, 0.7),
+    inset 0 1px 2px 0 rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 0 rgba(30, 41, 59, 0.4);
+}
+
+.clay-badge {
+  box-shadow: inset 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+}
+
+html.dark .clay-badge {
+  box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.clay-pill-active {
+  background: #1d4ed8;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -4px rgba(29, 78, 216, 0.35);
+}
+
+html.dark .clay-pill-active {
+  background: #1e40af;
+  color: #eff6ff !important;
+  box-shadow:
+    0 8px 20px -3px rgba(37, 99, 235, 0.35),
+    inset 1px 1px 2px 0px rgba(147, 197, 253, 0.25);
 }
