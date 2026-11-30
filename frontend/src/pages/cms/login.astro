@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getApiBase } from '../../services/httpClient';
+import { getPublicApiBase } from '../../services/httpClient';
 
 const token = Astro.cookies.get('admin_token')?.value;
 if (token) {
   return Astro.redirect('/cms');
 }
 
-const apiBase = getApiBase();
-const loginAction = `${apiBase.replace(/\/+$/, '')}/cms/login`;
+const apiBase = getPublicApiBase();
+const loginAction = `${apiBase}/cms/login`;
 const errorParam = Astro.url.searchParams.get('error');
 const hasAuthError = errorParam === 'invalid_credentials';
 ---

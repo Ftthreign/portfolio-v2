@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { getApiBase } from '../services/httpClient';
+import { getPublicApiBase } from '../services/httpClient';
 import CMSMobileHeader from '../components/cms/CMSMobileHeader.astro';
 import CMSSidebar from '../components/cms/CMSSidebar.astro';
 import CMSFooter from '../components/cms/CMSFooter.astro';
@@ -25,7 +25,7 @@ const active = activeNav || (
   currentPath.startsWith('/cms/messages') ? 'messages' : ''
 );
 
-const apiBase = getApiBase().replace(/\/+$/, '');
+const apiBase = getPublicApiBase();
 const logoutUrl = `${apiBase}/cms/logout`;
 ---
 

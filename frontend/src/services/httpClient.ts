@@ -73,9 +73,15 @@ export function getFriendlyErrorMessage(
 
 export const getApiBase = (): string => {
   if (typeof window !== "undefined") {
-    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+    if (
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+    ) {
       const publicUrl = import.meta.env.PUBLIC_API_URL as string | undefined;
-      if (publicUrl && (publicUrl.includes("localhost") || publicUrl.includes("127.0.0.1"))) {
+      if (
+        publicUrl &&
+        (publicUrl.includes("localhost") || publicUrl.includes("127.0.0.1"))
+      ) {
         return publicUrl;
       }
       return "http://localhost:8080";
@@ -92,6 +98,20 @@ export const getApiBase = (): string => {
     (import.meta.env.INTERNAL_API_URL as string) ||
     "http://backend:8080"
   );
+};
+
+export const getPublicApiBase = (): string => {
+  if (typeof window !== "undefined") {
+    return getApiBase().replace(/\/+$/, "");
+  }
+  if (import.meta.env.DEV) {
+    return "http://localhost:8080";
+  }
+  const proc = (globalThis as any).process;
+  const procEnv = (proc?.env || {}) as Record<string, string | undefined>;
+  const publicUrl =
+    procEnv.PUBLIC_API_URL || (import.meta.env.PUBLIC_API_URL as string) || "";
+  return publicUrl.replace(/\/+$/, "");
 };
 
 function formatUrl(endpoint: string): string {

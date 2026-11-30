@@ -1,11 +1,11 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
 import { fetchAdminProjects } from '../../services/api';
-import { getApiBase } from '../../services/httpClient';
+import { getPublicApiBase } from '../../services/httpClient';
 
 const token = Astro.cookies.get('admin_token')?.value;
 const projects = await fetchAdminProjects(token);
-const apiBase = getApiBase().replace(/\/+$/, '');
+const apiBase = getPublicApiBase();
 const saveAction = `${apiBase}/cms/projects/save`;
 const deleteAction = `${apiBase}/cms/projects/delete`;
 const csrfToken = Astro.cookies.get('csrf_token')?.value || '';

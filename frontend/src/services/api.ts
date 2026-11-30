@@ -2,6 +2,7 @@ export {
   http,
   HttpError,
   getApiBase,
+  getPublicApiBase,
   request,
   type RequestOptions,
 } from "./httpClient";

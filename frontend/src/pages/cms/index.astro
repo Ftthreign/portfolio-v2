@@ -4,11 +4,11 @@ import {
   fetchAdminProjects,
   fetchAdminBlogPosts,
   fetchContactMessages,
-  getApiBase,
+  getPublicApiBase,
 } from '../../services/api';
 
 const token = Astro.cookies.get('admin_token')?.value;
-const apiBase = getApiBase();
+const apiBase = getPublicApiBase();
 
 const [projects, posts, messages] = await Promise.all([
   fetchAdminProjects(token),
