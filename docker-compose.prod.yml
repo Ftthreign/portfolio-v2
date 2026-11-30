@@ -3,10 +3,12 @@ services:
     image: postgres:16-alpine
     container_name: portfolio_postgres_prod
     restart: always
+    security_opt:
+      - no-new-privileges:true
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-portfolio_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-portfolio_secret}
-      POSTGRES_DB: ${POSTGRES_DB:-portfolio_db}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
     ports:
@@ -15,50 +17,69 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-portfolio_user} -d ${POSTGRES_DB:-portfolio_db}",
+          "pg_isready -U ${POSTGRES_USER:?POSTGRES_USER is required} -d ${POSTGRES_DB:?POSTGRES_DB is required}",
         ]
       interval: 5s
       timeout: 5s
       retries: 5
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: ghcr.io/ftthreign/portfolio-v2-backend:${IMAGE_TAG:-latest}
     container_name: portfolio_backend_prod
     restart: always
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "127.0.0.1:8090:8080"
     environment:
       - ENVIRONMENT=production
       - PORT=8080
-      - DATABASE_URL=postgres://${POSTGRES_USER:-portfolio_user}:${POSTGRES_PASSWORD:-portfolio_secret}@postgres:5432/${POSTGRES_DB:-portfolio_db}?sslmode=disable
-      - JWT_SECRET=${JWT_SECRET}
-      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID}
-      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}
-      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}
-      - R2_BUCKET_NAME=${R2_BUCKET_NAME}
-      - R2_PUBLIC_URL=${R2_PUBLIC_URL}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://my-ftthreign.my.id,https://${DOMAIN_NAME}}
+      - DATABASE_URL=postgres://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}?sslmode=disable
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID:-}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
+      - R2_BUCKET_NAME=${R2_BUCKET_NAME:-}
+      - R2_PUBLIC_URL=${R2_PUBLIC_URL:-}
+      - DOMAIN_NAME=${DOMAIN_NAME:?DOMAIN_NAME is required}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://${DOMAIN_NAME}}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:8080/health >/dev/null || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     depends_on:
       postgres:
         condition: service_healthy
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: ghcr.io/ftthreign/portfolio-v2-frontend:${IMAGE_TAG:-latest}
     container_name: portfolio_frontend_prod
     restart: always
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "127.0.0.1:4321:4321"
     environment:
       - PORT=4321
       - HOST=0.0.0.0
       - INTERNAL_API_URL=http://backend:8080
-      - PUBLIC_API_URL=${PUBLIC_API_URL:-https://${DOMAIN_NAME}}
+      - PUBLIC_API_URL=${PUBLIC_API_URL:-}
+    healthcheck:
+      test:
+        ["CMD-SHELL", "wget -qO- http://127.0.0.1:4321/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_prod_data:
