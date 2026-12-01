@@ -9,6 +9,14 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
   const wrappers = document.querySelectorAll<HTMLElement>(".container-scroll-wrapper");
   if (!wrappers.length) return;
 
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    wrappers.forEach((wrapper) => {
+      const card = wrapper.querySelector<HTMLElement>(".container-scroll-card");
+      if (card) gsap.set(card, { rotateX: 0, scale: 1 });
+    });
+    return;
+  }
+
   const cleanups: Array<() => void> = [];
 
   wrappers.forEach((wrapper) => {

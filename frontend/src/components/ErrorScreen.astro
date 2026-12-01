@@ -271,7 +271,7 @@ const accentStyles = {
     </div>
 
     <div class="relative max-w-lg mx-auto bg-white/70 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl rounded-2xl p-4 sm:p-5 text-left shadow-sm hover:shadow-md transition-shadow">
-      <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-mono text-slate-400">
+      <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800/80 text-[11px] font-mono text-slate-600 dark:text-slate-400">
         <span class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span>DIAGNOSTIC TELEMETRY</span>
@@ -292,15 +292,15 @@ const accentStyles = {
 
       <div class="font-mono text-xs space-y-1 text-slate-700 dark:text-slate-300">
         <div class="flex items-center justify-between">
-          <span class="text-slate-400 dark:text-slate-500">STATUS_HTTP</span>
+          <span class="text-slate-600 dark:text-slate-400">STATUS_HTTP</span>
           <span class="font-bold text-slate-900 dark:text-white">{statusCode}</span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-400 dark:text-slate-500">TRACE_IDENTIFIER</span>
+          <span class="text-slate-600 dark:text-slate-400">TRACE_IDENTIFIER</span>
           <span class={`font-semibold ${accentStyles.iconText}`}>{errorCode}</span>
         </div>
         {diagnosticDetails && (
-          <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/40 text-[11px] text-slate-400">
+          <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/40 text-[11px] text-slate-600 dark:text-slate-400">
             <span>DETAILS</span>
             <span class="truncate max-w-[240px]">{diagnosticDetails}</span>
           </div>

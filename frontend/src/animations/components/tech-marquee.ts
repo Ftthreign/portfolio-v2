@@ -7,15 +7,43 @@ export function initTechMarquee(): (() => void) | undefined {
 
   const marqueeContainer = document.querySelector(
     ".tech-marquee-container",
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   const techTrack = document.querySelector(
     ".tech-marquee-track",
   ) as HTMLElement | null;
   const softTrack = document.querySelector(
     ".soft-marquee-track",
   ) as HTMLElement | null;
+  const pauseBtn = document.querySelector(
+    ".marquee-pause-btn",
+  ) as HTMLButtonElement | null;
+  const pauseIcon = pauseBtn?.querySelector(".marquee-pause-icon") as HTMLElement | null;
+  const pauseLabel = pauseBtn?.querySelector(".marquee-pause-label") as HTMLElement | null;
 
   if (!marqueeContainer) return;
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  let isPaused = prefersReducedMotion;
+
+  const syncPauseUI = () => {
+    if (!pauseBtn) return;
+    pauseBtn.setAttribute("aria-pressed", String(isPaused));
+    pauseBtn.setAttribute(
+      "aria-label",
+      isPaused ? "Resume scrolling marquee" : "Pause scrolling marquee",
+    );
+    if (pauseIcon) pauseIcon.textContent = isPaused ? "▶" : "❚❚";
+    if (pauseLabel) pauseLabel.textContent = isPaused ? "Play" : "Pause";
+  };
+
+  syncPauseUI();
+
+  if (prefersReducedMotion) {
+    return;
+  }
 
   const cleanups: Array<() => void> = [];
 
@@ -47,6 +75,7 @@ export function initTechMarquee(): (() => void) | undefined {
     start: "top bottom",
     end: "bottom top",
     onUpdate: (self) => {
+      if (isPaused) return;
       const vel = self.getVelocity();
       if (Math.abs(vel) > 10) {
         const speedFactor = 1 + Math.abs(vel) * 0.0012;
@@ -69,17 +98,27 @@ export function initTechMarquee(): (() => void) | undefined {
   });
 
   const onEnter = () => {
+    if (isPaused) return;
     if (techTween) gsap.to(techTween, { timeScale: 0.2, duration: 0.4, overwrite: "auto" });
     if (softTween) gsap.to(softTween, { timeScale: 0.2, duration: 0.4, overwrite: "auto" });
   };
 
   const onLeave = () => {
+    if (isPaused) return;
     if (techTween) gsap.to(techTween, { timeScale: 1, duration: 0.4, overwrite: "auto" });
     if (softTween) gsap.to(softTween, { timeScale: 1, duration: 0.4, overwrite: "auto" });
   };
 
+  const onTogglePause = () => {
+    isPaused = !isPaused;
+    if (techTween) techTween.paused(isPaused);
+    if (softTween) softTween.paused(isPaused);
+    syncPauseUI();
+  };
+
   marqueeContainer.addEventListener("mouseenter", onEnter);
   marqueeContainer.addEventListener("mouseleave", onLeave);
+  pauseBtn?.addEventListener("click", onTogglePause);
 
   cleanups.push(() => {
     if (techTween) techTween.kill();
@@ -87,6 +126,7 @@ export function initTechMarquee(): (() => void) | undefined {
     st.kill();
     marqueeContainer.removeEventListener("mouseenter", onEnter);
     marqueeContainer.removeEventListener("mouseleave", onLeave);
+    pauseBtn?.removeEventListener("click", onTogglePause);
   });
 
   return () => {

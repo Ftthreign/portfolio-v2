@@ -36,8 +36,8 @@ const navModules = [
     <button
       type="button"
       id="cms-mobile-close"
-      aria-label="Tutup Menu Sidebar"
-      class="md:hidden p-1.5 rounded-full text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+      aria-label="Close Sidebar Menu"
+      class="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
     >
       <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
     </button>
@@ -97,43 +97,43 @@ const navModules = [
     <div class="p-2.5 bg-[#f1eded] dark:bg-[#090e17] rounded-[22px] clay-sunken flex flex-col gap-2.5">
       <!-- Theme Switcher Row -->
       <div class="flex items-center justify-between px-1.5 pt-0.5">
-        <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold">Theme Mode</span>
-        <div class="inline-flex items-center bg-white dark:bg-[#0f172a] rounded-full p-1 clay-badge gap-0.5">
+        <span class="font-mono text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">Theme Mode</span>
+        <div class="inline-flex items-center bg-white dark:bg-[#0f172a] rounded-full p-1 clay-badge gap-2">
           <button
             type="button"
             id="cms-theme-light"
-            aria-label="Mode Terang"
-            class="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300 transition-all text-xs"
+            aria-label="Light Mode"
+            class="w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-all text-xs"
           >
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">light_mode</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
           </button>
           <button
             type="button"
             id="cms-theme-dark"
-            aria-label="Mode Gelap"
-            class="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300 transition-all text-xs"
+            aria-label="Dark Mode"
+            class="w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-all text-xs"
           >
-            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">dark_mode</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
           </button>
         </div>
       </div>
 
       <!-- User Profile & Sign Out Row -->
-      <div class="flex items-center justify-between px-1.5 pt-1.5 border-t border-slate-200/60 dark:border-slate-800/60">
-        <a href="/cms/profile" class="flex items-center gap-2.5 group min-w-0" title="Kelola Profil Master" aria-label="Kelola Profil Master">
-          <div class="w-7 h-7 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-400 font-bold font-mono text-[11px] clay-badge shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+      <div class="flex items-center justify-between px-1.5 pt-1.5 border-t border-slate-200/60 dark:border-slate-800/60 gap-2">
+        <a href="/cms/profile" class="flex items-center gap-2.5 group min-w-0 min-h-[44px]" title="Manage Master Profile" aria-label="Manage Master Profile">
+          <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-400 font-bold font-mono text-[11px] clay-badge shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
             FA
           </div>
           <div class="flex flex-col min-w-0">
             <span class="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight truncate group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">Fadhil A.</span>
-            <span class="font-mono text-[9px] text-slate-400 dark:text-slate-500 leading-tight">Software Engineer</span>
+            <span class="font-mono text-[10px] text-slate-600 dark:text-slate-400 leading-tight">Software Engineer</span>
           </div>
         </a>
         <a
           href={logoutUrl}
-          class="w-7 h-7 rounded-xl bg-white dark:bg-[#0f172a] text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white flex items-center justify-center transition-all clay-badge shrink-0"
-          title="Sign out / Logout Sesi"
-          aria-label="Logout Sesi"
+          class="w-11 h-11 rounded-xl bg-white dark:bg-[#0f172a] text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white flex items-center justify-center transition-all clay-badge shrink-0"
+          title="Sign out"
+          aria-label="Sign out"
         >
           <span class="material-symbols-outlined text-[16px] block" aria-hidden="true">logout</span>
         </a>

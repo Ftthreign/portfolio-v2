@@ -11,6 +11,14 @@ export function initFeaturedProjectsAnimations(): (() => void) | undefined {
   ) as HTMLElement;
   if (!section) return;
 
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const headerElements = section.querySelectorAll<HTMLElement>(".gsap-reveal");
+    const cards = section.querySelectorAll<HTMLElement>(".project-card-anim");
+    if (headerElements.length) gsap.set(headerElements, { opacity: 1, y: 0 });
+    if (cards.length) gsap.set(cards, { opacity: 1, y: 0, scale: 1 });
+    return;
+  }
+
   const cleanups: Array<() => void> = [];
 
   const headerElements = section.querySelectorAll<HTMLElement>(".gsap-reveal");

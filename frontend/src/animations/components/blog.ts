@@ -9,6 +9,12 @@ export function initBlogRowAnimations(): (() => void) | undefined {
   const section = document.querySelector(SELECTORS.blog.section) as HTMLElement;
   if (!section) return;
 
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const rows = section.querySelectorAll<HTMLElement>(SELECTORS.blog.row);
+    if (rows.length) gsap.set(rows, { opacity: 1, y: 0 });
+    return;
+  }
+
   const cleanups: Array<() => void> = [];
 
   const rows = section.querySelectorAll<HTMLElement>(SELECTORS.blog.row);

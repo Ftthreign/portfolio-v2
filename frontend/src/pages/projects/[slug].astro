@@ -59,7 +59,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
                 {project.category}
               </span>
             )}
-            <span class="text-xs font-mono text-slate-400 dark:text-slate-500 font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
+            <span class="text-xs font-mono text-slate-600 dark:text-slate-400 font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
               Published {project.year || '2025'}
             </span>
           </div>
@@ -83,15 +83,15 @@ const nextProject = hasMultipleProjects && projects.length > 2
 
     <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-lg mb-16 gsap-reveal font-hero-sans relative z-20">
       <div>
-        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">Client</span>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1">Client</span>
         <span class="text-slate-900 dark:text-white font-bold text-sm sm:text-base">{project.client || 'Enterprise Partner'}</span>
       </div>
       <div>
-        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">Role</span>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1">Role</span>
         <span class="text-slate-900 dark:text-white font-bold text-sm sm:text-base">{project.role || 'Lead Engineer'}</span>
       </div>
       <div>
-        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">Tech Stack</span>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1">Tech Stack</span>
         <div class="flex flex-wrap gap-1.5 mt-1">
           {project.tech_stack.slice(0, 4).map((t) => (
             <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-slate-700/50">{t}</span>
@@ -99,7 +99,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
         </div>
       </div>
       <div>
-        <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1.5">Links & Deliverables</span>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Links & Deliverables</span>
         <div class="flex flex-wrap items-center gap-2">
           {project.live_url && (
             <a
@@ -154,7 +154,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
           href={`/projects/${prevProject.slug}`}
           class="group p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
         >
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 block group-hover:text-governor-bay-600 transition-colors">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2 block group-hover:text-governor-bay-600 transition-colors">
             ← Previous Case Study
           </span>
           <span class="font-hero-serif italic text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
@@ -168,7 +168,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
           href={`/projects/${nextProject.slug}`}
           class="group p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between text-right sm:col-start-2"
         >
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 block group-hover:text-governor-bay-600 transition-colors">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2 block group-hover:text-governor-bay-600 transition-colors">
             Next Case Study →
           </span>
           <span class="font-hero-serif italic text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">

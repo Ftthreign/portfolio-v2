@@ -3,6 +3,7 @@ import { EASE_PRESETS, SELECTORS } from '../config/constants';
 
 export function initCustomCursor(): (() => void) | undefined {
   if (!isClient()) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const { gsap } = getGSAP();
   if (!gsap) return;
 

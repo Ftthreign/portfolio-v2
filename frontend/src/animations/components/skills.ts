@@ -58,8 +58,12 @@ export class SkillsOrbitController {
     this.bindCategoryFilters();
     this.bindPlanetNodes();
     this.bindControls();
-    this.bindStageTilt();
-    this.initViewportObserver();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      this.pause();
+    } else {
+      this.bindStageTilt();
+      this.initViewportObserver();
+    }
 
     return true;
   }
@@ -446,6 +450,7 @@ export class SkillsOrbitController {
           "orbital" | "grid";
 
         this.dom.viewBtns.forEach((b) => {
+          b.setAttribute("aria-pressed", "false");
           b.classList.remove(
             "bg-governor-bay-600",
             "text-white",
@@ -454,7 +459,7 @@ export class SkillsOrbitController {
           );
           b.classList.add(
             "text-slate-600",
-            "dark:text-slate-400",
+            "dark:text-slate-300",
             "hover:text-slate-900",
             "dark:hover:text-white",
             "hover:bg-slate-200/50",
@@ -462,6 +467,7 @@ export class SkillsOrbitController {
           );
         });
 
+        btn.setAttribute("aria-pressed", "true");
         btn.classList.add(
           "bg-governor-bay-600",
           "text-white",
@@ -470,7 +476,7 @@ export class SkillsOrbitController {
         );
         btn.classList.remove(
           "text-slate-600",
-          "dark:text-slate-400",
+          "dark:text-slate-300",
           "hover:text-slate-900",
           "dark:hover:text-white",
           "hover:bg-slate-200/50",
@@ -491,6 +497,7 @@ export class SkillsOrbitController {
         const filter = btn.dataset.solarFilter || "all";
 
         this.dom.filterBtns.forEach((b) => {
+          b.setAttribute("aria-pressed", "false");
           b.classList.remove(
             "bg-governor-bay-600",
             "text-white",
@@ -499,7 +506,7 @@ export class SkillsOrbitController {
           );
           b.classList.add(
             "text-slate-600",
-            "dark:text-slate-400",
+            "dark:text-slate-300",
             "hover:text-slate-900",
             "dark:hover:text-slate-100",
             "hover:bg-slate-200/60",
@@ -507,6 +514,7 @@ export class SkillsOrbitController {
           );
         });
 
+        btn.setAttribute("aria-pressed", "true");
         btn.classList.add(
           "bg-governor-bay-600",
           "text-white",
@@ -515,7 +523,7 @@ export class SkillsOrbitController {
         );
         btn.classList.remove(
           "text-slate-600",
-          "dark:text-slate-400",
+          "dark:text-slate-300",
           "hover:text-slate-900",
           "dark:hover:text-slate-100",
           "hover:bg-slate-200/60",
@@ -532,7 +540,7 @@ export class SkillsOrbitController {
 
   private bindPlanetNodes(): void {
     this.dom.planets.forEach((planet) => {
-      const onClick = (e: MouseEvent) => {
+      const activatePlanet = (e: Event) => {
         e.stopPropagation();
         if (planet.classList.contains("active-planet") && this.state.isPaused) {
           this.resume();
@@ -541,8 +549,19 @@ export class SkillsOrbitController {
         }
       };
 
-      planet.addEventListener("click", onClick);
-      this.cleanups.push(() => planet.removeEventListener("click", onClick));
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activatePlanet(e);
+        }
+      };
+
+      planet.addEventListener("click", activatePlanet);
+      planet.addEventListener("keydown", onKeyDown);
+      this.cleanups.push(() => {
+        planet.removeEventListener("click", activatePlanet);
+        planet.removeEventListener("keydown", onKeyDown);
+      });
     });
   }
 

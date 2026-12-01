@@ -10,7 +10,7 @@ const {
 } = Astro.props;
 ---
 
-<section class="hero-section relative isolate h-[calc(100dvh-5rem)] sm:h-[calc(100dvh-6rem)] min-h-[580px] sm:min-h-[620px] flex flex-col justify-between pt-2 pb-8 overflow-hidden w-full max-w-full select-none">
+<section class="hero-section relative isolate min-h-[calc(100dvh-5rem)] sm:min-h-[calc(100dvh-6rem)] flex flex-col justify-between pt-2 pb-8 overflow-x-clip w-full max-w-full select-none">
   <div
     class="hero-ambient-glow absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-[950px] h-[480px] pointer-events-none z-0 rounded-full overflow-hidden"
     style="background: radial-gradient(ellipse at 50% 50%, rgba(147, 197, 253, 0.65) 0%, rgba(59, 130, 246, 0.4) 45%, rgba(0, 0, 0, 0) 70%); filter: blur(65px);"

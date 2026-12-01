@@ -24,6 +24,11 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
 
   if (!heroSection) return;
 
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.set(animItems, { opacity: 1, y: 0 });
+    return;
+  }
+
   const heroTitle = document.querySelector(
     SELECTORS.hero.titleSplit,
   ) as HTMLElement;

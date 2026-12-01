@@ -6,6 +6,14 @@ export function initScrollReveals(): (() => void) | undefined {
   const { gsap } = getGSAP();
   if (!gsap) return;
 
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reveals = document.querySelectorAll(SELECTORS.reveals.single);
+    const staggerItems = document.querySelectorAll(SELECTORS.reveals.staggerChild);
+    if (reveals.length) gsap.set(reveals, { opacity: 1, y: 0 });
+    if (staggerItems.length) gsap.set(staggerItems, { opacity: 1, y: 0 });
+    return;
+  }
+
   const ctx = gsap.context(() => {
     const reveals = document.querySelectorAll(SELECTORS.reveals.single);
     reveals.forEach((el) => {

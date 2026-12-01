@@ -55,14 +55,16 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
     <div class="inline-flex items-center gap-1 p-1.5 rounded-full bg-white/70 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800/80 shadow-lg shadow-slate-900/5 backdrop-blur-xl self-start sm:self-auto shrink-0">
       <button
         data-skills-view="orbital"
-        class="skills-view-btn active-skills-view whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 bg-governor-bay-600 text-white shadow-md cursor-pointer flex items-center gap-2"
+        aria-pressed="true"
+        class="skills-view-btn active-skills-view whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 bg-governor-bay-600 text-white shadow-md cursor-pointer flex items-center gap-2"
         type="button"
       >
         <span>Solar Orbit</span>
       </button>
       <button
         data-skills-view="grid"
-        class="skills-view-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer flex items-center gap-2"
+        aria-pressed="false"
+        class="skills-view-btn whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/50 cursor-pointer flex items-center gap-2"
         type="button"
       >
         <span>Normal Grid</span>
@@ -89,13 +91,15 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
       <div class="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-white/60 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-md max-w-full overflow-x-auto no-scrollbar">
         <button
           data-solar-filter="all"
-          class="solar-filter-btn active-solar-filter whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 bg-governor-bay-600 text-white shadow-md cursor-pointer shrink-0"
+          aria-pressed="true"
+          class="solar-filter-btn active-solar-filter whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 bg-governor-bay-600 text-white shadow-md cursor-pointer shrink-0"
           type="button"
         >All Categories</button>
         {skillCategories.map((cat) => (
           <button
             data-solar-filter={cat.id}
-            class="solar-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 cursor-pointer shrink-0 flex items-center gap-1.5"
+            aria-pressed="false"
+            class="solar-filter-btn whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 cursor-pointer shrink-0 flex items-center gap-1.5"
             type="button"
           >
             <span>{cat.label}</span>

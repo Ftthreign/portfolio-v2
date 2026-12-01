@@ -15,6 +15,8 @@ export function initProcessSticky(): (() => void) | undefined {
   if (!processSection || stepCards.length === 0) return;
 
   const cleanups: Array<() => void> = [];
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
 
   // Helper to reliably scroll the active mobile pill into the horizontal center of its container
   const centerMobilePill = (item: HTMLElement) => {
@@ -27,7 +29,7 @@ export function initProcessSticky(): (() => void) | undefined {
 
     container.scrollTo({
       left: Math.max(0, targetScrollLeft),
-      behavior: 'smooth',
+      behavior: scrollBehavior,
     });
   };
 
@@ -45,7 +47,7 @@ export function initProcessSticky(): (() => void) | undefined {
           y: topOffset,
           height: height,
           opacity: 1,
-          duration: 0.4,
+          duration: prefersReducedMotion ? 0 : 0.4,
           ease: EASE_PRESETS.smoothOut,
           overwrite: 'auto',
         });
@@ -63,7 +65,7 @@ export function initProcessSticky(): (() => void) | undefined {
     const onClick = (e: Event) => {
       e.preventDefault();
       cardEl.scrollIntoView({
-        behavior: 'smooth',
+        behavior: scrollBehavior,
         block: 'start',
       });
     };
