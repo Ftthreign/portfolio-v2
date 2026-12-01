@@ -1,0 +1,85 @@
+---
+import type { SocialLink } from '../../services/types';
+import { getSocialSnapshot, type SocialSnapshot } from '../../data/social-snapshots';
+import SocialPreviewCard from './SocialPreviewCard.astro';
+
+interface Props {
+  link: SocialLink;
+  snapshot?: SocialSnapshot;
+  variant?: 'pill' | 'inline';
+  idPrefix?: string;
+}
+
+const { link, snapshot: providedSnapshot, variant = 'pill', idPrefix = 'presence' } = Astro.props;
+const snapshot = providedSnapshot ?? getSocialSnapshot(link);
+const cardId = `${idPrefix}-${snapshot.key}-${(link.platform || 'social').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+---
+
+<div class="social-presence-item relative inline-block" data-presence-item>
+  <a
+    href={link.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-describedby={cardId}
+    class={
+      variant === 'pill'
+        ? 'social-presence-trigger min-h-[44px] inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full clay-pillar border border-border-token/80 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-governor-bay-500 hover:text-governor-bay-600 dark:hover:text-governor-bay-400 transition-all duration-200 font-hero-sans'
+        : 'social-presence-trigger min-h-[44px] inline-flex items-center gap-1.5 text-slate-300 hover:text-governor-bay-400 transition-colors'
+    }
+  >
+    <span class="w-4 h-4 shrink-0 inline-flex items-center justify-center" aria-hidden="true">
+      {snapshot.key === 'github' && (
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.52 11.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+        </svg>
+      )}
+      {snapshot.key === 'linkedin' && (
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+        </svg>
+      )}
+      {snapshot.key !== 'github' && snapshot.key !== 'linkedin' && (
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+      )}
+    </span>
+    <span>{link.platform}</span>
+    <span class="text-xs opacity-65" aria-hidden="true">↗</span>
+  </a>
+
+  <div
+    id={cardId}
+    role="tooltip"
+    data-presence-popover
+    data-placement="top"
+    style="--shift: 0px;"
+    class="social-presence-popover hidden pointer-events-none select-text absolute left-1/2 z-50 w-max transition-all duration-200 motion-reduce:transition-none opacity-0"
+  >
+    <SocialPreviewCard snapshot={snapshot} />
+  </div>
+</div>
+
+<style>
+  .social-presence-popover {
+    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(4px);
+  }
+
+  .social-presence-popover[data-placement='top'] {
+    bottom: 100%;
+    padding-bottom: 0.65rem;
+  }
+
+  .social-presence-popover[data-placement='bottom'] {
+    top: 100%;
+    padding-top: 0.65rem;
+  }
+
+  .social-presence-popover[data-open='true'] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(calc(-50% + var(--shift, 0px))) translateY(0);
+  }
+</style>

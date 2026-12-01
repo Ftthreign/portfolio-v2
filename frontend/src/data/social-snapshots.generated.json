@@ -1,0 +1,218 @@
+{
+  "linkedin": {
+    "displayName": "Fadhil Abdul Fattah",
+    "updatedAt": "2026-12-01T09:23:11.323Z",
+    "bio": "Graduated Informatics Engineering at University of Lampung | Tech Enthusiast",
+    "location": "Bandar Lampung dan Sekitarnya",
+    "avatarUrl": "/socials/linkedin-avatar.jpg",
+    "bannerUrl": "/socials/linkedin-banner.jpg",
+    "stats": [
+      {
+        "label": "followers",
+        "value": "968"
+      },
+      {
+        "label": "connections",
+        "value": "500+"
+      }
+    ],
+    "affiliation": "Freelance | Self-Employed · Universitas Lampung"
+  },
+  "github": {
+    "displayName": "Ftthreign",
+    "handle": "@Ftthreign",
+    "location": "Lampung, Indonesia",
+    "avatarUrl": "/socials/github-avatar.jpg",
+    "stats": [
+      {
+        "label": "followers",
+        "value": "34"
+      },
+      {
+        "label": "following",
+        "value": "27"
+      },
+      {
+        "label": "repos",
+        "value": "41"
+      }
+    ],
+    "contributions": {
+      "total": 3703,
+      "year": 2026,
+      "weeks": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          2,
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          1,
+          3,
+          2,
+          2,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          3,
+          2,
+          1,
+          4,
+          2
+        ],
+        [
+          2,
+          3,
+          1,
+          2,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          2,
+          4,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "updatedAt": "2026-12-01T09:23:13.746Z",
+    "website": "https://my-ftthreign.my.id/",
+    "badgeText": "Since 2022",
+    "topics": [
+      "Dart",
+      "Vue",
+      "TypeScript",
+      "TeX"
+    ]
+  }
+}

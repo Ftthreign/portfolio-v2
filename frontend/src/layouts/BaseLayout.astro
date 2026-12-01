@@ -87,10 +87,12 @@ const socialLinks =
     <script>
       import { initCustomCursor } from '../animations/core/cursor';
       import { initScrollReveals } from '../animations/core/reveals';
+      import { initSocialPresence } from '../animations/components/social-presence';
       import { getGSAP } from '../animations/utils/gsap-setup';
 
       let cleanupCursor: (() => void) | undefined;
       let cleanupReveals: (() => void) | undefined;
+      let cleanupPresence: (() => void) | undefined;
 
       const cleanup = () => {
         if (cleanupCursor) {
@@ -101,6 +103,10 @@ const socialLinks =
           cleanupReveals();
           cleanupReveals = undefined;
         }
+        if (cleanupPresence) {
+          cleanupPresence();
+          cleanupPresence = undefined;
+        }
       };
 
       const runAnimations = () => {
@@ -109,6 +115,7 @@ const socialLinks =
           cleanupCursor = initCustomCursor();
         }
         cleanupReveals = initScrollReveals();
+        cleanupPresence = initSocialPresence();
       };
 
       if (document.readyState === 'loading') {
