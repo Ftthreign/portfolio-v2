@@ -1,21 +1,30 @@
 ---
 import type { BlogPost } from '../services/api';
 import BlogCard from './BlogCard.astro';
+import DataStateNotice from './DataStateNotice.astro';
 
 interface Props {
   posts: BlogPost[];
   showTags?: boolean;
+  error?: string | null;
 }
 
-const { posts, showTags = true } = Astro.props;
+const { posts, showTags = true, error = null } = Astro.props;
 ---
 
 <div class="blog-list-container relative">
-  {posts.length === 0 ? (
-    <div class="p-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 text-center font-hero-sans">
-      <p class="text-slate-900 dark:text-white font-bold text-lg mb-2">No Articles Published</p>
-      <p class="text-slate-500 text-sm">Add blog posts via the CMS admin portal.</p>
-    </div>
+  {error ? (
+    <DataStateNotice
+      variant="error"
+      title="Unable to Load Articles"
+      description={error}
+    />
+  ) : posts.length === 0 ? (
+    <DataStateNotice
+      variant="empty"
+      title="No Articles Published"
+      description="Published articles and engineering notes will appear here."
+    />
   ) : (
     <div class="space-y-1">
       {posts.map((post, idx) => (

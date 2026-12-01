@@ -1,22 +1,52 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import { fetchProjects, fetchProjectBySlug } from '../../services/api';
+import DataStateNotice from '../../components/DataStateNotice.astro';
+import { fetchProjectsSafe, fetchProjectBySlugSafe } from '../../services/api';
+import { sanitizeHtml } from '../../utils/security';
 
 const { slug } = Astro.params;
-const projects = await fetchProjects();
-const project = await fetchProjectBySlug(slug as string);
+const [projectsRes, projectRes] = await Promise.all([
+  fetchProjectsSafe(),
+  fetchProjectBySlugSafe(slug as string),
+]);
 
-if (!project) {
+if (!projectRes.error && !projectRes.data) {
   return Astro.redirect('/projects');
 }
 
-const currentIndex = projects.findIndex((p) => p.slug === project.slug);
-const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : projects[projects.length - 1];
-const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : projects[0];
+const project = projectRes.data;
+const projects = projectsRes.data;
+const safeDescription = project ? sanitizeHtml(project.full_description) : '';
+
+const currentIndex = project ? projects.findIndex((p) => p.slug === project.slug) : -1;
+const hasMultipleProjects = projects.length > 1 && currentIndex !== -1;
+const prevProject = hasMultipleProjects
+  ? projects[(currentIndex - 1 + projects.length) % projects.length]
+  : null;
+const nextProject = hasMultipleProjects && projects.length > 2
+  ? projects[(currentIndex + 1) % projects.length]
+  : hasMultipleProjects && projects.length === 2
+    ? projects[(currentIndex + 1) % projects.length]
+    : null;
 ---
 
-<BaseLayout title={`${project.title} — Case Study`} description={project.short_description}>
+<BaseLayout
+  title={project ? `${project.title} — Case Study` : 'Case Study Unavailable'}
+  description={project ? project.short_description : 'Unable to load this case study.'}
+>
+  {projectRes.error || !project ? (
+    <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
+      <Breadcrumb items={[{ label: 'Projects', href: '/projects' }, { label: 'Unavailable' }]} />
+      <DataStateNotice
+        variant="error"
+        title="Unable to Load Case Study"
+        description={projectRes.error || 'The case study could not be retrieved right now. Please try again shortly.'}
+        actionHref="/projects"
+        actionLabel="Back to Projects"
+      />
+    </section>
+  ) : (
   <article class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24 select-none">
     <Breadcrumb items={[{ label: 'Projects', href: '/projects' }, { label: project.title }]} />
 
@@ -112,7 +142,7 @@ const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex +
 
         <div
           class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-base sm:text-lg leading-relaxed font-hero-sans font-normal space-y-6 [&>p]:leading-relaxed [&>h3]:font-hero-serif [&>h3]:italic [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-slate-900 dark:[&>h3]:text-white [&>h3]:mt-8 [&>h3]:mb-4"
-          set:html={project.full_description}
+          set:html={safeDescription}
         />
       </div>
 
@@ -152,7 +182,7 @@ const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex +
         </a>
       )}
 
-      {nextProject && (
+      {nextProject && nextProject.slug !== prevProject?.slug && (
         <a
           href={`/projects/${nextProject.slug}`}
           class="group p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between text-right sm:col-start-2"
@@ -167,6 +197,7 @@ const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex +
       )}
     </div>
   </article>
+  )}
 </BaseLayout>
 
 <script>

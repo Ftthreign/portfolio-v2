@@ -1,7 +1,8 @@
 ---
-import { fetchTechStack } from '../services/api';
+import { fetchTechStackSafe } from '../services/api';
 
-const techStack = await fetchTechStack().catch(() => []);
+const techStackRes = await fetchTechStackSafe();
+const techStack = techStackRes.data;
 
 const softSkills = [
   'Product Strategy',
@@ -15,7 +16,7 @@ const softSkills = [
 ];
 
 const softMarqueeItems = [...softSkills, ...softSkills, ...softSkills];
-const techMarqueeItems = [...techStack, ...techStack, ...techStack];
+const techMarqueeItems = techStack.length > 0 ? [...techStack, ...techStack, ...techStack] : [];
 ---
 
 <section class="tech-marquee-container relative w-full py-8 md:py-14 overflow-hidden select-none my-4 sm:my-8">
@@ -31,16 +32,18 @@ const techMarqueeItems = [...techStack, ...techStack, ...techStack];
       </div>
     </div>
 
-    <div class="relative w-full rotate-2 bg-governor-bay-600 py-3.5 sm:py-4.5 text-white shadow-lg border-y border-governor-bay-500/40 overflow-hidden z-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-      <div class="tech-marquee-track flex items-center gap-8 sm:gap-12 whitespace-nowrap w-max">
-        {techMarqueeItems.map((item) => (
-          <span class="inline-flex items-center gap-3 text-sm sm:text-lg md:text-xl lg:text-2xl font-bold font-hero-serif italic tracking-wider text-white">
-            <span class="text-governor-bay-200 not-italic font-bold text-xs sm:text-sm">✦</span>
-            <span>{item}</span>
-          </span>
-        ))}
+    {techMarqueeItems.length > 0 && (
+      <div class="relative w-full rotate-2 bg-governor-bay-600 py-3.5 sm:py-4.5 text-white shadow-lg border-y border-governor-bay-500/40 overflow-hidden z-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+        <div class="tech-marquee-track flex items-center gap-8 sm:gap-12 whitespace-nowrap w-max">
+          {techMarqueeItems.map((item) => (
+            <span class="inline-flex items-center gap-3 text-sm sm:text-lg md:text-xl lg:text-2xl font-bold font-hero-serif italic tracking-wider text-white">
+              <span class="text-governor-bay-200 not-italic font-bold text-xs sm:text-sm">✦</span>
+              <span>{item}</span>
+            </span>
+          ))}
+        </div>
       </div>
-    </div>
+    )}
   </div>
 </section>
 

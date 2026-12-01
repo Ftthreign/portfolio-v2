@@ -7,15 +7,16 @@ import FeaturedProjects from '../components/FeaturedProjects.astro';
 import ServicesTeaser from '../components/ServicesTeaser.astro';
 import LatestBlog from '../components/LatestBlog.astro';
 import SkillsSection from '../components/SkillsSection.astro';
-import { fetchProjects, fetchProfile, fetchBlogPosts } from '../services/api';
+import { fetchProjectsSafe, fetchProfileSafe, fetchBlogPostsSafe } from '../services/api';
 
-const [profile, projects, blogPosts] = await Promise.all([
-  fetchProfile(),
-  fetchProjects(),
-  fetchBlogPosts(),
+const [profileRes, projectsRes, blogPostsRes] = await Promise.all([
+  fetchProfileSafe(),
+  fetchProjectsSafe(),
+  fetchBlogPostsSafe(),
 ]);
-const featuredProjects = projects.slice(0, 4);
-const latestBlogPosts = blogPosts.slice(0, 3);
+const profile = profileRes.data;
+const featuredProjects = projectsRes.data.slice(0, 4);
+const latestBlogPosts = blogPostsRes.data.slice(0, 3);
 ---
 
 <BaseLayout
@@ -27,7 +28,7 @@ const latestBlogPosts = blogPosts.slice(0, 3);
   <TechStackMarquee />
   <ProcessSection />
   <SkillsSection />
-  <FeaturedProjects projects={featuredProjects} />
-  <LatestBlog posts={latestBlogPosts} />
+  <FeaturedProjects projects={featuredProjects} error={projectsRes.error} />
+  <LatestBlog posts={latestBlogPosts} error={blogPostsRes.error} />
   <ServicesTeaser />
 </BaseLayout>

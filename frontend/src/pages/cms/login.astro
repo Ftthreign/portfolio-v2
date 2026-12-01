@@ -1,16 +1,19 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublicApiBase } from '../../services/httpClient';
+import { inspectJwtToken } from '../../utils/security';
 
 const token = Astro.cookies.get('admin_token')?.value;
-if (token) {
+if (inspectJwtToken(token) === 'valid') {
   return Astro.redirect('/cms');
 }
 
 const apiBase = getPublicApiBase();
 const loginAction = `${apiBase}/cms/login`;
 const errorParam = Astro.url.searchParams.get('error');
+const reasonParam = Astro.url.searchParams.get('reason');
 const hasAuthError = errorParam === 'invalid_credentials';
+const isSessionExpired = reasonParam === 'expired';
 ---
 
 <BaseLayout title="CMS Admin Login - Ftthreign Portfolio" description="CMS Management Login Portal for Ftthreign Portfolio System.">
@@ -23,6 +26,15 @@ const hasAuthError = errorParam === 'invalid_credentials';
         <h1 class="font-hero-serif italic text-2xl font-bold text-slate-900 dark:text-white">CMS Admin Login</h1>
         <p class="text-xs text-slate-500 dark:text-slate-400 font-hero-sans">Authorized portfolio management portal</p>
       </div>
+
+      {isSessionExpired && !hasAuthError && (
+        <div role="status" class="px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-300 text-xs font-hero-sans flex items-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Sesi login Anda telah berakhir. Silakan masuk kembali.</span>
+        </div>
+      )}
 
       {hasAuthError && (
         <div class="px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-hero-sans flex items-center gap-2.5">

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import { fetchSocialLinks, type SocialLink } from '../services/api';
 
 interface Props {
   title?: string;
@@ -9,6 +10,7 @@ interface Props {
   preloadImage?: string;
   showNavbar?: boolean;
   showFooter?: boolean;
+  socialLinks?: SocialLink[];
 }
 
 const {
@@ -17,11 +19,15 @@ const {
   preloadImage,
   showNavbar,
   showFooter,
+  socialLinks: providedSocialLinks,
 } = Astro.props;
 
 const isCMS = Astro.url.pathname.startsWith('/cms');
 const shouldRenderNavbar = showNavbar !== undefined ? showNavbar : !isCMS;
 const shouldRenderFooter = showFooter !== undefined ? showFooter : !isCMS;
+const socialLinks =
+  providedSocialLinks ??
+  (shouldRenderNavbar || shouldRenderFooter ? await fetchSocialLinks() : []);
 ---
 
 <!DOCTYPE html>
@@ -57,13 +63,13 @@ const shouldRenderFooter = showFooter !== undefined ? showFooter : !isCMS;
     <div class="custom-cursor hidden md:block"></div>
     <div class="custom-cursor-follower hidden md:block"></div>
 
-    {shouldRenderNavbar && <Navbar />}
+    {shouldRenderNavbar && <Navbar socialLinks={socialLinks} />}
 
     <main class={`flex-grow ${shouldRenderNavbar ? 'pt-24 md:pt-28' : 'pt-0'} w-full max-w-full`}>
       <slot />
     </main>
 
-    {shouldRenderFooter && <Footer />}
+    {shouldRenderFooter && <Footer socialLinks={socialLinks} />}
 
     <script>
       import { initCustomCursor } from '../animations/core/cursor';

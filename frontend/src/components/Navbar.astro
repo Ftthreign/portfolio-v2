@@ -1,5 +1,9 @@
 ---
-import { fetchSocialLinks } from '../services/api';
+import { fetchSocialLinks, type SocialLink } from '../services/api';
+
+interface Props {
+  socialLinks?: SocialLink[];
+}
 
 const pathname = new URL(Astro.request.url).pathname;
 
@@ -13,7 +17,7 @@ const navItems = [
   { name: 'Contact', href: '/contact', num: '07' },
 ];
 
-const socialLinks = await fetchSocialLinks();
+const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
 ---
 
 <header id="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center transition-all duration-500 pointer-events-none">

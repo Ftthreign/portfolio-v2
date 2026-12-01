@@ -1,20 +1,29 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
 import {
-  fetchAdminProjects,
-  fetchAdminBlogPosts,
-  fetchContactMessages,
+  fetchAdminProjectsSafe,
+  fetchAdminBlogPostsSafe,
+  fetchContactMessagesSafe,
   getPublicApiBase,
 } from '../../services/api';
 
 const token = Astro.cookies.get('admin_token')?.value;
 const apiBase = getPublicApiBase();
 
-const [projects, posts, messages] = await Promise.all([
-  fetchAdminProjects(token),
-  fetchAdminBlogPosts(token),
-  fetchContactMessages(token),
+const [projectsRes, postsRes, messagesRes] = await Promise.all([
+  fetchAdminProjectsSafe(token),
+  fetchAdminBlogPostsSafe(token),
+  fetchContactMessagesSafe(token),
 ]);
+
+if (projectsRes.status === 401 || postsRes.status === 401 || messagesRes.status === 401) {
+  Astro.cookies.delete('admin_token', { path: '/' });
+  return Astro.redirect('/cms/login?reason=expired&from=/cms');
+}
+
+const projects = projectsRes.data;
+const posts = postsRes.data;
+const messages = messagesRes.data;
 ---
 
 <CMSLayout title="CMS Admin Dashboard - Ftthreign Portfolio" activeNav="dashboard">

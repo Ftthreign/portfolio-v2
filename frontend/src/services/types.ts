@@ -130,9 +130,17 @@ export interface PaginationMeta {
   has_more: boolean;
 }
 
+export interface ApiResult<T> {
+  data: T;
+  error: string | null;
+  status?: number;
+}
+
 export interface PaginatedResult<T> {
   data: T[];
   pagination: PaginationMeta;
+  error?: string | null;
+  status?: number;
 }
 
 export interface PaginationParams {

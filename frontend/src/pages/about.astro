@@ -1,13 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { fetchProfile, fetchExperiences } from '../services/api';
+import DataStateNotice from '../components/DataStateNotice.astro';
+import { fetchProfileSafe, fetchExperiencesSafe } from '../services/api';
 
-const profile = await fetchProfile();
+const [profileRes, experiencesRes] = await Promise.all([
+  fetchProfileSafe(),
+  fetchExperiencesSafe(),
+]);
+
+const profile = profileRes.data;
 const avatarUrl = profile.avatar_url && profile.avatar_url !== '/sketch_me.png'
   ? profile.avatar_url
   : '/sketch_me.webp';
 
-const experiences = await fetchExperiences();
+const experiences = experiencesRes.data;
 
 function formatPeriod(startDateStr: string, endDateStr?: string | null): string {
   if (!startDateStr) return 'Present';
@@ -130,7 +136,19 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
       </div>
 
       <div class="space-y-6 gsap-stagger-parent">
-        {experiences.map((exp) => (
+        {experiencesRes.error ? (
+          <DataStateNotice
+            variant="error"
+            title="Unable to Load Experience Timeline"
+            description={experiencesRes.error}
+          />
+        ) : experiences.length === 0 ? (
+          <DataStateNotice
+            variant="empty"
+            title="No Career Entries Yet"
+            description="Work experience entries will appear here once published."
+          />
+        ) : experiences.map((exp) => (
           <article class="gsap-stagger-child bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-governor-bay-500/40 transition-all duration-300 group">
             <div class="md:w-5/12 flex items-start gap-4">
               {exp.logo_url && (

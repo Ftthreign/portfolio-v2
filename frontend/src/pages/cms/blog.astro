@@ -1,10 +1,17 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
-import { fetchAdminBlogPosts } from '../../services/api';
+import { fetchAdminBlogPostsSafe } from '../../services/api';
 import { getPublicApiBase } from '../../services/httpClient';
 
 const token = Astro.cookies.get('admin_token')?.value;
-const posts = await fetchAdminBlogPosts(token);
+const postsRes = await fetchAdminBlogPostsSafe(token);
+
+if (postsRes.status === 401) {
+  Astro.cookies.delete('admin_token', { path: '/' });
+  return Astro.redirect('/cms/login?reason=expired&from=/cms/blog');
+}
+
+const posts = postsRes.data;
 const apiBase = getPublicApiBase();
 const saveAction = `${apiBase}/cms/blog/save`;
 const deleteAction = `${apiBase}/cms/blog/delete`;

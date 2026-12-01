@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { inspectJwtToken } from "./utils/security";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, searchParams } = context.url;
@@ -16,8 +17,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (pathname.startsWith("/cms") && pathname !== "/cms/login") {
     const token = context.cookies.get("admin_token")?.value;
+    const tokenState = inspectJwtToken(token);
 
-    if (!token) {
+    if (tokenState === "missing") {
       return context.redirect(`/cms/login?from=${encodeURIComponent(pathname)}`);
     }
 
@@ -28,8 +30,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return context.redirect(`/403?from=${encodeURIComponent(pathname)}`);
     }
 
-    const tokenParts = token.split(".");
-    if (tokenParts.length !== 3) {
+    if (tokenState === "expired") {
+      context.cookies.delete("admin_token", { path: "/" });
+      return context.redirect(
+        `/cms/login?reason=expired&from=${encodeURIComponent(pathname)}`,
+      );
+    }
+
+    if (tokenState === "malformed") {
       context.cookies.delete("admin_token", { path: "/" });
       return context.redirect(`/403?from=${encodeURIComponent(pathname)}`);
     }
@@ -37,12 +45,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (pathname === "/cms/login") {
     const token = context.cookies.get("admin_token")?.value;
-    if (token && token.split(".").length === 3) {
+    const tokenState = inspectJwtToken(token);
+
+    if (tokenState === "valid") {
       return context.redirect("/cms");
+    }
+
+    if (tokenState === "expired" || tokenState === "malformed") {
+      context.cookies.delete("admin_token", { path: "/" });
     }
   }
 
-  // Proceed with request pipeline and apply security headers
   const response = await next();
   return applySecurityHeaders(response);
 });

@@ -1,5 +1,6 @@
 ---
-import { fetchSkills } from '../services/api';
+import { fetchSkillsSafe } from '../services/api';
+import DataStateNotice from './DataStateNotice.astro';
 
 interface Skill {
   name: string;
@@ -15,7 +16,8 @@ interface SkillCategory {
   skills: Skill[];
 }
 
-const apiCategories = await fetchSkills();
+const skillsRes = await fetchSkillsSafe();
+const apiCategories = skillsRes.data;
 
 const skillCategories: SkillCategory[] = apiCategories.map((c) => ({
   id: c.id,
@@ -30,6 +32,7 @@ const skillCategories: SkillCategory[] = apiCategories.map((c) => ({
 }));
 
 const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.length, 0);
+const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 ---
 
 <section
@@ -67,6 +70,20 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
     </div>
   </header>
 
+  {skillsRes.error ? (
+    <DataStateNotice
+      variant="error"
+      title="Unable to Load Skills"
+      description={skillsRes.error}
+    />
+  ) : !hasSkillData ? (
+    <DataStateNotice
+      variant="empty"
+      title="No Skills Configured Yet"
+      description="Technical skill categories will appear here once added in the CMS."
+    />
+  ) : (
+  <div>
   <div id="variant-orbital" class="skills-variant relative">
     <nav class="flex items-center justify-start lg:justify-center mb-6 sm:mb-8 overflow-x-auto no-scrollbar pb-1.5 -mx-4 px-4 lg:mx-0 lg:px-0" aria-label="Skill Category Filters">
       <div class="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-white/60 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-md max-w-full overflow-x-auto no-scrollbar">
@@ -296,6 +313,8 @@ const totalSkillsCount = skillCategories.reduce((acc, cat) => acc + cat.skills.l
       ))}
     </div>
   </div>
+  </div>
+  )}
 </section>
 
 <style>

@@ -1,15 +1,21 @@
 import { http } from '../httpClient';
-import type { Experience, PaginationParams, PaginatedResult } from '../types';
-import { buildPaginationQuery, extractData, buildAuthOptions } from './helpers';
+import type { ApiResult, Experience, PaginationParams, PaginatedResult } from '../types';
+import { buildPaginationQuery, extractData, buildAuthOptions, parseApiError } from './helpers';
 
-export async function fetchExperiences(params?: PaginationParams): Promise<Experience[]> {
+export async function fetchExperiencesSafe(params?: PaginationParams): Promise<ApiResult<Experience[]>> {
   try {
     const query = buildPaginationQuery(params);
-    const data = await http.get<any>(`/api/v1/experiences${query}`);
-    return extractData<Experience>(data);
-  } catch {
-    return [];
+    const data = await http.get<unknown>(`/api/v1/experiences${query}`);
+    return { data: extractData<Experience>(data), error: null };
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load career timeline from the server.');
+    return { data: [], error, status };
   }
+}
+
+export async function fetchExperiences(params?: PaginationParams): Promise<Experience[]> {
+  const result = await fetchExperiencesSafe(params);
+  return result.data;
 }
 
 export async function fetchExperiencesPaginated(
@@ -19,7 +25,7 @@ export async function fetchExperiencesPaginated(
     const query = buildPaginationQuery(params);
     const res = await http.get<any>(`/api/v1/experiences${query}`);
     if (res && Array.isArray(res.data) && res.pagination) {
-      return res as PaginatedResult<Experience>;
+      return { ...(res as PaginatedResult<Experience>), error: null };
     }
     const items = extractData<Experience>(res);
     return {
@@ -31,8 +37,10 @@ export async function fetchExperiencesPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error: null,
     };
-  } catch {
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load career timeline from the server.');
     return {
       data: [],
       pagination: {
@@ -42,6 +50,8 @@ export async function fetchExperiencesPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error,
+      status,
     };
   }
 }

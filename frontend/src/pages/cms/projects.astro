@@ -1,10 +1,17 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
-import { fetchAdminProjects } from '../../services/api';
+import { fetchAdminProjectsSafe } from '../../services/api';
 import { getPublicApiBase } from '../../services/httpClient';
 
 const token = Astro.cookies.get('admin_token')?.value;
-const projects = await fetchAdminProjects(token);
+const projectsRes = await fetchAdminProjectsSafe(token);
+
+if (projectsRes.status === 401) {
+  Astro.cookies.delete('admin_token', { path: '/' });
+  return Astro.redirect('/cms/login?reason=expired&from=/cms/projects');
+}
+
+const projects = projectsRes.data;
 const apiBase = getPublicApiBase();
 const saveAction = `${apiBase}/cms/projects/save`;
 const deleteAction = `${apiBase}/cms/projects/delete`;

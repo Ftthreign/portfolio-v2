@@ -1,11 +1,11 @@
 import { http } from '../httpClient';
 import type { Certificate, PaginationParams, PaginatedResult } from '../types';
-import { buildPaginationQuery, extractData, buildAuthOptions } from './helpers';
+import { buildPaginationQuery, extractData, buildAuthOptions, parseApiError } from './helpers';
 
 export async function fetchCertificates(params?: PaginationParams): Promise<Certificate[]> {
   try {
     const query = buildPaginationQuery(params);
-    const data = await http.get<any>(`/api/v1/certificates${query}`);
+    const data = await http.get<unknown>(`/api/v1/certificates${query}`);
     return extractData<Certificate>(data);
   } catch {
     return [];
@@ -19,7 +19,7 @@ export async function fetchCertificatesPaginated(
     const query = buildPaginationQuery(params);
     const res = await http.get<any>(`/api/v1/certificates${query}`);
     if (res && Array.isArray(res.data) && res.pagination) {
-      return res as PaginatedResult<Certificate>;
+      return { ...(res as PaginatedResult<Certificate>), error: null };
     }
     const items = extractData<Certificate>(res);
     return {
@@ -31,8 +31,10 @@ export async function fetchCertificatesPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error: null,
     };
-  } catch {
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load certifications from the server.');
     return {
       data: [],
       pagination: {
@@ -42,6 +44,8 @@ export async function fetchCertificatesPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error,
+      status,
     };
   }
 }

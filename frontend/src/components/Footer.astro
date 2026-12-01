@@ -1,8 +1,12 @@
 ---
-import { fetchSocialLinks } from '../services/api';
+import { fetchSocialLinks, type SocialLink } from '../services/api';
+
+interface Props {
+  socialLinks?: SocialLink[];
+}
 
 const currentYear = new Date().getFullYear();
-const socialLinks = await fetchSocialLinks();
+const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
 ---
 
 <footer class="bg-slate-900 dark:bg-slate-950 text-white pt-20 pb-12 rounded-t-[2.5rem] mt-24 relative overflow-hidden border-t border-slate-800 transition-colors duration-400">

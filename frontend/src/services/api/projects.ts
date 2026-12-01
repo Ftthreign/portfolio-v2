@@ -1,15 +1,21 @@
 import { http, HttpError } from '../httpClient';
-import type { Project, PaginationParams, PaginatedResult } from '../types';
-import { buildPaginationQuery, extractData, buildAuthOptions } from './helpers';
+import type { ApiResult, Project, PaginationParams, PaginatedResult } from '../types';
+import { buildPaginationQuery, extractData, buildAuthOptions, parseApiError } from './helpers';
 
-export async function fetchProjects(params?: PaginationParams): Promise<Project[]> {
+export async function fetchProjectsSafe(params?: PaginationParams): Promise<ApiResult<Project[]>> {
   try {
     const query = buildPaginationQuery(params);
-    const data = await http.get<any>(`/api/v1/projects${query}`);
-    return extractData<Project>(data);
-  } catch {
-    return [];
+    const data = await http.get<unknown>(`/api/v1/projects${query}`);
+    return { data: extractData<Project>(data), error: null };
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load projects from the server.');
+    return { data: [], error, status };
   }
+}
+
+export async function fetchProjects(params?: PaginationParams): Promise<Project[]> {
+  const result = await fetchProjectsSafe(params);
+  return result.data;
 }
 
 export async function fetchProjectsPaginated(
@@ -19,7 +25,7 @@ export async function fetchProjectsPaginated(
     const query = buildPaginationQuery(params);
     const res = await http.get<any>(`/api/v1/projects${query}`);
     if (res && Array.isArray(res.data) && res.pagination) {
-      return res as PaginatedResult<Project>;
+      return { ...(res as PaginatedResult<Project>), error: null };
     }
     const items = extractData<Project>(res);
     return {
@@ -31,8 +37,10 @@ export async function fetchProjectsPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error: null,
     };
-  } catch {
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load projects from the server.');
     return {
       data: [],
       pagination: {
@@ -42,18 +50,44 @@ export async function fetchProjectsPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error,
+      status,
     };
   }
 }
 
-export async function fetchProjectBySlug(slug: string): Promise<Project | null> {
+export async function fetchProjectBySlugSafe(slug: string): Promise<ApiResult<Project | null>> {
   try {
-    return await http.get<Project>(`/api/v1/projects/${encodeURIComponent(slug)}`);
+    const project = await http.get<Project>(`/api/v1/projects/${encodeURIComponent(slug)}`);
+    return { data: project, error: null };
   } catch (err) {
     if (err instanceof HttpError && err.status === 404) {
-      return null;
+      return { data: null, error: null, status: 404 };
     }
-    throw err;
+    const { error, status } = parseApiError(err, 'Unable to load this case study right now.');
+    return { data: null, error, status };
+  }
+}
+
+export async function fetchProjectBySlug(slug: string): Promise<Project | null> {
+  const result = await fetchProjectBySlugSafe(slug);
+  if (result.error) {
+    throw new Error(result.error);
+  }
+  return result.data;
+}
+
+export async function fetchAdminProjectsSafe(
+  token?: string,
+  params?: PaginationParams
+): Promise<ApiResult<Project[]>> {
+  try {
+    const query = buildPaginationQuery(params);
+    const data = await http.get<unknown>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
+    return { data: extractData<Project>(data), error: null };
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Gagal memuat daftar proyek admin.');
+    return { data: [], error, status };
   }
 }
 
@@ -61,13 +95,8 @@ export async function fetchAdminProjects(
   token?: string,
   params?: PaginationParams
 ): Promise<Project[]> {
-  try {
-    const query = buildPaginationQuery(params);
-    const data = await http.get<any>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
-    return extractData<Project>(data);
-  } catch {
-    return [];
-  }
+  const result = await fetchAdminProjectsSafe(token, params);
+  return result.data;
 }
 
 export async function fetchAdminProjectsPaginated(
@@ -78,7 +107,7 @@ export async function fetchAdminProjectsPaginated(
     const query = buildPaginationQuery(params);
     const res = await http.get<any>(`/api/v1/admin/projects${query}`, buildAuthOptions(token));
     if (res && Array.isArray(res.data) && res.pagination) {
-      return res as PaginatedResult<Project>;
+      return { ...(res as PaginatedResult<Project>), error: null };
     }
     const items = extractData<Project>(res);
     return {
@@ -90,8 +119,10 @@ export async function fetchAdminProjectsPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error: null,
     };
-  } catch {
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Gagal memuat daftar proyek admin.');
     return {
       data: [],
       pagination: {
@@ -101,6 +132,8 @@ export async function fetchAdminProjectsPaginated(
         total_pages: 1,
         has_more: false,
       },
+      error,
+      status,
     };
   }
 }

@@ -4,9 +4,10 @@ import BlogList from './BlogList.astro';
 
 interface Props {
   posts: BlogPost[];
+  error?: string | null;
 }
 
-const { posts } = Astro.props;
+const { posts, error = null } = Astro.props;
 ---
 
 <section class="latest-blog-section max-w-container mx-auto px-6 lg:px-12 py-12 sm:py-20 relative select-none">
@@ -29,5 +30,5 @@ const { posts } = Astro.props;
     </a>
   </div>
 
-  <BlogList posts={posts} />
+  <BlogList posts={posts} error={error} />
 </section>

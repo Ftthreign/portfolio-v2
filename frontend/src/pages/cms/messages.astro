@@ -1,9 +1,16 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
-import { fetchContactMessages, type ContactMessage } from '../../services/api';
+import { fetchContactMessagesSafe, type ContactMessage } from '../../services/api';
 
 const token = Astro.cookies.get('admin_token')?.value;
-const messages: ContactMessage[] = await fetchContactMessages(token);
+const messagesRes = await fetchContactMessagesSafe(token);
+
+if (messagesRes.status === 401) {
+  Astro.cookies.delete('admin_token', { path: '/' });
+  return Astro.redirect('/cms/login?reason=expired&from=/cms/messages');
+}
+
+const messages: ContactMessage[] = messagesRes.data;
 ---
 
 <CMSLayout title="Contact Messages — CMS Admin Portal" activeNav="messages">

@@ -1,23 +1,35 @@
 import { http } from '../httpClient';
-import type { Skill, SkillCategory } from '../types';
-import { buildAuthOptions } from './helpers';
+import type { ApiResult, Skill, SkillCategory } from '../types';
+import { buildAuthOptions, parseApiError } from './helpers';
 
-export async function fetchTechStack(): Promise<string[]> {
+export async function fetchTechStackSafe(): Promise<ApiResult<string[]>> {
   try {
     const data = await http.get<string[]>('/api/v1/tech-stack');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
+    return { data: Array.isArray(data) ? data : [], error: null };
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load tech stack from the server.');
+    return { data: [], error, status };
+  }
+}
+
+export async function fetchTechStack(): Promise<string[]> {
+  const result = await fetchTechStackSafe();
+  return result.data;
+}
+
+export async function fetchSkillsSafe(): Promise<ApiResult<SkillCategory[]>> {
+  try {
+    const data = await http.get<SkillCategory[]>('/api/v1/skills');
+    return { data: Array.isArray(data) ? data : [], error: null };
+  } catch (err) {
+    const { error, status } = parseApiError(err, 'Unable to load technical skills from the server.');
+    return { data: [], error, status };
   }
 }
 
 export async function fetchSkills(): Promise<SkillCategory[]> {
-  try {
-    const data = await http.get<SkillCategory[]>('/api/v1/skills');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+  const result = await fetchSkillsSafe();
+  return result.data;
 }
 
 export async function fetchSkillByID(id: string, token?: string): Promise<Skill> {

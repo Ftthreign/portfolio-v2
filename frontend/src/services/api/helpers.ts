@@ -1,4 +1,4 @@
-import type { RequestOptions } from '../httpClient';
+import { HttpError, type RequestOptions } from '../httpClient';
 import type { PaginationParams } from '../types';
 
 export function buildPaginationQuery(params?: PaginationParams): string {
@@ -14,9 +14,11 @@ export function buildPaginationQuery(params?: PaginationParams): string {
   return str ? `?${str}` : '';
 }
 
-export function extractData<T>(res: any): T[] {
-  if (Array.isArray(res)) return res;
-  if (res && Array.isArray(res.data)) return res.data;
+export function extractData<T>(res: unknown): T[] {
+  if (Array.isArray(res)) return res as T[];
+  if (res && typeof res === 'object' && 'data' in res && Array.isArray((res as { data: unknown }).data)) {
+    return (res as { data: T[] }).data;
+  }
   return [];
 }
 
@@ -33,4 +35,20 @@ export function buildAuthOptions(token?: string, options?: RequestOptions): Requ
       ...options?.headers,
     },
   };
+}
+
+export function parseApiError(
+  err: unknown,
+  fallbackMessage = 'Unable to load data from the server. Please try again shortly.'
+): { error: string; status?: number } {
+  if (err instanceof HttpError) {
+    return {
+      error: err.friendlyMessage || fallbackMessage,
+      status: err.status,
+    };
+  }
+  if (err instanceof Error && err.message) {
+    return { error: err.message };
+  }
+  return { error: fallbackMessage };
 }

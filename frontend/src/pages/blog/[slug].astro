@@ -1,20 +1,37 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import { fetchBlogPostBySlug } from '../../services/api';
+import DataStateNotice from '../../components/DataStateNotice.astro';
+import { fetchBlogPostBySlugSafe } from '../../services/api';
 import { sanitizeHtml } from '../../utils/security';
 
 const { slug } = Astro.params;
-const post = await fetchBlogPostBySlug(slug as string);
+const postRes = await fetchBlogPostBySlugSafe(slug as string);
 
-if (!post) {
+if (!postRes.error && !postRes.data) {
   return Astro.redirect('/blog');
 }
 
-const safeContent = sanitizeHtml(post.content);
+const post = postRes.data;
+const safeContent = post ? sanitizeHtml(post.content) : '';
 ---
 
-<BaseLayout title={`${post.title} — Fadhil Abdul Fattah`} description={post.excerpt}>
+<BaseLayout
+  title={post ? `${post.title} — Fadhil Abdul Fattah` : 'Article Unavailable'}
+  description={post ? post.excerpt : 'Unable to load this article.'}
+>
+  {postRes.error || !post ? (
+    <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
+      <Breadcrumb items={[{ label: 'Journal & Articles', href: '/blog' }, { label: 'Unavailable' }]} />
+      <DataStateNotice
+        variant="error"
+        title="Unable to Load Article"
+        description={postRes.error || 'The article could not be retrieved right now. Please try again shortly.'}
+        actionHref="/blog"
+        actionLabel="Back to Journal"
+      />
+    </section>
+  ) : (
   <article class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
     <!-- Reusable Breadcrumb Navigation -->
     <Breadcrumb items={[{ label: 'Journal & Articles', href: '/blog' }, { label: post.title }]} />
@@ -68,4 +85,5 @@ const safeContent = sanitizeHtml(post.content);
       </a>
     </div>
   </article>
+  )}
 </BaseLayout>

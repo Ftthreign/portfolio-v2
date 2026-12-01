@@ -1,11 +1,13 @@
 ---
 import type { Project } from '../services/api';
+import DataStateNotice from './DataStateNotice.astro';
 
 interface Props {
   projects: Project[];
+  error?: string | null;
 }
 
-const { projects } = Astro.props;
+const { projects, error = null } = Astro.props;
 ---
 
 <section class="featured-projects-section max-w-container mx-auto px-6 lg:px-12 py-20 relative select-none">
@@ -28,6 +30,21 @@ const { projects } = Astro.props;
     </a>
   </div>
 
+  {error ? (
+    <DataStateNotice
+      variant="error"
+      title="Unable to Load Case Studies"
+      description={error}
+      actionHref="/projects"
+      actionLabel="Open Projects Archive"
+    />
+  ) : projects.length === 0 ? (
+    <DataStateNotice
+      variant="empty"
+      title="No Featured Projects Yet"
+      description="Published case studies will appear here once added from the CMS portal."
+    />
+  ) : (
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
     {projects.map((project, idx) => {
       const isWide = idx === 0 || idx === 3;
@@ -98,6 +115,7 @@ const { projects } = Astro.props;
       );
     })}
   </div>
+  )}
 
   <!-- Bottom CTA: View All Projects -->
   <div class="mt-16 text-center">

@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DataStateNotice from '../components/DataStateNotice.astro';
 import { fetchCertificatesPaginated } from '../services/api';
 
 const initialLimit = 10;
-const { data: certificates, pagination } = await fetchCertificatesPaginated({ page: 1, limit: initialLimit });
+const { data: certificates, pagination, error: certificatesError } = await fetchCertificatesPaginated({ page: 1, limit: initialLimit });
 
 const totalCerts = pagination.total || certificates.length;
 const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
@@ -99,6 +100,19 @@ const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
     </div>
 
     <!-- Certificate Cards Grid -->
+    {certificatesError ? (
+      <DataStateNotice
+        variant="error"
+        title="Unable to Load Certifications"
+        description={certificatesError}
+      />
+    ) : certificates.length === 0 ? (
+      <DataStateNotice
+        variant="empty"
+        title="No Certifications Published Yet"
+        description="Verified credentials and accreditations will appear here once added."
+      />
+    ) : (
     <div id="cert-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {certificates.map((cert) => {
         // Derive broad categorization for client-side filtering
@@ -234,6 +248,7 @@ const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
         );
       })}
     </div>
+    )}
 
     <!-- Show More / Pagination Controls -->
     <div id="load-more-container" class={`mt-14 text-center ${pagination.has_more ? '' : 'hidden'}`}>
@@ -261,6 +276,7 @@ const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
       <p id="all-loaded-text" class="hidden text-xs text-slate-400 dark:text-slate-500 font-hero-sans mt-3">
         All {totalCerts} certifications and accreditations loaded.
       </p>
+      <p id="load-more-error" role="alert" class="hidden text-xs text-rose-600 dark:text-rose-400 font-hero-sans mt-3"></p>
     </div>
 
     <!-- Empty State (Shown when search/filter yields 0 items) -->
@@ -340,6 +356,7 @@ const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
       const loadMoreArrow = document.getElementById('load-more-arrow');
       const remainingCount = document.getElementById('remaining-count');
       const allLoadedText = document.getElementById('all-loaded-text');
+      const loadMoreError = document.getElementById('load-more-error');
 
       let currentCategory = 'all';
       let currentQuery = '';
@@ -474,6 +491,10 @@ const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
 
           // Set Loading State
           loadMoreBtn.disabled = true;
+          if (loadMoreError) {
+            loadMoreError.classList.add('hidden');
+            loadMoreError.textContent = '';
+          }
           if (loadMoreText) loadMoreText.innerText = 'Loading Credentials...';
           if (loadMoreSpinner) loadMoreSpinner.classList.remove('hidden');
           if (loadMoreArrow) loadMoreArrow.classList.add('hidden');
@@ -638,6 +659,10 @@ const issuersCount = new Set(certificates.map((c) => c.issuer)).size;
             applyFilter();
           } catch (err) {
             console.error('Error loading more certificates:', err);
+            if (loadMoreError) {
+              loadMoreError.textContent = 'Failed to load additional certificates. Please try again.';
+              loadMoreError.classList.remove('hidden');
+            }
           } finally {
             loadMoreBtn.disabled = false;
             if (loadMoreText) loadMoreText.innerText = 'Show More Certificates';

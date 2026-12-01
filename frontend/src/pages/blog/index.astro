@@ -2,9 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import BlogList from '../../components/BlogList.astro';
-import { fetchBlogPosts } from '../../services/api';
+import { fetchBlogPostsSafe } from '../../services/api';
 
-const posts = await fetchBlogPosts();
+const postsRes = await fetchBlogPostsSafe();
+const posts = postsRes.data;
 ---
 
 <BaseLayout title="Journal & Thought Leadership — Fadhil Abdul Fattah" description="Articles on software architecture, design systems, motion UI, and front-end engineering craftsmanship.">
@@ -27,6 +28,6 @@ const posts = await fetchBlogPosts();
     </div>
 
     <!-- Reusable Blog List -->
-    <BlogList posts={posts} />
+    <BlogList posts={posts} error={postsRes.error} />
   </section>
 </BaseLayout>

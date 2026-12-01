@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { fetchProfile } from '../services/api';
+import { fetchProfileSafe } from '../services/api';
 
-const profile = await fetchProfile();
+const profileRes = await fetchProfileSafe();
+const profile = profileRes.data;
 ---
 
 <BaseLayout title={`Contact & Consultation — ${profile.name}`} description={`Get in touch with ${profile.name} for software engineering, web application development, and consulting inquiries.`}>

@@ -18,8 +18,12 @@
     "astro": "^5.3.0",
     "clsx": "^2.1.1",
     "gsap": "^3.12.7",
+    "sanitize-html": "^2.18.2",
     "tailwind-merge": "^3.0.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"
+  },
+  "devDependencies": {
+    "@types/sanitize-html": "^2.16.2"
   }
 }
