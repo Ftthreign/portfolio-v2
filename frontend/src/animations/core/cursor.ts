@@ -1,49 +1,52 @@
 import { getGSAP, isClient } from '../utils/gsap-setup';
-import { EASE_PRESETS, SELECTORS } from '../config/constants';
+import { DURATIONS, EASE_PRESETS, SELECTORS } from '../config/constants';
+import { motionConfig } from '../utils/motion-config';
 
 export function initCustomCursor(): (() => void) | undefined {
   if (!isClient()) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!motionConfig.shouldAnimate() || motionConfig.isTouchPointer()) return;
+
   const { gsap } = getGSAP();
   if (!gsap) return;
 
-  const cursor = document.querySelector(SELECTORS.cursor.point) as HTMLElement;
-  const follower = document.querySelector(SELECTORS.cursor.follower) as HTMLElement;
+  const cursor = document.querySelector(SELECTORS.cursor.point) as HTMLElement | null;
+  const follower = document.querySelector(SELECTORS.cursor.follower) as HTMLElement | null;
 
   if (!cursor || !follower) return;
 
-  let mouseX = 0;
-  let mouseY = 0;
+  const cursorXTo = gsap.quickTo(cursor, 'x', { duration: DURATIONS.instant, ease: EASE_PRESETS.powerOut });
+  const cursorYTo = gsap.quickTo(cursor, 'y', { duration: DURATIONS.instant, ease: EASE_PRESETS.powerOut });
+  const followerXTo = gsap.quickTo(follower, 'x', { duration: DURATIONS.normal, ease: EASE_PRESETS.powerOut });
+  const followerYTo = gsap.quickTo(follower, 'y', { duration: DURATIONS.normal, ease: EASE_PRESETS.powerOut });
 
   const onMouseMove = (e: MouseEvent) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-
-    gsap.to(cursor, {
-      x: mouseX,
-      y: mouseY,
-      duration: 0.1,
-      ease: EASE_PRESETS.powerOut,
-    });
-
-    gsap.to(follower, {
-      x: mouseX,
-      y: mouseY,
-      duration: 0.3,
-      ease: EASE_PRESETS.powerOut,
-    });
+    cursorXTo(e.clientX);
+    cursorYTo(e.clientY);
+    followerXTo(e.clientX);
+    followerYTo(e.clientY);
   };
 
-  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mousemove', onMouseMove, { passive: true });
 
   const interactiveElements = document.querySelectorAll(SELECTORS.cursor.interactive);
   const cleanups: Array<() => void> = [];
 
   interactiveElements.forEach((el) => {
+    const isMagnetic = el.classList.contains('magnetic');
+    const magXTo = isMagnetic
+      ? gsap.quickTo(el, 'x', { duration: DURATIONS.fast, ease: EASE_PRESETS.powerOut })
+      : null;
+    const magYTo = isMagnetic
+      ? gsap.quickTo(el, 'y', { duration: DURATIONS.fast, ease: EASE_PRESETS.powerOut })
+      : null;
+
     const onEnter = () => document.body.classList.add('cursor-hover');
     const onLeave = () => {
       document.body.classList.remove('cursor-hover');
-      gsap.to(el, { x: 0, y: 0, duration: 0.3, ease: EASE_PRESETS.powerOut });
+      if (isMagnetic && magXTo && magYTo) {
+        magXTo(0);
+        magYTo(0);
+      }
     };
 
     el.addEventListener('mouseenter', onEnter);
@@ -53,28 +56,24 @@ export function initCustomCursor(): (() => void) | undefined {
       el.removeEventListener('mouseleave', onLeave);
     });
 
-    if (el.classList.contains('magnetic')) {
+    if (isMagnetic && magXTo && magYTo) {
       const onMagneticMove = (e: Event) => {
         const mouseEvent = e as MouseEvent;
         const rect = (el as HTMLElement).getBoundingClientRect();
         const elX = mouseEvent.clientX - rect.left - rect.width / 2;
         const elY = mouseEvent.clientY - rect.top - rect.height / 2;
-
-        gsap.to(el, {
-          x: elX * 0.3,
-          y: elY * 0.3,
-          duration: 0.2,
-          ease: EASE_PRESETS.powerOut,
-        });
+        magXTo(elX * 0.28);
+        magYTo(elY * 0.28);
       };
 
-      el.addEventListener('mousemove', onMagneticMove);
+      el.addEventListener('mousemove', onMagneticMove, { passive: true });
       cleanups.push(() => el.removeEventListener('mousemove', onMagneticMove));
     }
   });
 
   return () => {
     window.removeEventListener('mousemove', onMouseMove);
+    document.body.classList.remove('cursor-hover');
     cleanups.forEach((fn) => fn());
   };
 }

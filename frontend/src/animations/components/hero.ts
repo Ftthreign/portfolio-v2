@@ -5,6 +5,7 @@ import {
   SELECTORS,
   ROLES_LIST,
 } from "../config/constants";
+import { motionConfig } from "../utils/motion-config";
 
 export function initHeroInteractiveAnimations(): (() => void) | undefined {
   if (!isClient()) return;
@@ -13,26 +14,33 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
 
   const heroSection = document.querySelector(
     SELECTORS.hero.section,
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   const heroPortrait = document.querySelector(
     SELECTORS.hero.portrait,
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   const ambientGlow = document.querySelector(
     SELECTORS.hero.glow,
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   const animItems = document.querySelectorAll(SELECTORS.hero.animItems);
 
   if (!heroSection) return;
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!motionConfig.shouldAnimate({ essential: true })) {
     gsap.set(animItems, { opacity: 1, y: 0 });
     return;
   }
 
+  const cleanups: Array<() => void> = [];
+
   const heroTitle = document.querySelector(
     SELECTORS.hero.titleSplit,
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   if (heroTitle && !heroTitle.dataset.splitDone) {
+    const originalHtml = heroTitle.innerHTML;
+    const originalText = (heroTitle.textContent || "").trim();
+    if (originalText) {
+      heroTitle.setAttribute("aria-label", originalText);
+    }
     heroTitle.dataset.splitDone = "true";
 
     const result: string[] = [];
@@ -44,7 +52,7 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
             ? `char-span inline-block ${parentClasses}`
             : "char-span inline-block";
           result.push(
-            `<span class="${classAttr}">${char === " " ? "&nbsp;" : char}</span>`,
+            `<span class="${classAttr}" aria-hidden="true">${char === " " ? "&nbsp;" : char}</span>`,
           );
         }
       } else if (node.nodeType === Node.ELEMENT_NODE) {
@@ -65,36 +73,44 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
         opacity: 1,
         y: 0,
         rotateX: 0,
-        duration: 0.35,
+        duration: DURATIONS.normal,
         stagger: 0.015,
         ease: EASE_PRESETS.powerOut,
         delay: 0.05,
       },
     );
+
+    cleanups.push(() => {
+      heroTitle.innerHTML = originalHtml;
+      delete heroTitle.dataset.splitDone;
+      heroTitle.removeAttribute("aria-label");
+    });
   }
 
   const rotatingTarget = document.querySelector(
     SELECTORS.hero.roleTarget,
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   let intervalId: ReturnType<typeof setInterval> | null = null;
+  let isHeroVisible = true;
 
   if (rotatingTarget && !rotatingTarget.dataset.rotatingActive) {
     rotatingTarget.dataset.rotatingActive = "true";
     let roleIndex = 0;
 
-    intervalId = setInterval(() => {
+    const cycleRole = () => {
+      if (document.visibilityState === "hidden" || !isHeroVisible) return;
       roleIndex = (roleIndex + 1) % ROLES_LIST.length;
       const nextRole = ROLES_LIST[roleIndex];
 
       gsap.to(rotatingTarget, {
-        y: -40,
+        y: -36,
         opacity: 0,
         filter: "blur(8px)",
         duration: DURATIONS.normal,
         ease: EASE_PRESETS.powerIn,
         onComplete: () => {
           rotatingTarget.innerText = nextRole;
-          gsap.set(rotatingTarget, { y: 40, opacity: 0, filter: "blur(8px)" });
+          gsap.set(rotatingTarget, { y: 36, opacity: 0, filter: "blur(8px)" });
           gsap.to(rotatingTarget, {
             y: 0,
             opacity: 1,
@@ -104,7 +120,53 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
           });
         },
       });
-    }, DURATIONS.carouselInterval);
+    };
+
+    const startCarousel = () => {
+      if (intervalId) return;
+      intervalId = setInterval(cycleRole, DURATIONS.carouselInterval);
+    };
+
+    const stopCarousel = () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        stopCarousel();
+      } else if (isHeroVisible) {
+        startCarousel();
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    cleanups.push(() => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      stopCarousel();
+      delete rotatingTarget.dataset.rotatingActive;
+    });
+
+    if (typeof IntersectionObserver !== "undefined") {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isHeroVisible = Boolean(entry?.isIntersecting);
+          if (isHeroVisible && document.visibilityState !== "hidden") {
+            startCarousel();
+          } else {
+            stopCarousel();
+          }
+        },
+        { threshold: 0.05 },
+      );
+      obs.observe(heroSection);
+      cleanups.push(() => obs.disconnect());
+    }
+
+    startCarousel();
   }
 
   if (animItems.length > 0) {
@@ -114,65 +176,92 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
       {
         opacity: 1,
         y: 0,
-        duration: 0.4,
+        duration: DURATIONS.normal,
         stagger: 0.05,
         ease: EASE_PRESETS.smoothOut,
       },
     );
   }
 
-  const cleanups: Array<() => void> = [];
+  if (
+    window.innerWidth >= 1024 &&
+    motionConfig.shouldAnimate() &&
+    !motionConfig.isTouchPointer()
+  ) {
+    if (heroPortrait) {
+      gsap.set(heroPortrait, { transformPerspective: 1000 });
+    }
 
-  if (window.innerWidth >= 1024) {
+    const portraitRotY = heroPortrait
+      ? gsap.quickTo(heroPortrait, "rotateY", {
+          duration: DURATIONS.medium,
+          ease: EASE_PRESETS.powerOut,
+        })
+      : null;
+    const portraitRotX = heroPortrait
+      ? gsap.quickTo(heroPortrait, "rotateX", {
+          duration: DURATIONS.medium,
+          ease: EASE_PRESETS.powerOut,
+        })
+      : null;
+    const portraitX = heroPortrait
+      ? gsap.quickTo(heroPortrait, "x", {
+          duration: DURATIONS.medium,
+          ease: EASE_PRESETS.powerOut,
+        })
+      : null;
+    const portraitY = heroPortrait
+      ? gsap.quickTo(heroPortrait, "y", {
+          duration: DURATIONS.medium,
+          ease: EASE_PRESETS.powerOut,
+        })
+      : null;
+
+    const glowX = ambientGlow
+      ? gsap.quickTo(ambientGlow, "x", {
+          duration: DURATIONS.lag,
+          ease: EASE_PRESETS.softLag,
+        })
+      : null;
+    const glowY = ambientGlow
+      ? gsap.quickTo(ambientGlow, "y", {
+          duration: DURATIONS.lag,
+          ease: EASE_PRESETS.softLag,
+        })
+      : null;
+
     const onMouseMove = (e: MouseEvent) => {
       const rect = heroSection.getBoundingClientRect();
       const normX = (e.clientX - rect.left) / rect.width - 0.5;
       const normY = (e.clientY - rect.top) / rect.height - 0.5;
 
-      if (heroPortrait) {
-        gsap.to(heroPortrait, {
-          rotateY: normX * 12,
-          rotateX: -normY * 10,
-          x: normX * 20,
-          y: normY * 15,
-          duration: DURATIONS.medium,
-          ease: EASE_PRESETS.powerOut,
-          transformPerspective: 1000,
-        });
+      if (portraitRotY && portraitRotX && portraitX && portraitY) {
+        portraitRotY(normX * 12);
+        portraitRotX(-normY * 10);
+        portraitX(normX * 20);
+        portraitY(normY * 15);
       }
 
-      if (ambientGlow) {
-        gsap.to(ambientGlow, {
-          x: normX * 45,
-          y: normY * 35,
-          duration: DURATIONS.lag,
-          ease: EASE_PRESETS.softLag,
-        });
+      if (glowX && glowY) {
+        glowX(normX * 45);
+        glowY(normY * 35);
       }
     };
 
     const onMouseLeave = () => {
-      if (heroPortrait) {
-        gsap.to(heroPortrait, {
-          rotateY: 0,
-          rotateX: 0,
-          x: 0,
-          y: 0,
-          duration: DURATIONS.slow,
-          ease: EASE_PRESETS.powerOut,
-        });
+      if (portraitRotY && portraitRotX && portraitX && portraitY) {
+        portraitRotY(0);
+        portraitRotX(0);
+        portraitX(0);
+        portraitY(0);
       }
-      if (ambientGlow) {
-        gsap.to(ambientGlow, {
-          x: 0,
-          y: 0,
-          duration: 1.2,
-          ease: EASE_PRESETS.powerOut,
-        });
+      if (glowX && glowY) {
+        glowX(0);
+        glowY(0);
       }
     };
 
-    heroSection.addEventListener("mousemove", onMouseMove);
+    heroSection.addEventListener("mousemove", onMouseMove, { passive: true });
     heroSection.addEventListener("mouseleave", onMouseLeave);
     cleanups.push(() => {
       heroSection.removeEventListener("mousemove", onMouseMove);
@@ -182,7 +271,7 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
 
   const heroContent = document.querySelector(
     SELECTORS.hero.content,
-  ) as HTMLElement;
+  ) as HTMLElement | null;
   if (heroContent) {
     const heroTween = gsap.to(heroContent, {
       scale: 0.94,
@@ -202,7 +291,6 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
   }
 
   return () => {
-    if (intervalId) clearInterval(intervalId);
     cleanups.forEach((fn) => fn());
   };
 }

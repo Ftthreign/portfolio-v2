@@ -1,5 +1,6 @@
 import { gsap, getGSAP, isClient } from "../utils/gsap-setup";
-import { EASE_PRESETS } from "../config/constants";
+import { DURATIONS, EASE_PRESETS } from "../config/constants";
+import { motionConfig } from "../utils/motion-config";
 
 type GSAPInstance = typeof gsap;
 
@@ -596,32 +597,38 @@ export class SkillsOrbitController {
   }
 
   private bindStageTilt(): void {
-    if (!this.dom.orbitStage) return;
+    if (
+      !this.dom.orbitStage ||
+      !motionConfig.shouldAnimate() ||
+      motionConfig.isTouchPointer()
+    ) {
+      return;
+    }
     const stage = this.dom.orbitStage;
+    const rotXTo = this.gsap.quickTo(stage, "rotateX", {
+      duration: DURATIONS.slow,
+      ease: EASE_PRESETS.smoothOut,
+    });
+    const rotYTo = this.gsap.quickTo(stage, "rotateY", {
+      duration: DURATIONS.slow,
+      ease: EASE_PRESETS.smoothOut,
+    });
 
     const onMouseMove = (e: MouseEvent) => {
       if (this.state.isPaused) return;
       const rect = stage.getBoundingClientRect();
       const x = e.clientX - rect.left - rect.width / 2;
       const y = e.clientY - rect.top - rect.height / 2;
-      this.gsap.to(stage, {
-        rotateX: (y / rect.height) * -5,
-        rotateY: (x / rect.width) * 5,
-        duration: 0.8,
-        ease: EASE_PRESETS.smoothOut,
-      });
+      rotXTo((y / rect.height) * -5);
+      rotYTo((x / rect.width) * 5);
     };
 
     const onMouseLeave = () => {
-      this.gsap.to(stage, {
-        rotateX: 0,
-        rotateY: 0,
-        duration: 1,
-        ease: EASE_PRESETS.smoothOut,
-      });
+      rotXTo(0);
+      rotYTo(0);
     };
 
-    stage.addEventListener("mousemove", onMouseMove);
+    stage.addEventListener("mousemove", onMouseMove, { passive: true });
     stage.addEventListener("mouseleave", onMouseLeave);
 
     this.cleanups.push(() => {
@@ -638,30 +645,38 @@ export class SkillsOrbitController {
       return;
     }
 
+    let isIntersecting = true;
+
+    const syncOrbitPlayback = () => {
+      const playState =
+        !isIntersecting ||
+        this.state.isPaused ||
+        document.visibilityState === "hidden"
+          ? "paused"
+          : "running";
+      this.dom.rotators.forEach((r) => {
+        r.style.animationPlayState = playState;
+      });
+      if (this.dom.coreGyroRing) {
+        this.dom.coreGyroRing.style.animationPlayState = playState;
+      }
+    };
+
     this.observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
-            this.dom.rotators.forEach((r) => {
-              r.style.animationPlayState = "paused";
-            });
-            if (this.dom.coreGyroRing) {
-              this.dom.coreGyroRing.style.animationPlayState = "paused";
-            }
-          } else if (!this.state.isPaused) {
-            this.dom.rotators.forEach((r) => {
-              r.style.animationPlayState = "running";
-            });
-            if (this.dom.coreGyroRing) {
-              this.dom.coreGyroRing.style.animationPlayState = "running";
-            }
-          }
-        });
+        isIntersecting = Boolean(entries[0]?.isIntersecting);
+        syncOrbitPlayback();
       },
       { threshold: 0.05 },
     );
 
     this.observer.observe(this.dom.variantOrbital);
+
+    const onVisibilityChange = () => syncOrbitPlayback();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    this.cleanups.push(() => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    });
   }
 }
 

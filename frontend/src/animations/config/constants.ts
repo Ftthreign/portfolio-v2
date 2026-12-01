@@ -1,3 +1,5 @@
+import { motionTokens } from "../utils/motion-config";
+
 export const EASE_PRESETS = {
   powerOut: "power2.out",
   powerIn: "power2.in",
@@ -10,14 +12,19 @@ export const EASE_PRESETS = {
 } as const;
 
 export const DURATIONS = {
-  fast: 0.2,
-  normal: 0.4,
-  medium: 0.6,
-  slow: 0.8,
-  entrance: 1.0,
-  lag: 1.6,
+  instant: motionTokens.durations.instant,
+  fast: motionTokens.durations.fast,
+  normal: motionTokens.durations.normal,
+  medium: motionTokens.durations.medium,
+  slow: motionTokens.durations.slow,
+  crawl: motionTokens.durations.crawl,
+  entrance: 0.85,
+  lag: 1.4,
   carouselInterval: 3200,
 } as const;
+
+export const DISTANCES = motionTokens.distances;
+export const STAGGER = motionTokens.stagger;
 
 export const SELECTORS = {
   cursor: {

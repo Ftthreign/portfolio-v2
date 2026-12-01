@@ -1,5 +1,6 @@
 import { getGSAP, isClient } from '../utils/gsap-setup';
-import { EASE_PRESETS, DURATIONS, SELECTORS } from '../config/constants';
+import { EASE_PRESETS, DURATIONS, SELECTORS, STAGGER } from '../config/constants';
+import { motionConfig } from '../utils/motion-config';
 
 export function initFullScreenNavbar(): (() => void) | undefined {
   if (!isClient()) return;
@@ -16,11 +17,14 @@ export function initFullScreenNavbar(): (() => void) | undefined {
 
   if (!menuBtn || !menuOverlay) return;
 
-  const mainNav = document.getElementById("main-nav") as HTMLElement;
+  const mainNav = document.getElementById("main-nav") as HTMLElement | null;
+  let wasScrolled: boolean | null = null;
 
   const updateNavScrolledState = () => {
     if (!mainNav) return;
     const isScrolled = window.scrollY > 40;
+    if (wasScrolled === isScrolled) return;
+    wasScrolled = isScrolled;
 
     if (isScrolled) {
       mainNav.classList.remove(
@@ -82,8 +86,8 @@ export function initFullScreenNavbar(): (() => void) | undefined {
   };
 
   let isOpen = false;
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const dur = (d: number) => (prefersReducedMotion ? 0 : d);
+  const prefersReducedMotion = motionConfig.prefersReduced();
+  const dur = (d: number) => motionConfig.duration(d);
 
   const getButtonCenter = () => {
     const rect = menuBtn.getBoundingClientRect();
@@ -110,21 +114,21 @@ export function initFullScreenNavbar(): (() => void) | undefined {
     gsap.to(menuOverlay, {
       clipPath: `circle(150vmax at ${x}px ${y}px)`,
       pointerEvents: 'auto',
-      duration: dur(0.7),
+      duration: dur(0.65),
       ease: EASE_PRESETS.clipReveal,
     });
 
     if (menuLinks.length > 0) {
       gsap.fromTo(
         menuLinks,
-        { opacity: prefersReducedMotion ? 1 : 0, y: prefersReducedMotion ? 0 : 40, rotateX: prefersReducedMotion ? 0 : -15 },
+        { opacity: prefersReducedMotion ? 1 : 0, y: prefersReducedMotion ? 0 : 32, rotateX: prefersReducedMotion ? 0 : -12 },
         {
           opacity: 1,
           y: 0,
           rotateX: 0,
-          duration: dur(0.7),
-          stagger: prefersReducedMotion ? 0 : 0.07,
-          delay: prefersReducedMotion ? 0 : 0.25,
+          duration: dur(DURATIONS.medium),
+          stagger: prefersReducedMotion ? 0 : STAGGER.normal,
+          delay: prefersReducedMotion ? 0 : 0.2,
           ease: EASE_PRESETS.smoothOut,
         }
       );
@@ -133,13 +137,13 @@ export function initFullScreenNavbar(): (() => void) | undefined {
     if (menuInfoItems.length > 0) {
       gsap.fromTo(
         menuInfoItems,
-        { opacity: prefersReducedMotion ? 1 : 0, y: prefersReducedMotion ? 0 : 25 },
+        { opacity: prefersReducedMotion ? 1 : 0, y: prefersReducedMotion ? 0 : 20 },
         {
           opacity: 1,
           y: 0,
-          duration: dur(DURATIONS.medium),
-          stagger: prefersReducedMotion ? 0 : 0.08,
-          delay: prefersReducedMotion ? 0 : 0.4,
+          duration: dur(DURATIONS.normal),
+          stagger: prefersReducedMotion ? 0 : STAGGER.normal,
+          delay: prefersReducedMotion ? 0 : 0.32,
           ease: EASE_PRESETS.smoothOut,
         }
       );
@@ -154,14 +158,14 @@ export function initFullScreenNavbar(): (() => void) | undefined {
     menuOverlay.setAttribute('aria-hidden', 'true');
     const { x, y } = getButtonCenter();
 
-    gsap.to(lineTop, { rotate: 0, y: 0, duration: dur(DURATIONS.fast + 0.1), ease: EASE_PRESETS.powerOut });
-    gsap.to(lineBottom, { rotate: 0, y: 0, duration: dur(DURATIONS.fast + 0.1), ease: EASE_PRESETS.powerOut });
+    gsap.to(lineTop, { rotate: 0, y: 0, duration: dur(DURATIONS.fast), ease: EASE_PRESETS.powerOut });
+    gsap.to(lineBottom, { rotate: 0, y: 0, duration: dur(DURATIONS.fast), ease: EASE_PRESETS.powerOut });
     if (menuLabel) menuLabel.innerText = 'Menu';
 
     gsap.to(menuOverlay, {
       clipPath: `circle(0px at ${x}px ${y}px)`,
       pointerEvents: 'none',
-      duration: dur(DURATIONS.medium),
+      duration: dur(0.4),
       ease: EASE_PRESETS.clipReveal,
     });
   };

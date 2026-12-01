@@ -1,4 +1,6 @@
 import { getGSAP, isClient } from "../utils/gsap-setup";
+import { DURATIONS } from "../config/constants";
+import { motionConfig } from "../utils/motion-config";
 
 export function initTechMarquee(): (() => void) | undefined {
   if (!isClient()) return;
@@ -22,11 +24,10 @@ export function initTechMarquee(): (() => void) | undefined {
 
   if (!marqueeContainer) return;
 
-  const prefersReducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
+  const prefersReducedMotion = !motionConfig.shouldAnimate({ essential: true });
 
   let isPaused = prefersReducedMotion;
+  let isInView = true;
 
   const syncPauseUI = () => {
     if (!pauseBtn) return;
@@ -99,34 +100,56 @@ export function initTechMarquee(): (() => void) | undefined {
 
   const onEnter = () => {
     if (isPaused) return;
-    if (techTween) gsap.to(techTween, { timeScale: 0.2, duration: 0.4, overwrite: "auto" });
-    if (softTween) gsap.to(softTween, { timeScale: 0.2, duration: 0.4, overwrite: "auto" });
+    if (techTween) gsap.to(techTween, { timeScale: 0.2, duration: DURATIONS.normal, overwrite: "auto" });
+    if (softTween) gsap.to(softTween, { timeScale: 0.2, duration: DURATIONS.normal, overwrite: "auto" });
   };
 
   const onLeave = () => {
     if (isPaused) return;
-    if (techTween) gsap.to(techTween, { timeScale: 1, duration: 0.4, overwrite: "auto" });
-    if (softTween) gsap.to(softTween, { timeScale: 1, duration: 0.4, overwrite: "auto" });
+    if (techTween) gsap.to(techTween, { timeScale: 1, duration: DURATIONS.normal, overwrite: "auto" });
+    if (softTween) gsap.to(softTween, { timeScale: 1, duration: DURATIONS.normal, overwrite: "auto" });
+  };
+
+  const applyPlaybackState = () => {
+    const shouldPause = isPaused || !isInView || document.visibilityState === "hidden";
+    if (techTween) techTween.paused(shouldPause);
+    if (softTween) softTween.paused(shouldPause);
   };
 
   const onTogglePause = () => {
     isPaused = !isPaused;
-    if (techTween) techTween.paused(isPaused);
-    if (softTween) softTween.paused(isPaused);
+    applyPlaybackState();
     syncPauseUI();
   };
+
+  const onVisibilityChange = () => applyPlaybackState();
 
   marqueeContainer.addEventListener("mouseenter", onEnter);
   marqueeContainer.addEventListener("mouseleave", onLeave);
   pauseBtn?.addEventListener("click", onTogglePause);
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  let observer: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== "undefined") {
+    observer = new IntersectionObserver(
+      (entries) => {
+        isInView = Boolean(entries[0]?.isIntersecting);
+        applyPlaybackState();
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(marqueeContainer);
+  }
 
   cleanups.push(() => {
     if (techTween) techTween.kill();
     if (softTween) softTween.kill();
     st.kill();
+    observer?.disconnect();
     marqueeContainer.removeEventListener("mouseenter", onEnter);
     marqueeContainer.removeEventListener("mouseleave", onLeave);
     pauseBtn?.removeEventListener("click", onTogglePause);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
   });
 
   return () => {

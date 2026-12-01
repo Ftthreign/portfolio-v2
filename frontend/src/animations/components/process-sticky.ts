@@ -1,5 +1,6 @@
 import { getGSAP, isClient } from '../utils/gsap-setup';
-import { EASE_PRESETS } from '../config/constants';
+import { DURATIONS, EASE_PRESETS } from '../config/constants';
+import { motionConfig } from '../utils/motion-config';
 
 export function initProcessSticky(): (() => void) | undefined {
   if (!isClient()) return;
@@ -15,8 +16,9 @@ export function initProcessSticky(): (() => void) | undefined {
   if (!processSection || stepCards.length === 0) return;
 
   const cleanups: Array<() => void> = [];
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = motionConfig.prefersReduced();
   const scrollBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+  let baseIndicatorHeight = 0;
 
   // Helper to reliably scroll the active mobile pill into the horizontal center of its container
   const centerMobilePill = (item: HTMLElement) => {
@@ -42,12 +44,18 @@ export function initProcessSticky(): (() => void) | undefined {
       if (parentRect) {
         const topOffset = navRect.top - parentRect.top;
         const height = navRect.height;
+        if (!baseIndicatorHeight && height > 0) {
+          baseIndicatorHeight = height;
+          gsap.set(activeBg, { height: baseIndicatorHeight, transformOrigin: 'top' });
+        }
+
+        const scaleY = baseIndicatorHeight > 0 ? height / baseIndicatorHeight : 1;
 
         gsap.to(activeBg, {
           y: topOffset,
-          height: height,
+          scaleY,
           opacity: 1,
-          duration: prefersReducedMotion ? 0 : 0.4,
+          duration: motionConfig.duration(DURATIONS.normal),
           ease: EASE_PRESETS.smoothOut,
           overwrite: 'auto',
         });
@@ -144,16 +152,16 @@ export function initProcessSticky(): (() => void) | undefined {
           gsap.to(cardEl, {
             opacity: 1,
             scale: 1,
-            duration: 0.45,
+            duration: motionConfig.duration(DURATIONS.normal),
             ease: EASE_PRESETS.smoothOut,
             overwrite: 'auto',
           });
         } else {
-          // Softly dim inactive cards
+          // Keep inactive cards readable while subtly receding focus
           gsap.to(cardEl, {
-            opacity: 0.5,
-            scale: 0.98,
-            duration: 0.4,
+            opacity: 0.88,
+            scale: 0.99,
+            duration: motionConfig.duration(DURATIONS.normal),
             ease: EASE_PRESETS.powerOut,
             overwrite: 'auto',
           });
