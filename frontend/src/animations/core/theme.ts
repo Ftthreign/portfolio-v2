@@ -12,13 +12,7 @@ export function initThemeToggle(): (() => void) | undefined {
     const isDarkSite = document.documentElement.classList.contains('dark');
 
     if (menuOverlay) {
-      if (isDarkSite) {
-        menuOverlay.classList.remove('bg-slate-950/95', 'text-slate-100');
-        menuOverlay.classList.add('bg-slate-50/95', 'text-slate-900', 'overlay-light-theme');
-      } else {
-        menuOverlay.classList.remove('bg-slate-50/95', 'text-slate-900', 'overlay-light-theme');
-        menuOverlay.classList.add('bg-slate-950/95', 'text-slate-100');
-      }
+      menuOverlay.classList.toggle('overlay-light-theme', isDarkSite);
     }
 
     themeBtns.forEach((btn) => {

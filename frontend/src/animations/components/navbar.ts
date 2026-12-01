@@ -107,8 +107,8 @@ export function initFullScreenNavbar(): (() => void) | undefined {
 
     gsap.set(menuOverlay, { clipPath: `circle(0px at ${x}px ${y}px)` });
 
-    gsap.to(lineTop, { rotate: 45, y: 3.5, duration: dur(DURATIONS.fast + 0.1), ease: EASE_PRESETS.powerOut });
-    gsap.to(lineBottom, { rotate: -45, y: -3.5, duration: dur(DURATIONS.fast + 0.1), ease: EASE_PRESETS.powerOut });
+    gsap.to(lineTop, { rotate: 45, y: 5, duration: dur(DURATIONS.fast + 0.1), ease: EASE_PRESETS.powerOut });
+    gsap.to(lineBottom, { rotate: -45, y: -5, duration: dur(DURATIONS.fast + 0.1), ease: EASE_PRESETS.powerOut });
     if (menuLabel) menuLabel.innerText = 'Close';
 
     gsap.to(menuOverlay, {
