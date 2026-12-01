@@ -60,9 +60,6 @@ const logoutUrl = `${apiBase}/cms/logout`;
       Skip to main content
     </a>
 
-    <div class="custom-cursor hidden md:block"></div>
-    <div class="custom-cursor-follower hidden md:block"></div>
-
     <CMSMobileHeader />
 
     <div class="flex min-h-screen w-full relative">
@@ -84,10 +81,8 @@ const logoutUrl = `${apiBase}/cms/logout`;
     </div>
 
     <script>
-      import { initCustomCursor } from '../animations/core/cursor';
       import { initThemeToggle } from '../animations/core/theme';
 
-      let cleanupCursor: (() => void) | undefined;
       let cleanupTheme: (() => void) | undefined;
       let cleanupDrawer: (() => void) | undefined;
 
@@ -140,11 +135,9 @@ const logoutUrl = `${apiBase}/cms/logout`;
       }
 
       function setupCMSLayout() {
-        if (cleanupCursor) cleanupCursor();
         if (cleanupTheme) cleanupTheme();
         if (cleanupDrawer) cleanupDrawer();
 
-        cleanupCursor = initCustomCursor();
         cleanupTheme = initThemeToggle();
         cleanupDrawer = setupDrawer();
       }
@@ -157,7 +150,6 @@ const logoutUrl = `${apiBase}/cms/logout`;
 
       document.addEventListener('astro:page-load', setupCMSLayout);
       document.addEventListener('astro:before-swap', () => {
-        if (cleanupCursor) cleanupCursor();
         if (cleanupTheme) cleanupTheme();
         if (cleanupDrawer) cleanupDrawer();
       });

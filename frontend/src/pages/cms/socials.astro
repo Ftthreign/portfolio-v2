@@ -107,6 +107,7 @@ const socials = await fetchSocialLinks();
 <script>
   import { createSocialLink, updateSocialLink, deleteSocialLink } from '../../services/api';
   import type { SocialLink } from '../../services/types';
+  import { attachUnsavedGuard } from '../../utils/unsavedGuard';
 
   function initSocialsCMS() {
     const root = document.getElementById('socials-cms-root');
@@ -114,6 +115,7 @@ const socials = await fetchSocialLinks();
     root.dataset.bound = 'true';
 
     const form = document.getElementById('social-form') as HTMLFormElement | null;
+    const unsavedGuard = attachUnsavedGuard(form);
     const heading = document.getElementById('social-form-heading');
     const cancelBtn = document.getElementById('social-cancel-edit');
     const submitBtn = document.getElementById('social-submit-btn') as HTMLButtonElement | null;
@@ -190,6 +192,7 @@ const socials = await fetchSocialLinks();
           await createSocialLink(payload);
           showToast('Social link added. Reloading...');
         }
+        unsavedGuard.markClean();
         window.setTimeout(() => window.location.reload(), 550);
       } catch (err: any) {
         showToast(err?.friendlyMessage || err?.message || 'Failed to save social link.', true);

@@ -137,20 +137,42 @@ const steps = [
 
 <!-- Client Script to Initialize Process Sticky Animation -->
 <script>
-  import { initProcessSticky } from '../animations/components/process-sticky';
-
   let cleanupProcess: (() => void) | undefined;
+  let observer: IntersectionObserver | null = null;
 
   const cleanup = () => {
+    observer?.disconnect();
+    observer = null;
     if (cleanupProcess) {
       cleanupProcess();
       cleanupProcess = undefined;
     }
   };
 
+  const loadAndInit = async () => {
+    const { initProcessSticky } = await import('../animations/components/process-sticky');
+    cleanupProcess = initProcessSticky();
+  };
+
   const init = () => {
     cleanup();
-    cleanupProcess = initProcessSticky();
+    const target = document.querySelector('.process-section');
+    if (!target) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      void loadAndInit();
+      return;
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer?.disconnect();
+          observer = null;
+          void loadAndInit();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(target);
   };
 
   if (document.readyState === 'loading') {

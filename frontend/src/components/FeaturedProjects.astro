@@ -135,20 +135,42 @@ const { projects, error = null } = Astro.props;
 </section>
 
 <script>
-  import { initFeaturedProjectsAnimations } from '../animations/components/projects';
-
   let cleanupProjects: (() => void) | undefined;
+  let observer: IntersectionObserver | null = null;
 
   const cleanup = () => {
+    observer?.disconnect();
+    observer = null;
     if (cleanupProjects) {
       cleanupProjects();
       cleanupProjects = undefined;
     }
   };
 
+  const loadAndInit = async () => {
+    const { initFeaturedProjectsAnimations } = await import('../animations/components/projects');
+    cleanupProjects = initFeaturedProjectsAnimations();
+  };
+
   const init = () => {
     cleanup();
-    cleanupProjects = initFeaturedProjectsAnimations();
+    const target = document.querySelector('.featured-projects-section');
+    if (!target) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      void loadAndInit();
+      return;
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer?.disconnect();
+          observer = null;
+          void loadAndInit();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(target);
   };
 
   if (document.readyState === 'loading') {

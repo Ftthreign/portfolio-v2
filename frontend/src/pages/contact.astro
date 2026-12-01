@@ -66,7 +66,7 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
       <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-8 sm:p-12 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card gsap-reveal">
         <h2 class="font-hero-serif italic text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-6">Send a Message</h2>
 
-        <form id="contact-form" class="space-y-6">
+        <form id="contact-form" novalidate class="space-y-6">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 font-hero-sans">Your Name *</label>
@@ -75,9 +75,12 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
                 id="name"
                 name="name"
                 required
+                aria-invalid="false"
+                aria-describedby="name-error"
                 placeholder="Your name"
                 class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:border-governor-bay-500 focus:ring-2 focus:ring-governor-bay-500/20 focus-visible:outline-none transition-all font-hero-sans"
               />
+              <p id="name-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 font-hero-sans"></p>
             </div>
 
             <div>
@@ -87,9 +90,12 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
                 id="email"
                 name="email"
                 required
+                aria-invalid="false"
+                aria-describedby="email-error"
                 placeholder="you@example.com"
                 class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:border-governor-bay-500 focus:ring-2 focus:ring-governor-bay-500/20 focus-visible:outline-none transition-all font-hero-sans"
               />
+              <p id="email-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 font-hero-sans"></p>
             </div>
           </div>
 
@@ -111,9 +117,12 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
               name="message"
               rows="5"
               required
+              aria-invalid="false"
+              aria-describedby="message-error"
               placeholder="Share your goals, scope, and target timeline..."
               class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:border-governor-bay-500 focus:ring-2 focus:ring-governor-bay-500/20 focus-visible:outline-none transition-all resize-y font-hero-sans"
             ></textarea>
+            <p id="message-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 font-hero-sans"></p>
           </div>
 
           <div class="flex items-center justify-between pt-2">
@@ -136,22 +145,100 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
   <script>
     import { sendContactMessage } from '../services/api';
 
-    const form = document.getElementById('contact-form') as HTMLFormElement | null;
-    const toast = document.getElementById('form-toast') as HTMLElement | null;
-    const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+    function setupContactForm() {
+      const form = document.getElementById('contact-form') as HTMLFormElement | null;
+      const toast = document.getElementById('form-toast') as HTMLElement | null;
+      const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+      if (!form || !toast || !submitBtn || form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
 
-    if (form && toast && submitBtn) {
+      const nameInput = document.getElementById('name') as HTMLInputElement | null;
+      const emailInput = document.getElementById('email') as HTMLInputElement | null;
+      const messageInput = document.getElementById('message') as HTMLTextAreaElement | null;
+
+      const nameError = document.getElementById('name-error');
+      const emailError = document.getElementById('email-error');
+      const messageError = document.getElementById('message-error');
+
+      const setFieldError = (
+        input: HTMLInputElement | HTMLTextAreaElement | null,
+        errorEl: HTMLElement | null,
+        msg: string | null,
+      ) => {
+        if (!input || !errorEl) return true;
+        if (msg) {
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.add('border-rose-500', 'dark:border-rose-500');
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+          return false;
+        }
+        input.setAttribute('aria-invalid', 'false');
+        input.classList.remove('border-rose-500', 'dark:border-rose-500');
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        return true;
+      };
+
+      const validateName = () => {
+        const val = nameInput?.value.trim() || '';
+        return setFieldError(nameInput, nameError, val.length < 2 ? 'Please enter your name (at least 2 characters).' : null);
+      };
+
+      const validateEmail = () => {
+        const val = emailInput?.value.trim() || '';
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+        return setFieldError(emailInput, emailError, !isValid ? 'Please enter a valid email address.' : null);
+      };
+
+      const validateMessage = () => {
+        const val = messageInput?.value.trim() || '';
+        return setFieldError(messageInput, messageError, val.length < 10 ? 'Please describe your project (at least 10 characters).' : null);
+      };
+
+      nameInput?.addEventListener('blur', validateName);
+      emailInput?.addEventListener('blur', validateEmail);
+      messageInput?.addEventListener('blur', validateMessage);
+
+      nameInput?.addEventListener('input', () => {
+        if (nameInput.getAttribute('aria-invalid') === 'true') validateName();
+      });
+      emailInput?.addEventListener('input', () => {
+        if (emailInput.getAttribute('aria-invalid') === 'true') validateEmail();
+      });
+      messageInput?.addEventListener('input', () => {
+        if (messageInput.getAttribute('aria-invalid') === 'true') validateMessage();
+      });
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+
+        const isNameValid = validateName();
+        const isEmailValid = validateEmail();
+        const isMessageValid = validateMessage();
+
+        if (!isNameValid) {
+          nameInput?.focus();
+          return;
+        }
+        if (!isEmailValid) {
+          emailInput?.focus();
+          return;
+        }
+        if (!isMessageValid) {
+          messageInput?.focus();
+          return;
+        }
+
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending...';
 
         const formData = new FormData(form);
         const payload = {
-          name: String(formData.get('name') || ''),
-          email: String(formData.get('email') || ''),
-          subject: String(formData.get('subject') || ''),
-          message: String(formData.get('message') || ''),
+          name: String(formData.get('name') || '').trim(),
+          email: String(formData.get('email') || '').trim(),
+          subject: String(formData.get('subject') || '').trim(),
+          message: String(formData.get('message') || '').trim(),
         };
 
         try {
@@ -160,14 +247,24 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
           toast.className = 'p-4 rounded-xl text-sm font-medium text-center font-hero-sans bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 block';
           toast.textContent = 'Thank you. Your message has been sent.';
           form.reset();
+          setFieldError(nameInput, nameError, null);
+          setFieldError(emailInput, emailError, null);
+          setFieldError(messageInput, messageError, null);
         } catch (err: any) {
           toast.className = 'p-4 rounded-xl text-sm font-medium text-center font-hero-sans bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 block';
-          toast.textContent = err?.message || 'Failed to send message. Please try again later.';
+          toast.textContent = err?.friendlyMessage || err?.message || 'Failed to send message. Please try again later.';
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = 'Send Message';
         }
       });
     }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupContactForm, { once: true });
+    } else {
+      setupContactForm();
+    }
+    document.addEventListener('astro:page-load', setupContactForm);
   </script>
 </BaseLayout>

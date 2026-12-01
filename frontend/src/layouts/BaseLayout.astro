@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { fetchSocialLinks, type SocialLink } from '../services/api';
@@ -46,6 +47,7 @@ const socialLinks =
     {preloadImage && (
       <link rel="preload" as="image" href={preloadImage} type="image/webp" fetchpriority="high" />
     )}
+    {!isCMS && <ClientRouter />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
@@ -67,8 +69,12 @@ const socialLinks =
       Skip to main content
     </a>
 
-    <div class="custom-cursor hidden md:block"></div>
-    <div class="custom-cursor-follower hidden md:block"></div>
+    {!isCMS && (
+      <Fragment>
+        <div class="custom-cursor hidden md:block"></div>
+        <div class="custom-cursor-follower hidden md:block"></div>
+      </Fragment>
+    )}
 
     {shouldRenderNavbar && <Navbar socialLinks={socialLinks} />}
 
@@ -81,6 +87,7 @@ const socialLinks =
     <script>
       import { initCustomCursor } from '../animations/core/cursor';
       import { initScrollReveals } from '../animations/core/reveals';
+      import { getGSAP } from '../animations/utils/gsap-setup';
 
       let cleanupCursor: (() => void) | undefined;
       let cleanupReveals: (() => void) | undefined;
@@ -98,7 +105,9 @@ const socialLinks =
 
       const runAnimations = () => {
         cleanup();
-        cleanupCursor = initCustomCursor();
+        if (document.querySelector('.custom-cursor')) {
+          cleanupCursor = initCustomCursor();
+        }
         cleanupReveals = initScrollReveals();
       };
 
@@ -109,6 +118,10 @@ const socialLinks =
       }
 
       document.addEventListener('astro:page-load', runAnimations);
+      document.addEventListener('astro:after-swap', () => {
+        const { ScrollTrigger } = getGSAP();
+        ScrollTrigger?.refresh();
+      });
       document.addEventListener('astro:before-swap', cleanup);
     </script>
   </body>

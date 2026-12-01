@@ -177,6 +177,7 @@ const projects = projectsRes.data;
 <script>
   import { createAdminProject, updateAdminProject, deleteAdminProject } from '../../services/api';
   import type { Project } from '../../services/types';
+  import { attachUnsavedGuard } from '../../utils/unsavedGuard';
 
   function initProjectsCMS() {
     const root = document.getElementById('projects-cms-root');
@@ -184,6 +185,7 @@ const projects = projectsRes.data;
     root.dataset.bound = 'true';
 
     const form = document.getElementById('project-form') as HTMLFormElement | null;
+    const unsavedGuard = attachUnsavedGuard(form);
     const heading = document.getElementById('project-form-heading');
     const cancelBtn = document.getElementById('project-cancel-edit');
     const submitBtn = document.getElementById('project-submit-btn') as HTMLButtonElement | null;
@@ -317,6 +319,7 @@ const projects = projectsRes.data;
           await createAdminProject(payload);
           showToast('Project published successfully. Reloading...');
         }
+        unsavedGuard.markClean();
         window.setTimeout(() => window.location.reload(), 650);
       } catch (err: any) {
         showToast(err?.friendlyMessage || err?.message || 'Failed to save project.', true);

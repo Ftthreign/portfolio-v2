@@ -472,11 +472,15 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
         });
       });
 
-      // Search Input
+      // Search Input with 150ms debounce
       if (searchInput) {
+        let searchTimer: number | undefined;
         searchInput.addEventListener('input', (e) => {
           currentQuery = (e.target as HTMLInputElement).value.trim().toLowerCase();
-          applyFilter();
+          window.clearTimeout(searchTimer);
+          searchTimer = window.setTimeout(() => {
+            applyFilter();
+          }, 150);
         });
       }
 

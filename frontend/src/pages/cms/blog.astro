@@ -151,6 +151,7 @@ const posts = postsRes.data;
 <script>
   import { createAdminBlogPost, updateAdminBlogPost, deleteAdminBlogPost } from '../../services/api';
   import type { BlogPost } from '../../services/types';
+  import { attachUnsavedGuard } from '../../utils/unsavedGuard';
 
   function initBlogCMS() {
     const root = document.getElementById('blog-cms-root');
@@ -158,6 +159,7 @@ const posts = postsRes.data;
     root.dataset.bound = 'true';
 
     const form = document.getElementById('blog-form') as HTMLFormElement | null;
+    const unsavedGuard = attachUnsavedGuard(form);
     const heading = document.getElementById('blog-form-heading');
     const cancelBtn = document.getElementById('blog-cancel-edit');
     const submitBtn = document.getElementById('blog-submit-btn') as HTMLButtonElement | null;
@@ -297,6 +299,7 @@ const posts = postsRes.data;
           await createAdminBlogPost(payload);
           showToast('Article published successfully. Reloading...');
         }
+        unsavedGuard.markClean();
         window.setTimeout(() => window.location.reload(), 650);
       } catch (err: any) {
         showToast(err?.friendlyMessage || err?.message || 'Failed to save article.', true);

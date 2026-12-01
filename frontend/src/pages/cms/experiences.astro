@@ -135,6 +135,7 @@ const experiences = experiencesRes.data;
 <script>
   import { createExperience, updateExperience, deleteExperience } from '../../services/api';
   import type { Experience } from '../../services/types';
+  import { attachUnsavedGuard } from '../../utils/unsavedGuard';
 
   function initExperiencesCMS() {
     const root = document.getElementById('experiences-cms-root');
@@ -142,6 +143,7 @@ const experiences = experiencesRes.data;
     root.dataset.bound = 'true';
 
     const form = document.getElementById('exp-form') as HTMLFormElement | null;
+    const unsavedGuard = attachUnsavedGuard(form);
     const heading = document.getElementById('exp-form-heading');
     const cancelBtn = document.getElementById('exp-cancel-edit');
     const submitBtn = document.getElementById('exp-submit-btn') as HTMLButtonElement | null;
@@ -238,6 +240,7 @@ const experiences = experiencesRes.data;
           await createExperience(payload);
           showToast('Experience added successfully. Reloading...');
         }
+        unsavedGuard.markClean();
         window.setTimeout(() => window.location.reload(), 600);
       } catch (err: any) {
         showToast(err?.friendlyMessage || err?.message || 'Failed to save experience.', true);

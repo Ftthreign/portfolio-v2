@@ -41,20 +41,42 @@ const { posts, showTags = true, error = null } = Astro.props;
 
 <!-- Client Script to Initialize Blog Row Animation Controller -->
 <script>
-  import { initBlogRowAnimations } from '../animations/components/blog';
-
   let cleanupBlog: (() => void) | undefined;
+  let observer: IntersectionObserver | null = null;
 
   const cleanup = () => {
+    observer?.disconnect();
+    observer = null;
     if (cleanupBlog) {
       cleanupBlog();
       cleanupBlog = undefined;
     }
   };
 
+  const loadAndInit = async () => {
+    const { initBlogRowAnimations } = await import('../animations/components/blog');
+    cleanupBlog = initBlogRowAnimations();
+  };
+
   const init = () => {
     cleanup();
-    cleanupBlog = initBlogRowAnimations();
+    const target = document.querySelector('.latest-blog-section');
+    if (!target) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      void loadAndInit();
+      return;
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer?.disconnect();
+          observer = null;
+          void loadAndInit();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(target);
   };
 
   if (document.readyState === 'loading') {

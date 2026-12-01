@@ -129,6 +129,7 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
 <script>
   import { createCertificate, updateCertificate, deleteCertificate } from '../../services/api';
   import type { Certificate } from '../../services/types';
+  import { attachUnsavedGuard } from '../../utils/unsavedGuard';
 
   function initCertsCMS() {
     const root = document.getElementById('certs-cms-root');
@@ -136,6 +137,7 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
     root.dataset.bound = 'true';
 
     const form = document.getElementById('cert-form') as HTMLFormElement | null;
+    const unsavedGuard = attachUnsavedGuard(form);
     const heading = document.getElementById('cert-form-heading');
     const cancelBtn = document.getElementById('cert-cancel-edit');
     const submitBtn = document.getElementById('cert-submit-btn') as HTMLButtonElement | null;
@@ -227,6 +229,7 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
           await createCertificate(payload);
           showToast('Certificate added. Reloading...');
         }
+        unsavedGuard.markClean();
         window.setTimeout(() => window.location.reload(), 550);
       } catch (err: any) {
         showToast(err?.friendlyMessage || err?.message || 'Failed to save certificate.', true);

@@ -21,7 +21,7 @@ const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
 const currentYear = new Date().getFullYear();
 ---
 
-<header id="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center transition-all duration-500 pointer-events-none">
+<header id="site-header" transition:name="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center transition-all duration-500 pointer-events-none">
   <nav id="main-nav" class="nav-container pointer-events-auto transition-all duration-500 ease-out flex items-center justify-between w-full max-w-container px-6 sm:px-12 py-4 sm:py-5 border-b border-transparent bg-transparent">
     <a href="/" class="flex items-center gap-2.5 group z-[100]">
       <span class="font-hero-serif italic text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-governor-bay-600 transition-colors">

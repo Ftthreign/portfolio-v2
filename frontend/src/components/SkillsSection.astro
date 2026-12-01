@@ -359,20 +359,42 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 </style>
 
 <script>
-  import { initSkillsSectionAnimations } from '../animations/components/skills';
-
   let cleanupSkills: (() => void) | undefined;
+  let observer: IntersectionObserver | null = null;
 
   const cleanup = () => {
+    observer?.disconnect();
+    observer = null;
     if (cleanupSkills) {
       cleanupSkills();
       cleanupSkills = undefined;
     }
   };
 
+  const loadAndInit = async () => {
+    const { initSkillsSectionAnimations } = await import('../animations/components/skills');
+    cleanupSkills = initSkillsSectionAnimations();
+  };
+
   const init = () => {
     cleanup();
-    cleanupSkills = initSkillsSectionAnimations();
+    const target = document.getElementById('skills');
+    if (!target) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      void loadAndInit();
+      return;
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          observer?.disconnect();
+          observer = null;
+          void loadAndInit();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(target);
   };
 
   if (document.readyState === 'loading') {

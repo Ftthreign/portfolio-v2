@@ -352,6 +352,7 @@ const profile: Profile = profileRes.data;
 <script>
   import { updateProfile } from '../../services/api';
   import type { Profile } from '../../services/types';
+  import { attachUnsavedGuard } from '../../utils/unsavedGuard';
 
   function initProfileManager() {
     const container = document.getElementById('profile-container');
@@ -362,6 +363,7 @@ const profile: Profile = profileRes.data;
     (container as any).__profileInit = true;
 
     const form = document.getElementById('profile-form') as HTMLFormElement | null;
+    const unsavedGuard = attachUnsavedGuard(form);
     const inputName = document.getElementById('profile-name') as HTMLInputElement | null;
     const inputTagline = document.getElementById('profile-tagline') as HTMLInputElement | null;
     const inputEmail = document.getElementById('profile-email') as HTMLInputElement | null;
@@ -547,6 +549,7 @@ const profile: Profile = profileRes.data;
 
       try {
         await updateProfile(payload);
+        unsavedGuard.markClean();
         showToast('Profil master arsitek berhasil diperbarui.');
 
         // Update snapshot

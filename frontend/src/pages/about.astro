@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DataStateNotice from '../components/DataStateNotice.astro';
 import { fetchProfileSafe, fetchExperiencesSafe } from '../services/api';
+import sketchMeImg from '../assets/sketch_me.webp';
 
 const [profileRes, experiencesRes] = await Promise.all([
   fetchProfileSafe(),
@@ -9,9 +11,12 @@ const [profileRes, experiencesRes] = await Promise.all([
 ]);
 
 const profile = profileRes.data;
-const avatarUrl = profile.avatar_url && profile.avatar_url !== '/sketch_me.png'
-  ? profile.avatar_url
-  : '/sketch_me.webp';
+const customAvatarUrl =
+  profile.avatar_url &&
+  profile.avatar_url !== '/sketch_me.png' &&
+  profile.avatar_url !== '/sketch_me.webp'
+    ? profile.avatar_url
+    : null;
 
 const experiences = experiencesRes.data;
 
@@ -68,7 +73,19 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
       <!-- Avatar & Quick Facts Card -->
       <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
         <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
-          <img src={avatarUrl} alt={profile.name} width="600" height="600" class="w-full h-full object-cover" loading="eager" decoding="async" />
+          {customAvatarUrl ? (
+            <img src={customAvatarUrl} alt={profile.name} width="600" height="600" class="w-full h-full object-cover" loading="eager" decoding="async" />
+          ) : (
+            <Image
+              src={sketchMeImg}
+              alt={profile.name}
+              widths={[320, 600]}
+              sizes="(max-width: 1024px) 100vw, 480px"
+              class="w-full h-full object-cover"
+              loading="eager"
+              decoding="async"
+            />
+          )}
         </div>
         <div class="space-y-3 text-sm font-hero-sans">
           <div class="flex justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
