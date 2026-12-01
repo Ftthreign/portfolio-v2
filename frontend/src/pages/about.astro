@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DataStateNotice from '../components/DataStateNotice.astro';
+import LocalClock from '../components/LocalClock.astro';
 import SocialPresenceLink from '../components/social/SocialPresenceLink.astro';
 import { fetchProfileSafe, fetchExperiencesSafe, fetchSocialLinks } from '../services/api';
 import { resolveSocialSnapshots } from '../services/socialLive';
@@ -45,7 +46,10 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
     <!-- Header Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start mb-20 gsap-reveal">
       <div class="lg:col-span-7 space-y-6">
-        <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">About & Background</span>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">About & Background</span>
+          <LocalClock location={profile.location || 'Indonesia'} />
+        </div>
         <h1 class="font-hero-serif italic text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight text-balance">
           Designing at the intersection of <span class="not-italic text-governor-bay-600 dark:text-governor-bay-400 font-normal">utility</span>, system logic & craftsmanship<span class="text-governor-bay-500 not-italic">.</span>
         </h1>
@@ -195,7 +199,7 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
             title="No Career Entries Yet"
             description="Work experience entries will appear here once published."
           />
-        ) : experiences.map((exp) => (
+        ) : experiences.map((exp, idx) => (
           <article class="gsap-stagger-child bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-governor-bay-500/40 transition-all duration-300 group">
             <div class="md:w-5/12 flex items-start gap-4">
               {exp.logo_url && (
@@ -204,7 +208,7 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
                 </div>
               )}
               <div>
-                <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 uppercase tracking-wider font-mono">
+                <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 uppercase tracking-wider font-mono tabular-nums">
                   {formatPeriod(exp.start_date, exp.end_date)}
                 </span>
                 <h3 class="font-hero-serif italic text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
@@ -218,7 +222,7 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
                     class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1 transition-colors mt-0.5"
                   >
                     <span>{exp.company}</span>
-                    <span class="text-[10px]">↗</span>
+                    <span class="text-xs">↗</span>
                   </a>
                 ) : (
                   <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium mt-0.5">{exp.company}</p>
@@ -227,9 +231,37 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
             </div>
 
             <div class="md:w-7/12 space-y-3">
-              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-hero-sans">
-                {exp.description}
-              </p>
+              {exp.description && (
+                <div>
+                  <button
+                    type="button"
+                    class="exp-accordion-btn min-h-[44px] w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 hover:border-governor-bay-500/50 transition-colors"
+                    aria-expanded={idx === 0 ? 'true' : 'false'}
+                    aria-controls={`exp-panel-${idx}`}
+                  >
+                    <span>Key Responsibilities</span>
+                    <svg
+                      class={`exp-chevron w-4 h-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${idx === 0 ? 'rotate-180' : ''}`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div
+                    id={`exp-panel-${idx}`}
+                    class={`grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none ${idx === 0 ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                  >
+                    <div class="overflow-hidden">
+                      <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-hero-sans pt-3 px-1">
+                        {exp.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
               {exp.tech_stack && exp.tech_stack.length > 0 && (
                 <div class="flex flex-wrap gap-1.5 pt-1">
                   {exp.tech_stack.map((tech) => (
@@ -246,3 +278,33 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  function setupExperienceAccordions() {
+    document.querySelectorAll<HTMLButtonElement>('.exp-accordion-btn').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        const chevron = btn.querySelector('.exp-chevron');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        if (panel) {
+          panel.classList.toggle('grid-rows-[1fr]', !isExpanded);
+          panel.classList.toggle('grid-rows-[0fr]', isExpanded);
+        }
+        chevron?.classList.toggle('rotate-180', !isExpanded);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupExperienceAccordions, { once: true });
+  } else {
+    setupExperienceAccordions();
+  }
+  document.addEventListener('astro:page-load', setupExperienceAccordions);
+</script>

@@ -1,0 +1,114 @@
+---
+interface Props {
+  location?: string;
+}
+
+const { location = 'Indonesia' } = Astro.props;
+
+const now = new Date();
+const initialTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+}).format(now);
+
+const initialDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Jakarta',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+}).format(now);
+---
+
+<div
+  class="local-clock-widget inline-flex flex-wrap items-center gap-2.5 px-3.5 py-2 rounded-2xl clay-sunken border border-slate-200/70 dark:border-slate-800/80 text-xs font-mono"
+  data-local-clock
+>
+  <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+  <span class="font-semibold text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+    {location} · WIB
+  </span>
+  <span class="text-slate-400 dark:text-slate-600" aria-hidden="true">|</span>
+  <span class="tabular-nums font-bold text-governor-bay-700 dark:text-governor-bay-300" data-clock-time>
+    {initialTime}
+  </span>
+  <span class="text-slate-600 dark:text-slate-400" data-clock-date>
+    {initialDate}
+  </span>
+</div>
+
+<script>
+  let clockTimer: number | undefined;
+  let cleanupVisibility: (() => void) | undefined;
+
+  function updateAllClocks() {
+    const now = new Date();
+    const timeStr = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(now);
+
+    const dateStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(now);
+
+    document.querySelectorAll<HTMLElement>('[data-local-clock]').forEach((el) => {
+      const t = el.querySelector<HTMLElement>('[data-clock-time]');
+      const d = el.querySelector<HTMLElement>('[data-clock-date]');
+      if (t) t.textContent = timeStr;
+      if (d) d.textContent = dateStr;
+    });
+  }
+
+  function cleanupClock() {
+    window.clearInterval(clockTimer);
+    clockTimer = undefined;
+    cleanupVisibility?.();
+    cleanupVisibility = undefined;
+  }
+
+  function initLocalClock() {
+    cleanupClock();
+    if (!document.querySelector('[data-local-clock]')) return;
+
+    updateAllClocks();
+
+    const startTimer = () => {
+      window.clearInterval(clockTimer);
+      clockTimer = window.setInterval(() => {
+        if (document.visibilityState !== 'hidden') {
+          updateAllClocks();
+        }
+      }, 30_000);
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        window.clearInterval(clockTimer);
+      } else {
+        updateAllClocks();
+        startTimer();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    cleanupVisibility = () => document.removeEventListener('visibilitychange', onVisibility);
+    startTimer();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLocalClock, { once: true });
+  } else {
+    initLocalClock();
+  }
+  document.addEventListener('astro:page-load', initLocalClock);
+  document.addEventListener('astro:before-swap', cleanupClock);
+</script>

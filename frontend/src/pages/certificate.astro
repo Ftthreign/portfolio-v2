@@ -19,10 +19,6 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
   <section class="max-w-container mx-auto px-6 lg:px-12 pt-8 sm:pt-12 pb-24 select-none">
     <!-- Header Section -->
     <div class="max-w-3xl mb-12 sm:mb-16 space-y-4 gsap-reveal">
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-governor-bay-50 dark:bg-governor-bay-950/60 border border-governor-bay-200/80 dark:border-governor-bay-800/80 text-governor-bay-700 dark:text-governor-bay-300 text-xs font-semibold tracking-wide uppercase font-hero-sans">
-        <span class="w-2 h-2 rounded-full bg-governor-bay-500"></span>
-        Professional Accreditations
-      </div>
 
       <h1 class="font-hero-serif italic text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08] text-balance">
         Validated Expertise, Continuous Evolution<span class="text-governor-bay-600 not-italic">.</span>
@@ -117,7 +113,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
       />
     ) : (
     <div id="cert-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {certificates.map((cert) => {
+      {certificates.map((cert, index) => {
         // Derive broad categorization for client-side filtering
         const skillStr = (cert.skills || []).join(' ').toLowerCase();
         const titleStr = cert.title.toLowerCase();
@@ -135,121 +131,98 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
         }
 
         const formattedDate = new Date(cert.issue_date).toLocaleDateString('en-US', {
-          month: 'short',
+          month: 'long',
           year: 'numeric',
         });
+        const tiltClass = index % 2 ? 'rotate-2' : '-rotate-2';
 
         return (
           <article
-            class={`cert-card ${categoryClass} group flex flex-col justify-between p-7 rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-governor-bay-400 dark:hover:border-governor-bay-600 transition-all duration-300 relative overflow-hidden`}
+            class={`cert-card ${categoryClass} group flex flex-col overflow-hidden rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 px-7 pt-7 ${cert.image_url ? 'pb-0' : 'pb-7'} shadow-sm hover:shadow-xl hover:border-governor-bay-400/60 dark:hover:border-governor-bay-600/60 transition-all duration-300 relative`}
             data-title={cert.title.toLowerCase()}
             data-issuer={cert.issuer.toLowerCase()}
             data-skills={(cert.skills || []).join(' ').toLowerCase()}
           >
-            <div class="space-y-5 relative z-10">
-              <!-- Issuer Header Row -->
-              <div class="flex items-start justify-between gap-4">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-10 h-10 rounded-2xl bg-governor-bay-50 dark:bg-governor-bay-950/80 border border-governor-bay-200/60 dark:border-governor-bay-800/60 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-300 font-bold text-sm shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946-.806 3.42 3.42 0 013.138-3.138z"></path>
+            <div>
+              <p class="font-hero-serif italic text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug line-clamp-2">
+                {cert.issuer}
+              </p>
+              {cert.credential_id ? (
+                <div class="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                  <span class="truncate">ID: {cert.credential_id}</span>
+                  <button
+                    type="button"
+                    class="copy-id-btn min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+                    data-id={cert.credential_id}
+                    aria-label={`Copy credential ID ${cert.credential_id}`}
+                    title="Copy Credential ID"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                     </svg>
-                  </div>
-                  <div>
-                    <span class="block text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
-                      {cert.issuer}
-                    </span>
-                    <span class="text-xs text-slate-600 dark:text-slate-400 font-mono">
-                      Issued {formattedDate}
-                    </span>
-                  </div>
+                  </button>
                 </div>
-              </div>
-
-              <!-- Certificate Title -->
-              <div>
-                <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
-                  {cert.title}
-                </h3>
-                {cert.credential_id && (
-                  <div class="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono">
-                    <span>ID: {cert.credential_id}</span>
-                    <button
-                      type="button"
-                      class="copy-id-btn min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
-                      data-id={cert.credential_id}
-                      aria-label={`Copy credential ID ${cert.credential_id}`}
-                      title="Copy Credential ID"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                      </svg>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <!-- Certificate Image Preview Card (Click to preview in modal) -->
-              {cert.image_url && (
-                <button
-                  type="button"
-                  class="preview-trigger block text-left relative h-40 w-full rounded-2xl overflow-hidden cursor-pointer border border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-800"
-                  data-preview-url={cert.image_url}
-                  data-title={cert.title}
-                  data-issuer={cert.issuer}
-                  aria-label={`Preview certificate ${cert.title}`}
-                >
-                  <img
-                    src={cert.image_url}
-                    alt={cert.title}
-                    width="400"
-                    height="160"
-                    decoding="async"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div class="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                    <span class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md flex items-center gap-1.5">
-                      <span>View Credential</span>
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                      </svg>
-                    </span>
-                  </div>
-                </button>
+              ) : (
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 font-hero-sans">
+                  Verified Credential
+                </p>
               )}
+            </div>
 
-              <!-- Skills Badges -->
-              {cert.skills && cert.skills.length > 0 && (
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                  {cert.skills.map((skill) => (
-                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
+            <div class="mt-5 flex-1">
+              <h3 class="font-hero-sans text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-snug group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
+                {cert.title}
+              </h3>
+
+              {(cert.skills && cert.skills.length > 0) && (
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  {cert.skills.slice(0, 4).map((skill) => (
+                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
                       {skill}
                     </span>
                   ))}
                 </div>
               )}
-            </div>
 
-            <!-- Footer Verification Link -->
-            <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between relative z-10">
-              {cert.credential_url ? (
+              {cert.credential_url && (
                 <a
                   href={cert.credential_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline font-hero-sans group/link"
+                  class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 hover:underline font-hero-sans group/link"
                 >
-                  <span>Verify Record</span>
-                  <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <span>Verify credential</span>
+                  <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
                   </svg>
                 </a>
-              ) : (
-                <span class="text-xs text-slate-400 font-mono">Issued via Academy</span>
               )}
             </div>
+
+            <p class={`mt-5 ${cert.image_url ? 'mb-7' : 'mb-0'} text-xs font-medium text-slate-500 dark:text-slate-400 font-hero-sans`}>
+              <time datetime={cert.issue_date}>{formattedDate}</time>
+            </p>
+
+            {cert.image_url && (
+              <button
+                type="button"
+                class={`preview-trigger mx-auto mt-auto -mb-9 block w-11/12 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 shadow-md transition duration-300 ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none hover:-translate-y-4 hover:rotate-0 focus-visible:-translate-y-4 focus-visible:rotate-0 cursor-pointer ${tiltClass}`}
+                data-preview-url={cert.image_url}
+                data-title={cert.title}
+                data-issuer={cert.issuer}
+                aria-label={`Preview certificate ${cert.title}`}
+              >
+                <img
+                  src={cert.image_url}
+                  alt={cert.title}
+                  width="800"
+                  height="500"
+                  decoding="async"
+                  class="h-full w-full object-cover block"
+                  loading="lazy"
+                />
+              </button>
+            )}
           </article>
         );
       })}
@@ -304,38 +277,32 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
     aria-modal="true"
     aria-labelledby="modal-title"
     tabindex="-1"
-    class="fixed inset-0 z-[120] bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 sm:p-8"
+    class="fixed inset-0 z-[120] hidden items-center justify-center p-5 sm:p-8"
   >
-    <div class="relative max-w-4xl w-full bg-white dark:bg-slate-900 rounded-[2rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 animate-in fade-in zoom-in-95 duration-200">
-      <!-- Modal Header -->
-      <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div>
-          <span id="modal-issuer" class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans"></span>
-          <h4 id="modal-title" class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white"></h4>
-        </div>
-        <button
-          type="button"
-          id="close-lightbox"
-          class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
-          aria-label="Close Preview"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
+    <div id="cert-lightbox-backdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-md"></div>
 
-      <!-- Modal Image -->
-      <div class="p-4 sm:p-6 flex items-center justify-center bg-slate-950/5 dark:bg-slate-950/40 max-h-[70vh] overflow-hidden">
-        <img
-          id="modal-image"
-          src=""
-          alt="Certificate Preview"
-          width="900"
-          height="640"
-          decoding="async"
-          class="max-h-[62vh] w-auto object-contain rounded-xl shadow-lg border border-slate-200 dark:border-slate-800"
-        />
+    <button
+      type="button"
+      id="close-lightbox"
+      class="fixed top-4 right-4 z-20 min-h-12 px-5 inline-flex items-center justify-center gap-2 rounded-full bg-white/95 hover:bg-white dark:bg-slate-900/95 dark:hover:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700/80 shadow-lg transition-colors text-sm font-semibold font-hero-sans"
+      aria-label="Close Preview"
+    >
+      <span>Close</span>
+    </button>
+
+    <div class="relative z-10 flex flex-col items-center justify-center max-w-5xl w-full pointer-events-none">
+      <img
+        id="modal-image"
+        src=""
+        alt="Certificate Preview"
+        width="1600"
+        height="1132"
+        decoding="async"
+        class="h-auto w-[min(100%,calc((100dvh-7rem)*1.413))] max-w-5xl max-h-[calc(100dvh-7rem)] object-contain rounded-2xl shadow-2xl pointer-events-auto"
+      />
+      <div id="cert-lightbox-caption" class="mt-4 text-center px-4">
+        <p id="modal-title" class="font-hero-sans text-sm sm:text-base font-semibold text-white"></p>
+        <p id="modal-issuer" class="text-xs text-slate-300 font-hero-sans mt-0.5"></p>
       </div>
     </div>
   </div>
@@ -441,13 +408,20 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
 
             if (lightbox && modalImage && url) {
               lastFocusedTrigger = previewTrigger;
+              if (activeOrigin && activeOrigin !== previewTrigger) {
+                activeOrigin.style.visibility = '';
+              }
+              activeOrigin = previewTrigger;
+              isClosingLightbox = false;
               modalImage.src = url;
               if (modalTitle) modalTitle.innerText = title || '';
               if (modalIssuer) modalIssuer.innerText = issuer || '';
+              previewTrigger.style.visibility = 'hidden';
               lightbox.classList.remove('hidden');
               lightbox.classList.add('flex');
               document.body.style.overflow = 'hidden';
               closeBtn?.focus();
+              void flyCertificate(previewTrigger, false);
             }
           });
         }
@@ -485,19 +459,127 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
       }
 
       // Modal Lightbox Close Handlers & Focus Trap
-      function closeLightbox() {
-        if (!lightbox || lightbox.classList.contains('hidden')) return;
-        lightbox.classList.add('hidden');
-        lightbox.classList.remove('flex');
-        document.body.style.overflow = '';
-        lastFocusedTrigger?.focus();
-        lastFocusedTrigger = null;
+      const MORPH_DURATION = 700;
+      const MORPH_EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
+      const HOLD_MS = 100;
+      const lightboxBackdrop = document.getElementById('cert-lightbox-backdrop');
+      const lightboxCaption = document.getElementById('cert-lightbox-caption');
+      let activeOrigin: HTMLElement | null = null;
+      let runningAnimations: Animation[] = [];
+      let isClosingLightbox = false;
+
+      function getElementRotationDeg(el: HTMLElement): number {
+        const transform = getComputedStyle(el).transform;
+        if (!transform || transform === 'none') return 0;
+        const matrix = new DOMMatrix(transform);
+        return Math.atan2(matrix.b, matrix.a) * (180 / Math.PI);
+      }
+
+      async function flyCertificate(origin: HTMLElement, back: boolean) {
+        if (!lightbox || !modalImage) return;
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const elapsed = Number(runningAnimations[0]?.currentTime ?? 0);
+        for (const anim of runningAnimations) anim.cancel();
+        runningAnimations = [];
+
+        if (prefersReduced) return;
+
+        if (!modalImage.complete) {
+          await modalImage.decode().catch(() => {});
+        }
+
+        const from = origin.getBoundingClientRect();
+        const to = modalImage.getBoundingClientRect();
+        if (from.width === 0 || to.width === 0) return;
+
+        const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+        const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+        const tilt = getElementRotationDeg(origin);
+        const scale = from.width / to.width;
+        const card = origin.closest('.cert-card')?.getBoundingClientRect() ?? origin.parentElement?.getBoundingClientRect();
+        const tucked = card ? Math.min(Math.max((from.bottom - card.bottom) / from.height, 0), 1) : 0;
+        const startRadius = 12 / Math.max(scale, 0.1);
+        const endRadius = 16;
+
+        const timing: KeyframeAnimationOptions = {
+          duration: MORPH_DURATION,
+          easing: MORPH_EASING,
+          direction: back ? 'reverse' : 'normal',
+          fill: 'both',
+        };
+        const thumbnailFrame = {
+          transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`,
+          clipPath: `inset(0 0 ${tucked * 100}% 0 round ${startRadius}px)`,
+        };
+        const centredFrame = {
+          transform: 'none',
+          clipPath: `inset(0 0 0% 0 round ${endRadius}px)`,
+        };
+
+        const hold = back ? HOLD_MS : 0;
+        const flight = hold
+          ? modalImage.animate(
+              [thumbnailFrame, { ...thumbnailFrame, offset: hold / (MORPH_DURATION + hold), easing: MORPH_EASING }, centredFrame],
+              { ...timing, duration: MORPH_DURATION + hold, easing: 'linear' }
+            )
+          : modalImage.animate([thumbnailFrame, centredFrame], timing);
+
+        const fades: Animation[] = [];
+        if (lightboxBackdrop) {
+          fades.push(lightboxBackdrop.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+        }
+        if (closeBtn) {
+          fades.push(closeBtn.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+        }
+        if (lightboxCaption) {
+          fades.push(lightboxCaption.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+        }
+
+        runningAnimations = [flight, ...fades];
+        if (back && elapsed > 0) {
+          for (const anim of runningAnimations) {
+            anim.currentTime = Math.max(0, MORPH_DURATION - elapsed);
+          }
+        }
+
+        if (fades.length > 0) {
+          await Promise.all(fades.map((anim) => anim.finished)).catch(() => {});
+        } else {
+          await flight.finished.catch(() => {});
+        }
+      }
+
+      async function closeLightbox() {
+        if (!lightbox || lightbox.classList.contains('hidden') || isClosingLightbox) return;
+        isClosingLightbox = true;
+        try {
+          if (activeOrigin) {
+            await flyCertificate(activeOrigin, true);
+          }
+        } catch {
+          // Ensure modal always closes even if WAAPI fails
+        } finally {
+          if (activeOrigin) {
+            activeOrigin.style.visibility = '';
+            activeOrigin = null;
+          }
+          for (const anim of runningAnimations) anim.cancel();
+          runningAnimations = [];
+          lightbox.classList.add('hidden');
+          lightbox.classList.remove('flex');
+          document.body.style.overflow = '';
+          lastFocusedTrigger?.focus();
+          lastFocusedTrigger = null;
+          isClosingLightbox = false;
+        }
       }
 
       if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
       if (lightbox) {
         lightbox.addEventListener('click', (e) => {
-          if (e.target === lightbox) closeLightbox();
+          if (e.target === lightbox || e.target === lightboxBackdrop || e.target === modalImage) {
+            closeLightbox();
+          }
         });
       }
 
@@ -551,7 +633,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
             const meta = result?.pagination || null;
 
             if (items.length > 0) {
-              items.forEach((cert: any) => {
+              items.forEach((cert: any, idx: number) => {
                 const skills: string[] = cert.skills || [];
                 const skillStr = skills.join(' ').toLowerCase();
                 const titleStr = (cert.title || '').toLowerCase();
@@ -569,119 +651,98 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
                 }
 
                 const formattedDate = new Date(cert.issue_date).toLocaleDateString('en-US', {
-                  month: 'short',
+                  month: 'long',
                   year: 'numeric',
                 });
+                const tiltClass = (grid.querySelectorAll('.cert-card').length + idx) % 2 ? 'rotate-2' : '-rotate-2';
 
                 const card = document.createElement('article');
-                card.className = `cert-card ${categoryClass} group flex flex-col justify-between p-7 rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-xl hover:border-governor-bay-400 dark:hover:border-governor-bay-600 transition-all duration-300 relative overflow-hidden`;
+                card.className = `cert-card ${categoryClass} group flex flex-col overflow-hidden rounded-[2rem] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 px-7 pt-7 ${cert.image_url ? 'pb-0' : 'pb-7'} shadow-sm hover:shadow-xl hover:border-governor-bay-400/60 dark:hover:border-governor-bay-600/60 transition-all duration-300 relative`;
                 card.dataset.title = titleStr;
                 card.dataset.issuer = issuerStr;
                 card.dataset.skills = skillStr;
 
                 card.innerHTML = `
-                  <div class="absolute -top-16 -right-16 w-36 h-36 bg-governor-bay-500/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500"></div>
-
-                  <div class="space-y-5 relative z-10">
-                    <div class="flex items-start justify-between gap-4">
-                      <div class="flex items-center gap-2.5">
-                        <div class="w-10 h-10 rounded-2xl bg-governor-bay-50 dark:bg-governor-bay-950/80 border border-governor-bay-200/60 dark:border-governor-bay-800/60 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-300 font-bold text-sm shrink-0">
-                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path>
+                  <div>
+                    <p class="font-hero-serif italic text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug line-clamp-2">
+                      ${escapeHTML(cert.issuer)}
+                    </p>
+                    ${cert.credential_id ? `
+                      <div class="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                        <span class="truncate">ID: ${escapeHTML(cert.credential_id)}</span>
+                        <button
+                          type="button"
+                          class="copy-id-btn min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
+                          data-id="${escapeHTML(cert.credential_id)}"
+                          aria-label="Copy credential ID ${escapeHTML(cert.credential_id)}"
+                          title="Copy Credential ID"
+                        >
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                           </svg>
-                        </div>
-                        <div>
-                          <span class="block text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
-                            ${escapeHTML(cert.issuer)}
-                          </span>
-                          <span class="text-xs text-slate-600 dark:text-slate-400 font-mono">
-                            Issued ${formattedDate}
-                          </span>
-                        </div>
+                        </button>
                       </div>
-                    </div>
+                    ` : `
+                      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 font-hero-sans">
+                        Verified Credential
+                      </p>
+                    `}
+                  </div>
 
-                    <div>
-                      <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white leading-snug group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
-                        ${escapeHTML(cert.title)}
-                      </h3>
-                      ${cert.credential_id ? `
-                        <div class="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-mono">
-                          <span>ID: ${escapeHTML(cert.credential_id)}</span>
-                          <button
-                            type="button"
-                            class="copy-id-btn min-w-[44px] min-h-[44px] -my-2 inline-flex items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors"
-                            data-id="${escapeHTML(cert.credential_id)}"
-                            aria-label="Copy credential ID ${escapeHTML(cert.credential_id)}"
-                            title="Copy Credential ID"
-                          >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                            </svg>
-                          </button>
-                        </div>
-                      ` : ''}
-                    </div>
-
-                    ${cert.image_url ? `
-                      <button
-                        type="button"
-                        class="preview-trigger block text-left relative h-40 w-full rounded-2xl overflow-hidden cursor-pointer border border-slate-200/80 dark:border-slate-800/80 bg-slate-100 dark:bg-slate-800"
-                        data-preview-url="${escapeHTML(cert.image_url)}"
-                        data-title="${escapeHTML(cert.title)}"
-                        data-issuer="${escapeHTML(cert.issuer)}"
-                        aria-label="Preview certificate ${escapeHTML(cert.title)}"
-                      >
-                        <img
-                          src="${escapeHTML(cert.image_url)}"
-                          alt="${escapeHTML(cert.title)}"
-                          width="400"
-                          height="160"
-                          decoding="async"
-                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        <div class="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
-                          <span class="px-3.5 py-1.5 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md flex items-center gap-1.5">
-                            <span>View Credential</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
-                          </span>
-                        </div>
-                      </button>
-                    ` : ''}
+                  <div class="mt-5 flex-1">
+                    <h3 class="font-hero-sans text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-snug group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
+                      ${escapeHTML(cert.title)}
+                    </h3>
 
                     ${skills.length > 0 ? `
-                      <div class="flex flex-wrap gap-1.5 pt-1">
-                        ${skills.map((skill: string) => `
-                          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
+                      <div class="mt-2.5 flex flex-wrap gap-1.5">
+                        ${skills.slice(0, 4).map((skill: string) => `
+                          <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
                             ${escapeHTML(skill)}
                           </span>
                         `).join('')}
                       </div>
                     ` : ''}
-                  </div>
 
-                  <div class="pt-6 mt-6 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between relative z-10">
-                    <span class="text-xs text-slate-400 font-hero-sans">Official Verification</span>
                     ${cert.credential_url ? `
                       <a
                         href="${escapeHTML(cert.credential_url)}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1.5 text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline font-hero-sans group/link"
+                        class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-governor-bay-600 dark:text-governor-bay-400 hover:underline font-hero-sans group/link"
                       >
-                        <span>Verify Record</span>
-                        <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <span>Verify credential</span>
+                        <svg class="w-3.5 h-3.5 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
                         </svg>
                       </a>
-                    ` : `
-                      <span class="text-xs text-slate-400 font-mono">Issued via Academy</span>
-                    `}
+                    ` : ''}
                   </div>
+
+                  <p class="mt-5 ${cert.image_url ? 'mb-7' : 'mb-0'} text-xs font-medium text-slate-500 dark:text-slate-400 font-hero-sans">
+                    <time datetime="${escapeHTML(cert.issue_date)}">${formattedDate}</time>
+                  </p>
+
+                  ${cert.image_url ? `
+                    <button
+                      type="button"
+                      class="preview-trigger mx-auto mt-auto -mb-9 block w-11/12 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 shadow-md transition duration-300 ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none hover:-translate-y-4 hover:rotate-0 focus-visible:-translate-y-4 focus-visible:rotate-0 cursor-pointer ${tiltClass}"
+                      data-preview-url="${escapeHTML(cert.image_url)}"
+                      data-title="${escapeHTML(cert.title)}"
+                      data-issuer="${escapeHTML(cert.issuer)}"
+                      aria-label="Preview certificate ${escapeHTML(cert.title)}"
+                    >
+                      <img
+                        src="${escapeHTML(cert.image_url)}"
+                        alt="${escapeHTML(cert.title)}"
+                        width="800"
+                        height="500"
+                        decoding="async"
+                        class="h-full w-full object-cover block"
+                        loading="lazy"
+                      />
+                    </button>
+                  ` : ''}
                 `;
 
                 grid.appendChild(card);
