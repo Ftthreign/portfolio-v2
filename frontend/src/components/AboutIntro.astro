@@ -1,0 +1,89 @@
+---
+import SocialPresenceLink from './social/SocialPresenceLink.astro';
+import type { SocialLink } from '../services/api';
+import type { resolveSocialSnapshots } from '../services/socialLive';
+
+interface Props {
+  socialLinks?: SocialLink[];
+  socialSnapshots?: Awaited<ReturnType<typeof resolveSocialSnapshots>>;
+}
+
+const { socialLinks = [], socialSnapshots = new Map() } = Astro.props;
+---
+
+<section id="about-intro" aria-labelledby="about-intro-heading" class="scroll-mt-24 max-w-container mx-auto px-6 lg:px-12 py-16 sm:py-24 ">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start gsap-reveal">
+    <!-- Left Column: Section Label & Heading -->
+    <div class="lg:col-span-4 space-y-3">
+      <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">
+        About Me
+      </span>
+      <h2
+        id="about-intro-heading"
+        class="font-hero-serif italic text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight text-balance"
+      >
+        Beyond the code &amp; curiosity<span class="text-governor-bay-500 not-italic">.</span>
+      </h2>
+    </div>
+
+    <!-- Right Column: Personal Narrative & Social Presence -->
+    <div class="lg:col-span-8 space-y-6">
+      <!-- Editable Personal Narrative (Adjust detail & passion di sini) -->
+      <div class="space-y-4 text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed font-hero-sans max-w-3xl">
+        <p>
+          Hello, I'm <strong class="font-semibold text-slate-900 dark:text-white">Fadhil Abdul Fattah</strong>. I'm a software developer and a cum laude Informatics Engineering graduate from
+          <a
+            href="https://www.unila.ac.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-governor-bay-600 dark:text-governor-bay-400 underline decoration-governor-bay-500/40 underline-offset-4 hover:decoration-governor-bay-500 transition-colors"
+          >Universitas Lampung</a>
+          with a <span class="font-medium text-slate-900 dark:text-white">3.82 / 4.00 GPA</span>.
+        </p>
+        <p>
+          I work across mobile development, backend systems, and modern web applications, with a strong focus on performance, clean architecture, and thoughtful UI/UX craft. Outside of building software, I enjoy exploring new technologies, tinkering with interactive graphics and developer tooling, and continuously learning independently to sharpen my engineering skills.
+        </p>
+      </div>
+
+      <!-- Quick Action Links -->
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="/contact"
+          class="px-5 py-2.5 rounded-full bg-governor-bay-600 hover:bg-governor-bay-700 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm"
+        >
+          Let's Work Together
+        </a>
+        <a
+          href="/experience"
+          class="px-5 py-2.5 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold transition-colors"
+        >
+          View Experience →
+        </a>
+      </div>
+
+      <!-- Social Presence Pills (Easy Direct Contact) -->
+      {socialLinks.length > 0 && (
+        <div class="pt-4 border-t border-slate-200/70 dark:border-slate-800/70 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 font-mono">
+              Connect &amp; Reach Out
+            </span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-hero-sans">
+              Hover or focus a pill to preview account details
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            {socialLinks.map((link) => (
+              <SocialPresenceLink
+                link={link}
+                snapshot={socialSnapshots.get(link.url)}
+                variant="pill"
+                idPrefix="home-presence"
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

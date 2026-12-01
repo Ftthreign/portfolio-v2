@@ -1,0 +1,131 @@
+---
+/**
+ * Subtle Alpine Topographic Contour Backdrop (Option 1)
+ * Lightweight fixed SVG with CSS stroke-dashoffset pulse animation.
+ */
+---
+
+<div
+  class="topo-backdrop fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+  style="contain: strict;"
+  aria-hidden="true"
+>
+  <svg
+    class="w-full h-full text-slate-900/[0.045] dark:text-slate-100/[0.045]"
+    viewBox="0 0 1440 900"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <!-- Base Topographic Contour Lines -->
+    <g stroke="currentColor" stroke-width="1.15" vector-effect="non-scaling-stroke">
+      <!-- Upper Left Ridge -->
+      <path d="M-80 210 C 80 140, 210 240, 360 160 C 490 90, 560 10, 710 -30" />
+      <path d="M-90 280 C 110 200, 240 310, 410 220 C 560 140, 640 50, 810 -20" />
+      <path d="M-70 360 C 140 280, 280 390, 470 290 C 630 205, 730 100, 920 10" />
+      <path d="M-60 450 C 170 370, 320 470, 530 370 C 700 290, 820 175, 1040 70" />
+
+      <!-- Peak Loop 1 (Top Center-Left) -->
+      <path d="M220 95 C 290 45, 390 55, 420 115 C 445 165, 360 210, 280 190 C 200 170, 175 130, 220 95 Z" />
+      <path d="M265 110 C 310 80, 365 88, 380 120 C 392 148, 345 170, 295 158 C 245 146, 235 128, 265 110 Z" />
+
+      <!-- Right Ridge & Valley -->
+      <path d="M890 -30 C 980 90, 1140 80, 1260 180 C 1350 255, 1430 230, 1520 270" />
+      <path d="M790 -20 C 900 130, 1110 140, 1230 250 C 1340 350, 1420 330, 1530 380" />
+      <path d="M680 -10 C 820 170, 1060 200, 1200 330 C 1320 440, 1410 440, 1540 500" />
+
+      <!-- Peak Loop 2 (Mid-Right) -->
+      <path d="M1040 430 C 1130 370, 1270 390, 1320 480 C 1365 560, 1260 640, 1140 615 C 1020 590, 970 480, 1040 430 Z" />
+      <path d="M1090 460 C 1150 420, 1235 435, 1265 490 C 1290 540, 1225 585, 1150 570 C 1075 555, 1050 490, 1090 460 Z" />
+      <path d="M1135 490 C 1168 468, 1212 478, 1226 505 C 1238 530, 1204 552, 1166 544 C 1128 536, 1115 505, 1135 490 Z" />
+
+      <!-- Lower Sweeping Contours -->
+      <path d="M-80 610 C 120 550, 290 660, 490 610 C 690 560, 820 670, 1030 690 C 1220 708, 1380 650, 1520 710" />
+      <path d="M-80 710 C 150 650, 320 760, 540 700 C 740 645, 880 770, 1100 785 C 1290 798, 1420 740, 1520 800" />
+      <path d="M-70 815 C 170 760, 360 865, 590 805 C 800 750, 950 860, 1180 875 C 1340 885, 1440 840, 1530 890" />
+
+      <!-- Peak Loop 3 (Bottom Left) -->
+      <path d="M140 720 C 220 675, 340 695, 375 760 C 405 815, 320 875, 225 860 C 130 845, 80 755, 140 720 Z" />
+      <path d="M185 745 C 235 718, 305 730, 325 768 C 342 800, 292 835, 236 825 C 180 815, 152 765, 185 745 Z" />
+    </g>
+
+    <!-- Flowing Governor-Bay Data Pulses Along Selected Contours -->
+    <g
+      fill="none"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      vector-effect="non-scaling-stroke"
+      class="text-governor-bay-500/30 dark:text-governor-bay-400/35"
+    >
+      <path
+        pathLength="100"
+        d="M-90 280 C 110 200, 240 310, 410 220 C 560 140, 640 50, 810 -20"
+        stroke="currentColor"
+        class="topo-pulse topo-pulse-1"
+      />
+      <path
+        pathLength="100"
+        d="M680 -10 C 820 170, 1060 200, 1200 330 C 1320 440, 1410 440, 1540 500"
+        stroke="currentColor"
+        class="topo-pulse topo-pulse-2"
+      />
+      <path
+        pathLength="100"
+        d="M-80 610 C 120 550, 290 660, 490 610 C 690 560, 820 670, 1030 690 C 1220 708, 1380 650, 1520 710"
+        stroke="currentColor"
+        class="topo-pulse topo-pulse-3"
+      />
+      <path
+        pathLength="100"
+        d="M1040 430 C 1130 370, 1270 390, 1320 480 C 1365 560, 1260 640, 1140 615 C 1020 590, 970 480, 1040 430 Z"
+        stroke="currentColor"
+        class="topo-pulse topo-pulse-4"
+      />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .topo-pulse {
+    stroke-dasharray: 8 92;
+    stroke-dashoffset: 100;
+    animation: topo-flow 18s linear infinite;
+  }
+
+  .topo-pulse-1 {
+    animation-duration: 16s;
+    animation-delay: -2s;
+  }
+
+  .topo-pulse-2 {
+    animation-duration: 21s;
+    animation-delay: -9s;
+  }
+
+  .topo-pulse-3 {
+    animation-duration: 19s;
+    animation-delay: -5s;
+  }
+
+  .topo-pulse-4 {
+    stroke-dasharray: 10 90;
+    animation-duration: 24s;
+    animation-delay: -12s;
+  }
+
+  @keyframes topo-flow {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topo-pulse {
+      animation: none;
+      opacity: 0.35;
+    }
+  }
+</style>

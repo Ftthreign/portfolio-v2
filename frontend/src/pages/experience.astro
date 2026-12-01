@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DataStateNotice from '../components/DataStateNotice.astro';
+import { fetchProfileSafe, fetchExperiencesSafe } from '../services/api';
+
+const [profileRes, experiencesRes] = await Promise.all([
+  fetchProfileSafe(),
+  fetchExperiencesSafe(),
+]);
+
+const profile = profileRes.data;
+const experiences = experiencesRes.data;
+
+function formatPeriod(startDateStr: string, endDateStr?: string | null): string {
+  if (!startDateStr) return 'Present';
+  const start = new Date(startDateStr);
+  const startFmt = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  if (!endDateStr) {
+    return `${startFmt} - Present`;
+  }
+  const end = new Date(endDateStr);
+  const endFmt = end.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return `${startFmt} - ${endFmt}`;
+}
+---
+
+<BaseLayout
+  title={`Experience — ${profile.name}`}
+  description={`Work history, software engineering roles, and academic experience of ${profile.name}.`}
+>
+  <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
+    <div class="max-w-4xl mx-auto">
+      <!-- Header -->
+      <div class="text-center max-w-xl mx-auto mb-16 gsap-reveal">
+        <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">
+          Career History
+        </span>
+        <h1 class="font-hero-serif italic text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mt-2">
+          Experience<span class="text-governor-bay-500 not-italic">.</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-hero-sans mt-3">
+          Track record across software development, full-stack engineering, and academic instruction.
+        </p>
+      </div>
+
+      <!-- Experience Timeline -->
+      <div class="space-y-6 gsap-stagger-parent">
+        {experiencesRes.error ? (
+          <DataStateNotice
+            variant="error"
+            title="Unable to Load Experience Timeline"
+            description={experiencesRes.error}
+          />
+        ) : experiences.length === 0 ? (
+          <DataStateNotice
+            variant="empty"
+            title="No Career Entries Yet"
+            description="Work experience entries will appear here once published."
+          />
+        ) : experiences.map((exp, idx) => (
+          <article class="gsap-stagger-child bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-governor-bay-500/40 transition-all duration-300 group">
+            <div class="md:w-5/12 flex items-start gap-4">
+              {exp.logo_url && (
+                <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 p-2.5 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <img src={exp.logo_url} alt={exp.company} width="24" height="24" decoding="async" class="w-6 h-6 object-contain" />
+                </div>
+              )}
+              <div>
+                <span class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 uppercase tracking-wider font-mono tabular-nums">
+                  {formatPeriod(exp.start_date, exp.end_date)}
+                </span>
+                <h2 class="font-hero-serif italic text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">
+                  {exp.role}
+                </h2>
+                {exp.company_url ? (
+                  <a
+                    href={exp.company_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1 transition-colors mt-0.5"
+                  >
+                    <span>{exp.company}</span>
+                    <span class="text-xs">↗</span>
+                  </a>
+                ) : (
+                  <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium mt-0.5">{exp.company}</p>
+                )}
+              </div>
+            </div>
+
+            <div class="md:w-7/12 space-y-3">
+              {exp.description && (
+                <div>
+                  <button
+                    type="button"
+                    class="exp-accordion-btn min-h-[44px] w-full flex items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs font-mono font-semibold text-slate-700 dark:text-slate-200 hover:border-governor-bay-500/50 transition-colors"
+                    aria-expanded={idx === 0 ? 'true' : 'false'}
+                    aria-controls={`exp-panel-${idx}`}
+                  >
+                    <span>Key Responsibilities</span>
+                    <svg
+                      class={`exp-chevron w-4 h-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${idx === 0 ? 'rotate-180' : ''}`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div
+                    id={`exp-panel-${idx}`}
+                    class={`grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none ${idx === 0 ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                  >
+                    <div class="overflow-hidden">
+                      <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed font-hero-sans pt-3 px-1">
+                        {exp.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {exp.tech_stack && exp.tech_stack.length > 0 && (
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  {exp.tech_stack.map((tech) => (
+                    <span class="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- Next Step CTA -->
+      <div class="mt-16 pt-10 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-4 gsap-reveal">
+        <p class="text-sm text-slate-600 dark:text-slate-400 font-hero-sans">
+          Interested in collaborating or seeing what I've built?
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="/projects"
+            class="px-5 py-2.5 rounded-full bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold transition-colors"
+          >
+            View Projects
+          </a>
+          <a
+            href="/contact"
+            class="px-5 py-2.5 rounded-full bg-governor-bay-600 hover:bg-governor-bay-700 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm"
+          >
+            Get in Touch
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function setupExperienceAccordions() {
+    document.querySelectorAll<HTMLButtonElement>('.exp-accordion-btn').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        const chevron = btn.querySelector('.exp-chevron');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        if (panel) {
+          panel.classList.toggle('grid-rows-[1fr]', !isExpanded);
+          panel.classList.toggle('grid-rows-[0fr]', isExpanded);
+        }
+        chevron?.classList.toggle('rotate-180', !isExpanded);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupExperienceAccordions, { once: true });
+  } else {
+    setupExperienceAccordions();
+  }
+  document.addEventListener('astro:page-load', setupExperienceAccordions);
+</script>

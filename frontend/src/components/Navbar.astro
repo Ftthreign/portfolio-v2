@@ -1,15 +1,18 @@
 ---
 import { fetchSocialLinks, type SocialLink } from '../services/api';
+import { resolveSocialSnapshots } from '../services/socialLive';
+import SocialPresenceLink from './social/SocialPresenceLink.astro';
 
 interface Props {
   socialLinks?: SocialLink[];
+  socialSnapshots?: Awaited<ReturnType<typeof resolveSocialSnapshots>>;
 }
 
 const pathname = new URL(Astro.request.url).pathname;
 
 const navItems = [
   { name: 'Home', href: '/', num: '01' },
-  { name: 'About', href: '/about', num: '02' },
+  { name: 'Experience', href: '/experience', num: '02' },
   { name: 'Projects', href: '/projects', num: '03' },
   { name: 'Services', href: '/services', num: '04' },
   { name: 'Certificate', href: '/certificate', num: '05' },
@@ -18,6 +21,7 @@ const navItems = [
 ];
 
 const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
+const socialSnapshots = Astro.props.socialSnapshots ?? await resolveSocialSnapshots(socialLinks);
 const currentYear = new Date().getFullYear();
 ---
 
@@ -207,14 +211,12 @@ const currentYear = new Date().getFullYear();
         </p>
         <div class="flex flex-wrap gap-3">
           {socialLinks.map((s) => (
-            <a
-              href={s.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-4 py-2 rounded-full bg-slate-900 dark:bg-white border border-slate-700/40 text-xs font-medium text-white dark:text-slate-900 hover:opacity-80 transition-all duration-200 font-hero-sans"
-            >
-              {s.platform} ↗
-            </a>
+            <SocialPresenceLink
+              link={s}
+              snapshot={socialSnapshots.get(s.url)}
+              variant="pill"
+              idPrefix="nav-presence"
+            />
           ))}
         </div>
       </div>

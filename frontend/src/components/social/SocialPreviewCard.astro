@@ -9,7 +9,7 @@ interface Props {
 const { snapshot } = Astro.props;
 ---
 
-<div class="w-72 sm:w-80 rounded-[24px] clay-pillar border border-border-token/80 overflow-hidden shadow-2xl text-left">
+<div class="w-72 sm:w-80 rounded-[24px] clay-pillar border border-slate-200/80 dark:border-slate-700/60 overflow-hidden shadow-2xl text-left">
   <!-- Platform Banner Strip -->
   <div class={`relative h-14 w-full overflow-hidden bg-gradient-to-r ${snapshot.bannerClass}`}>
     {snapshot.bannerUrl && (
@@ -32,7 +32,7 @@ const { snapshot } = Astro.props;
   <div class="px-4 pb-4 -mt-7 relative space-y-3">
     <!-- Avatar + Optional Badge -->
     <div class="flex items-end justify-between gap-2">
-      <div class="w-14 h-14 rounded-full p-0.5 bg-card-surface shadow-md border border-border-token/80 overflow-hidden shrink-0">
+      <div class="w-14 h-14 rounded-full p-0.5 bg-card-surface shadow-md border border-slate-200/80 dark:border-slate-700/70 overflow-hidden shrink-0">
         {snapshot.avatarUrl ? (
           <img
             src={snapshot.avatarUrl}
