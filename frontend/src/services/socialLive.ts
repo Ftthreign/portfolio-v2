@@ -15,9 +15,10 @@ const FETCH_TIMEOUT_MS = 3000;
 const cache = new Map<string, CacheEntry>();
 
 function getGitHubToken(): string | undefined {
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
   return (
     (typeof import.meta !== 'undefined' && import.meta.env?.GITHUB_TOKEN) ||
-    (typeof process !== 'undefined' ? process.env?.GITHUB_TOKEN : undefined)
+    proc?.env?.GITHUB_TOKEN
   );
 }
 
