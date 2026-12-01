@@ -8,69 +8,101 @@ interface Props {
 }
 
 const currentYear = new Date().getFullYear();
+const isContactPage = Astro.url.pathname === '/contact' || Astro.url.pathname === '/contact/';
 const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
 const socialSnapshots = await resolveSocialSnapshots(socialLinks);
 ---
 
-<footer class="bg-slate-900 dark:bg-slate-950 text-white pt-20 pb-12 rounded-t-[2.5rem] mt-24 relative overflow-x-clip border-t border-slate-800 transition-colors duration-400">
-  <!-- Governor Bay Soft Glow Effect -->
-  <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-governor-bay-600/15 blur-[140px] pointer-events-none rounded-full"></div>
+<footer class="bg-slate-900 dark:bg-slate-950 text-white pt-14 sm:pt-20 pb-10 sm:pb-12 rounded-t-[2.5rem] mt-16 sm:mt-24 relative overflow-x-clip border-t border-slate-800 transition-colors duration-300">
+  <!-- Zero-Cost Ambient Governor Bay Glow (no heavy CSS blur filter) -->
+  <div
+    class="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[360px] pointer-events-none rounded-full"
+    style="background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, transparent 70%);"
+    aria-hidden="true"
+  ></div>
 
   <div class="max-w-container mx-auto px-6 lg:px-12 relative z-10">
-    <!-- Top Big CTA Section -->
-    <div class="border-b border-slate-800 pb-16 mb-16 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-      <div class="max-w-2xl">
-        <span class="inline-block text-xs uppercase tracking-widest text-governor-bay-400 font-semibold mb-3 font-hero-sans">
-          Start a Conversation
-        </span>
-        <h2 class="font-hero-serif italic text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
-          Have an ambitious product in mind? Let's craft it together.
-        </h2>
-      </div>
+    <!-- Top CTA Section (omitted on /contact to avoid self-linking) -->
+    {!isContactPage && (
+      <div class="border-b border-slate-800 pb-10 sm:pb-14 mb-10 sm:mb-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8">
+        <div class="max-w-2xl">
+          <span class="inline-block text-xs uppercase tracking-widest text-governor-bay-400 font-semibold mb-3 font-mono">
+            Start a Conversation
+          </span>
+          <h2 class="font-hero-serif italic text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight text-balance">
+            Looking to collaborate or build something reliable together?
+          </h2>
+        </div>
 
-      <a
-        href="/contact"
-        class="magnetic px-8 py-4 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-governor-bay-600/20 hover:scale-105 transition-all duration-300 flex items-center gap-2 whitespace-nowrap font-hero-sans"
-      >
-        <span>Get in Touch</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-        </svg>
-      </a>
-    </div>
+        <a
+          href="/contact"
+          class="magnetic min-h-[48px] px-7 py-3.5 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-governor-bay-600/20 hover:-translate-y-0.5 transition-all duration-200 inline-flex items-center gap-2 whitespace-nowrap font-hero-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        >
+          <span>Get in Touch</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+          </svg>
+        </a>
+      </div>
+    )}
 
     <!-- Navigation & Info Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-800 text-slate-400 text-sm font-hero-sans">
-      <!-- Column 1: Brand info -->
-      <div class="md:col-span-1 space-y-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-white text-slate-900 font-bold flex items-center justify-center text-xs">
-            FAF
-          </div>
-          <span class="font-hero-serif italic text-lg font-bold text-white">Fadhil Abdul Fattah</span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Full Stack Developer & Digital Architect based in Indonesia. Specializing in high-performance web applications, design systems, and motion UI.
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 pb-10 sm:pb-12 border-b border-slate-800 text-slate-300 text-sm font-hero-sans">
+      <!-- Column 1: Brand Info -->
+      <div class="space-y-3">
+        <a
+          href="/"
+          class="inline-flex items-baseline gap-1 font-hero-serif italic text-xl font-bold tracking-tight text-white hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md"
+        >
+          <span>Ftthreign</span>
+          <span class="text-governor-bay-500 not-italic">.</span>
+        </a>
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
+          Fadhil Abdul Fattah — Software Developer based in Indonesia, building across mobile, backend systems, and modern web applications.
         </p>
       </div>
 
-      <!-- Column 2: Navigation -->
-      <div class="space-y-3">
-        <h2 class="text-white font-semibold text-xs uppercase tracking-wider">Sitemap</h2>
-        <ul class="space-y-2">
-          <li><a href="/" class="hover:text-governor-bay-400 transition-colors">Home</a></li>
-          <li><a href="/projects" class="hover:text-governor-bay-400 transition-colors">Projects & Case Studies</a></li>
-          <li><a href="/services" class="hover:text-governor-bay-400 transition-colors">Services & Capabilities</a></li>
-          <li><a href="/certificate" class="hover:text-governor-bay-400 transition-colors">Certifications & Honors</a></li>
-          <li><a href="/experience" class="hover:text-governor-bay-400 transition-colors">Experience</a></li>
-          <li><a href="/blog" class="hover:text-governor-bay-400 transition-colors">Writing & Journal</a></li>
+      <!-- Column 2: Sitemap -->
+      <div class="space-y-2.5">
+        <h3 class="text-white font-semibold text-xs uppercase tracking-wider font-mono">Sitemap</h3>
+        <ul class="space-y-0.5 sm:space-y-1">
+          <li>
+            <a href="/" class="min-h-[44px] sm:min-h-0 py-1.5 inline-flex items-center text-slate-300 hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md">
+              Home
+            </a>
+          </li>
+          <li>
+            <a href="/experience" class="min-h-[44px] sm:min-h-0 py-1.5 inline-flex items-center text-slate-300 hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md">
+              Experience
+            </a>
+          </li>
+          <li>
+            <a href="/projects" class="min-h-[44px] sm:min-h-0 py-1.5 inline-flex items-center text-slate-300 hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md">
+              Projects &amp; Case Studies
+            </a>
+          </li>
+          <li>
+            <a href="/services" class="min-h-[44px] sm:min-h-0 py-1.5 inline-flex items-center text-slate-300 hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md">
+              Services &amp; Capabilities
+            </a>
+          </li>
+          <li>
+            <a href="/certificate" class="min-h-[44px] sm:min-h-0 py-1.5 inline-flex items-center text-slate-300 hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md">
+              Certifications &amp; Honors
+            </a>
+          </li>
+          <li>
+            <a href="/blog" class="min-h-[44px] sm:min-h-0 py-1.5 inline-flex items-center text-slate-300 hover:text-governor-bay-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md">
+              Writing &amp; Journal
+            </a>
+          </li>
         </ul>
       </div>
 
       <!-- Column 3: Connect & Socials -->
-      <div class="space-y-3">
-        <h2 class="text-white font-semibold text-xs uppercase tracking-wider">Connect</h2>
-        <ul class="space-y-1">
+      <div class="space-y-2.5">
+        <h3 class="text-white font-semibold text-xs uppercase tracking-wider font-mono">Connect</h3>
+        <ul class="space-y-0.5 sm:space-y-1">
           {socialLinks.map((s) => (
             <li>
               <SocialPresenceLink
@@ -84,19 +116,39 @@ const socialSnapshots = await resolveSocialSnapshots(socialLinks);
         </ul>
       </div>
 
-      <!-- Column 4: System & Location -->
-      <div class="space-y-3">
-        <h2 class="text-white font-semibold text-xs uppercase tracking-wider">System</h2>
-        <p class="text-xs">Location: Indonesia / Remote</p>
-        <p class="text-xs text-slate-400">Stack: Go REST API + Astro TS + GSAP</p>
+      <!-- Column 4: Direct Contact & Back to Top -->
+      <div class="space-y-2.5">
+        <h3 class="text-white font-semibold text-xs uppercase tracking-wider font-mono">Direct</h3>
+        <div class="space-y-2 text-xs sm:text-sm">
+          <a
+            href="mailto:fadhilfattah4393@gmail.com"
+            class="min-h-[44px] sm:min-h-0 py-1 inline-flex items-center text-slate-200 hover:text-governor-bay-400 font-medium break-all transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400 rounded-md"
+          >
+            fadhilfattah4393@gmail.com
+          </a>
+          <p class="text-xs text-slate-400">
+            Bandar Lampung, Indonesia · Open for Remote
+          </p>
+          <div class="pt-2">
+            <button
+              type="button"
+              onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+              class="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-full border border-slate-700/80 hover:border-governor-bay-500 text-xs font-mono text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-400"
+              aria-label="Scroll back to top"
+            >
+              <span>Back to Top</span>
+              <span aria-hidden="true">↑</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Bottom Bar -->
-    <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 font-hero-sans gap-4">
+    <div class="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 font-hero-sans gap-3">
       <p>© {currentYear} Fadhil Abdul Fattah. All rights reserved.</p>
-      <p class="flex items-center gap-1">
-        Designed with precision & motion in Astro TS + Go
+      <p class="font-mono text-[11px] text-slate-400">
+        Built with Astro &amp; Go
       </p>
     </div>
   </div>

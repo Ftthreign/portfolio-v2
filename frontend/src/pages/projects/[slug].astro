@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import DataStateNotice from '../../components/DataStateNotice.astro';
 import { fetchProjectsSafe, fetchProjectBySlugSafe } from '../../services/api';
 import { sanitizeHtml } from '../../utils/security';
+import { optimizeCoverUrl, buildCoverSrcSet } from '../../utils/image';
 
 const { slug } = Astro.params;
 const [projectsRes, projectRes] = await Promise.all([
@@ -76,7 +77,17 @@ const nextProject = hasMultipleProjects && projects.length > 2
           style="transform-style: preserve-3d;"
         >
           <div class="w-full h-full rounded-[22px] sm:rounded-[28px] overflow-hidden bg-slate-900 aspect-[16/10] sm:aspect-[16/9] relative">
-            <img src={project.cover_image_url} alt={project.title} width="1280" height="720" decoding="async" class="w-full h-full object-cover" />
+            <img
+              src={optimizeCoverUrl(project.cover_image_url, 1280)}
+              srcset={buildCoverSrcSet(project.cover_image_url, [640, 960, 1280])}
+              sizes="(max-width: 1023px) 94vw, 1024px"
+              alt={project.title}
+              width="1280"
+              height="720"
+              decoding="async"
+              fetchpriority="high"
+              class="w-full h-full object-cover"
+            />
           </div>
         </div>
 
