@@ -56,14 +56,6 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
   let animTime = 0;
   let startDelayTimer: number | undefined;
 
-  // Normalized cursor coordinates & smooth ripple envelope
-  let targetMouseX = 0.5;
-  let targetMouseY = 0.5;
-  let mouseX = 0.5;
-  let mouseY = 0.5;
-  let targetRipple = 0;
-  let ripple = 0;
-
   let palette = getTimePalette(getJakartaHour());
   const paletteTimer = window.setInterval(() => {
     palette = getTimePalette(getJakartaHour());
@@ -72,10 +64,6 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
   const renderFrame = (time: number) => {
     const pixels = scene.paint(time, isDark, palette);
     renderer.render(pixels, {
-      time,
-      mouseX,
-      mouseY,
-      ripple,
       isDark,
     });
   };
@@ -94,12 +82,6 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
       const dt = Math.min(0.1, (now - (lastFrameTs || now)) / 1000);
       lastFrameTs = now;
       animTime += dt;
-
-      // Smooth cursor & ripple decay
-      mouseX += (targetMouseX - mouseX) * 0.16;
-      mouseY += (targetMouseY - mouseY) * 0.16;
-      ripple += (targetRipple - ripple) * 0.12;
-      targetRipple *= 0.94;
 
       renderFrame(animTime);
     }
@@ -120,25 +102,6 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
       rafId = null;
     }
   };
-
-  // Cursor interaction (desktop pointer only)
-  const onPointerMove = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') return;
-    const bounds = canvas.getBoundingClientRect();
-    if (bounds.width <= 0 || bounds.height <= 0) return;
-    targetMouseX = Math.max(0, Math.min(1, (e.clientX - bounds.left) / bounds.width));
-    targetMouseY = Math.max(0, Math.min(1, (e.clientY - bounds.top) / bounds.height));
-    targetRipple = 1.0;
-  };
-
-  const onPointerLeave = () => {
-    targetRipple = 0;
-  };
-
-  if (shouldAnimate && !isTouch) {
-    heroSection.addEventListener('pointermove', onPointerMove, { passive: true });
-    heroSection.addEventListener('pointerleave', onPointerLeave);
-  }
 
   // Visibility pause
   const onVisibilityChange = () => {
@@ -230,8 +193,6 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
     window.clearTimeout(resizeTimer);
     window.clearTimeout(startDelayTimer);
     document.removeEventListener('visibilitychange', onVisibilityChange);
-    heroSection.removeEventListener('pointermove', onPointerMove);
-    heroSection.removeEventListener('pointerleave', onPointerLeave);
     intersectionObserver?.disconnect();
     themeObserver.disconnect();
     menuObserver?.disconnect();

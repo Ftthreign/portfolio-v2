@@ -21,12 +21,7 @@ uniform vec2 uRes;
 uniform vec2 uCell;
 uniform vec2 uGrid;
 uniform float uRampLen;
-uniform vec2 uMouse;
-uniform float uTime;
-uniform float uRipple;
-uniform float uAspect;
 uniform vec3 uBg;
-uniform vec3 uAccent;
 uniform float uIsDark;
 uniform vec2 uQuietCenter;
 uniform vec2 uQuietRadius;
@@ -38,7 +33,7 @@ void main() {
   vec2 cellUv = (cell + 0.5) / uGrid;
 
   vec4 texel = texture2D(uT, cellUv);
-  vec3 col = texel.rgb;
+  vec3 tint = texel.rgb;
   float density = texel.a;
 
   // Gentle quiet-zone only directly behind the central headline text
@@ -46,14 +41,7 @@ void main() {
   float qDist = length(qDelta);
   float quietFactor = mix(0.38, 1.0, smoothstep(0.45, 1.15, qDist));
 
-  // Subtle interactive pointer ripple
-  vec2 dVec = vec2((cellUv.x - uMouse.x) * uAspect, (1.0 - cellUv.y) - uMouse.y);
-  float dist = length(dVec);
-  float wave = sin(dist * 28.0 - uTime * 5.0) * exp(-dist * 5.0) * uRipple;
-  float halo = exp(-dist * 9.0) * uRipple;
-  float rippleBoost = (max(0.0, wave) * 0.28 + halo * 0.18) * quietFactor;
-
-  float l = clamp(density * quietFactor + rippleBoost, 0.0, 1.0);
+  float l = clamp(density * quietFactor, 0.0, 1.0);
 
   // Per-cell deterministic micro-dither (disabled on empty sky cells to prevent static)
   float n = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
@@ -64,8 +52,6 @@ void main() {
     uA,
     vec2((idx + 0.06 + ic.x * 0.88) / uRampLen, 0.04 + ic.y * 0.92)
   ).a;
-
-  vec3 tint = mix(col, uAccent, clamp(rippleBoost * 1.4, 0.0, 0.65));
 
   vec3 outColor;
   if (uIsDark > 0.5) {
@@ -102,10 +88,6 @@ export interface AsciiGlyphRenderer {
   render(
     pixels: Uint8ClampedArray,
     opts: {
-      time: number;
-      mouseX: number;
-      mouseY: number;
-      ripple: number;
       isDark: boolean;
     },
   ): void;
@@ -215,12 +197,7 @@ export function createAsciiGlyphRenderer(
   const uCell = gl.getUniformLocation(program, 'uCell');
   const uGrid = gl.getUniformLocation(program, 'uGrid');
   const uRampLen = gl.getUniformLocation(program, 'uRampLen');
-  const uMouse = gl.getUniformLocation(program, 'uMouse');
-  const uTime = gl.getUniformLocation(program, 'uTime');
-  const uRipple = gl.getUniformLocation(program, 'uRipple');
-  const uAspect = gl.getUniformLocation(program, 'uAspect');
   const uBg = gl.getUniformLocation(program, 'uBg');
-  const uAccent = gl.getUniformLocation(program, 'uAccent');
   const uIsDark = gl.getUniformLocation(program, 'uIsDark');
   const uQuietCenter = gl.getUniformLocation(program, 'uQuietCenter');
   const uQuietRadius = gl.getUniformLocation(program, 'uQuietRadius');
@@ -235,7 +212,6 @@ export function createAsciiGlyphRenderer(
   let rows = 1;
   let cellW = 5;
   let cellH = 8;
-  let aspect = 1;
   let lastAtlasKey = '';
 
   const handleContextLost = (e: Event) => {
@@ -258,7 +234,6 @@ export function createAsciiGlyphRenderer(
 
     cols = Math.max(36, Math.ceil(safeW / cellW));
     rows = Math.max(20, Math.ceil(safeH / cellH));
-    aspect = safeW / safeH;
 
     const atlasKey = `${dpr}:${cellW}x${cellH}`;
     if (atlasKey !== lastAtlasKey) {
@@ -275,7 +250,6 @@ export function createAsciiGlyphRenderer(
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform2f(uCell, canvas.width / cols, canvas.height / rows);
     gl.uniform2f(uGrid, cols, rows);
-    gl.uniform1f(uAspect, aspect);
     return { cols, rows, cellWidth: cellW, cellHeight: cellH };
   };
 
@@ -302,17 +276,12 @@ export function createAsciiGlyphRenderer(
       pixels,
     );
 
-    gl.uniform2f(uMouse, opts.mouseX, 1.0 - opts.mouseY);
-    gl.uniform1f(uTime, opts.time);
-    gl.uniform1f(uRipple, opts.ripple);
     gl.uniform1f(uIsDark, opts.isDark ? 1.0 : 0.0);
 
     if (opts.isDark) {
       gl.uniform3f(uBg, 11 / 255, 17 / 255, 32 / 255); // #0b1120
-      gl.uniform3f(uAccent, 96 / 255, 165 / 255, 250 / 255); // #60a5fa
     } else {
       gl.uniform3f(uBg, 252 / 255, 248 / 255, 248 / 255); // #fcf8f8
-      gl.uniform3f(uAccent, 37 / 255, 99 / 255, 235 / 255); // #2563eb
     }
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

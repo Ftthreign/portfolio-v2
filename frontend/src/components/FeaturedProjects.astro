@@ -8,6 +8,28 @@ interface Props {
 }
 
 const { projects, error = null } = Astro.props;
+
+function optimizeCoverUrl(url: string | undefined, width: number): string {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('images.unsplash.com')) {
+      parsed.searchParams.set('w', String(width));
+      parsed.searchParams.set('q', '75');
+      parsed.searchParams.set('auto', 'format');
+      parsed.searchParams.set('fit', 'crop');
+      return parsed.toString();
+    }
+  } catch {
+    // Fallback for relative or malformed URLs
+  }
+  return url;
+}
+
+function buildCoverSrcSet(url: string | undefined): string | undefined {
+  if (!url || !url.includes('images.unsplash.com')) return undefined;
+  return `${optimizeCoverUrl(url, 480)} 480w, ${optimizeCoverUrl(url, 760)} 760w`;
+}
 ---
 
 <section class="featured-projects-section max-w-container mx-auto px-6 lg:px-12 py-20 relative select-none">
@@ -59,10 +81,12 @@ const { projects, error = null } = Astro.props;
           <!-- Image Container -->
           <div class={`relative overflow-hidden bg-slate-100 dark:bg-slate-800/80 ${isWide ? 'lg:w-1/2 min-h-[280px] sm:min-h-[340px]' : 'aspect-[16/10]'}`}>
             <img
-              src={project.cover_image_url}
+              src={optimizeCoverUrl(project.cover_image_url, isWide ? 760 : 560)}
+              srcset={buildCoverSrcSet(project.cover_image_url)}
+              sizes={isWide ? '(max-width: 1023px) 92vw, 45vw' : '(max-width: 1023px) 92vw, 30vw'}
               alt={project.title}
-              width="800"
-              height="500"
+              width="760"
+              height="475"
               decoding="async"
               class="project-tilt-target w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               loading="lazy"
