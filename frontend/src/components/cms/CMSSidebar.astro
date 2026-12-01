@@ -165,6 +165,9 @@ const navModules = [
 
     updateActiveState();
 
+    if (lightBtn.dataset.bound === 'true') return;
+    lightBtn.dataset.bound = 'true';
+
     lightBtn.addEventListener('click', () => {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', 'light');
@@ -177,8 +180,11 @@ const navModules = [
       updateActiveState();
     });
 
+    const w = window as unknown as { __cmsSidebarObserver?: MutationObserver };
+    w.__cmsSidebarObserver?.disconnect();
     const observer = new MutationObserver(() => updateActiveState());
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    w.__cmsSidebarObserver = observer;
   }
 
   if (document.readyState === 'loading') {

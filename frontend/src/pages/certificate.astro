@@ -351,6 +351,8 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
     function setupCertificatesUI() {
       const filterBtns = document.querySelectorAll('.cert-filter-btn');
       const searchInput = document.getElementById('cert-search') as HTMLInputElement | null;
+      if (searchInput?.dataset.bound === 'true') return;
+      if (searchInput) searchInput.dataset.bound = 'true';
       const emptyState = document.getElementById('empty-state');
       const lightbox = document.getElementById('cert-lightbox');
       const closeBtn = document.getElementById('close-lightbox');

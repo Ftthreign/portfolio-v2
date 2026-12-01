@@ -46,7 +46,8 @@
 <script>
   function setupMobileHeaderTheme() {
     const btn = document.getElementById('cms-mobile-theme-btn');
-    if (!btn) return;
+    if (!btn || btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
 
     btn.addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');

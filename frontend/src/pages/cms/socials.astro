@@ -1,0 +1,226 @@
+---
+import CMSLayout from '../../layouts/CMSLayout.astro';
+import { fetchSocialLinks } from '../../services/api';
+
+const socials = await fetchSocialLinks();
+---
+
+<CMSLayout title="Manage Social Links - CMS Admin Portal" activeNav="socials">
+  <div id="socials-cms-root" class="p-6 lg:p-10 space-y-8 max-w-7xl">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">CMS ADMIN PORTAL</span>
+        <h1 class="font-serif italic font-normal text-3xl text-slate-900 dark:text-governor-bay-300 mt-1">Manage Social Links</h1>
+      </div>
+      <a href="/cms" class="min-h-[44px] inline-flex items-center px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors font-sans">
+        ← Back to Overview
+      </a>
+    </div>
+
+    <div id="social-toast" role="status" aria-live="polite" class="hidden items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border text-xs font-semibold font-sans">
+      <span id="social-toast-msg"></span>
+      <button type="button" id="social-toast-close" aria-label="Close notification" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10">✕</button>
+    </div>
+
+    <div class="bg-white dark:bg-[#0f172a] p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="social-form-heading" class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Add Social Link</h2>
+        <button type="button" id="social-cancel-edit" class="hidden min-h-[44px] px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold">
+          Cancel Edit
+        </button>
+      </div>
+
+      <form id="social-form" class="space-y-4">
+        <input type="hidden" id="social-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="social-platform" class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Platform *</label>
+            <input id="social-platform" type="text" required placeholder="GitHub / LinkedIn / X" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white" />
+          </div>
+          <div>
+            <label for="social-url" class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Profile URL *</label>
+            <input id="social-url" type="url" required placeholder="https://github.com/..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="social-icon" class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Icon Key</label>
+            <input id="social-icon" type="text" placeholder="github / linkedin / twitter" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white font-mono" />
+          </div>
+          <div>
+            <label for="social-order" class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Order Index</label>
+            <input id="social-order" type="number" value="0" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white font-mono" />
+          </div>
+        </div>
+
+        <button id="social-submit-btn" type="submit" class="min-h-[44px] px-6 py-3 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
+          Add Social Link
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card overflow-hidden">
+      <div class="p-6 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="font-serif italic font-normal text-lg text-slate-900 dark:text-governor-bay-300">Connected Links ({socials.length})</h3>
+      </div>
+
+      {socials.length === 0 ? (
+        <div class="p-8 text-center text-sm text-slate-600 dark:text-slate-400">No social links configured yet.</div>
+      ) : (
+        <div class="divide-y divide-slate-100 dark:divide-slate-800">
+          {socials.map((s) => (
+            <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
+              <div class="space-y-1 min-w-0">
+                <h4 class="font-semibold text-slate-900 dark:text-white text-base">{s.platform}</h4>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-governor-bay-600 dark:text-governor-bay-400 hover:underline break-all">
+                  {s.url}
+                </a>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  class="btn-edit-social min-h-[44px] px-4 py-2 rounded-full bg-governor-bay-50 dark:bg-governor-bay-950/60 text-governor-bay-700 dark:text-governor-bay-300 text-xs font-semibold border border-governor-bay-200/80 dark:border-governor-bay-800/60"
+                  data-social={JSON.stringify(s)}
+                >
+                  Edit
+                </button>
+                {s.id && (
+                  <button
+                    type="button"
+                    class="btn-delete-social min-h-[44px] px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-semibold border border-rose-200/80 dark:border-rose-900/60"
+                    data-id={s.id}
+                    data-platform={s.platform}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</CMSLayout>
+
+<script>
+  import { createSocialLink, updateSocialLink, deleteSocialLink } from '../../services/api';
+  import type { SocialLink } from '../../services/types';
+
+  function initSocialsCMS() {
+    const root = document.getElementById('socials-cms-root');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const form = document.getElementById('social-form') as HTMLFormElement | null;
+    const heading = document.getElementById('social-form-heading');
+    const cancelBtn = document.getElementById('social-cancel-edit');
+    const submitBtn = document.getElementById('social-submit-btn') as HTMLButtonElement | null;
+
+    const idInput = document.getElementById('social-id') as HTMLInputElement | null;
+    const platformInput = document.getElementById('social-platform') as HTMLInputElement | null;
+    const urlInput = document.getElementById('social-url') as HTMLInputElement | null;
+    const iconInput = document.getElementById('social-icon') as HTMLInputElement | null;
+    const orderInput = document.getElementById('social-order') as HTMLInputElement | null;
+
+    const toast = document.getElementById('social-toast');
+    const toastMsg = document.getElementById('social-toast-msg');
+    const toastClose = document.getElementById('social-toast-close');
+
+    const showToast = (msg: string, isError = false) => {
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.className = `flex items-center justify-between gap-3 px-5 py-3.5 rounded-2xl border text-xs font-semibold font-sans ${
+        isError
+          ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+          : 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+      }`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    toastClose?.addEventListener('click', () => toast?.classList.add('hidden'));
+
+    cancelBtn?.addEventListener('click', () => {
+      form?.reset();
+      if (idInput) idInput.value = '';
+      if (heading) heading.textContent = 'Add Social Link';
+      if (submitBtn) submitBtn.textContent = 'Add Social Link';
+      cancelBtn.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.btn-edit-social').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const raw = (btn as HTMLElement).dataset.social;
+        if (!raw) return;
+        const s = JSON.parse(raw) as SocialLink;
+        if (idInput) idInput.value = s.id || '';
+        if (platformInput) platformInput.value = s.platform || '';
+        if (urlInput) urlInput.value = s.url || '';
+        if (iconInput) iconInput.value = s.icon || '';
+        if (orderInput) orderInput.value = String(s.order_index ?? 0);
+
+        if (heading) heading.textContent = `Edit Social Link: ${s.platform}`;
+        if (submitBtn) submitBtn.textContent = 'Save Changes';
+        cancelBtn?.classList.remove('hidden');
+        platformInput?.focus();
+      });
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = idInput?.value.trim() || '';
+      const payload: SocialLink = {
+        platform: platformInput?.value.trim() || '',
+        url: urlInput?.value.trim() || '',
+        icon: iconInput?.value.trim() || '',
+        order_index: Number(orderInput?.value || 0),
+      };
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+      }
+
+      try {
+        if (editId) {
+          await updateSocialLink(editId, payload);
+          showToast('Social link updated. Reloading...');
+        } else {
+          await createSocialLink(payload);
+          showToast('Social link added. Reloading...');
+        }
+        window.setTimeout(() => window.location.reload(), 550);
+      } catch (err: any) {
+        showToast(err?.friendlyMessage || err?.message || 'Failed to save social link.', true);
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editId ? 'Save Changes' : 'Add Social Link';
+        }
+      }
+    });
+
+    document.querySelectorAll('.btn-delete-social').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const el = btn as HTMLButtonElement;
+        const id = el.dataset.id;
+        if (!id || !window.confirm(`Delete "${el.dataset.platform}"?`)) return;
+        el.disabled = true;
+        try {
+          await deleteSocialLink(id);
+          window.location.reload();
+        } catch (err: any) {
+          showToast(err?.friendlyMessage || err?.message || 'Failed to delete social link.', true);
+          el.disabled = false;
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSocialsCMS, { once: true });
+  } else {
+    initSocialsCMS();
+  }
+  document.addEventListener('astro:page-load', initSocialsCMS);
+</script>

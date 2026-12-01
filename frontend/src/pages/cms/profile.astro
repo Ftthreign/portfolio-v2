@@ -569,6 +569,11 @@ const profile: Profile = profileRes.data;
     });
   }
 
-  // Gunakan astro:page-load agar kompatibel dengan Astro ViewTransitions & direct navigation
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initProfileManager, { once: true });
+  } else {
+    initProfileManager();
+  }
+
   document.addEventListener('astro:page-load', initProfileManager);
 </script>
