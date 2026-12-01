@@ -123,7 +123,7 @@ const projects = projectsRes.data;
           <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
             <div class="flex items-center gap-4 min-w-0">
               {p.cover_image_url && (
-                <img src={p.cover_image_url} alt={p.title} class="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+                <img src={p.cover_image_url} alt={p.title} width="56" height="56" decoding="async" class="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
               )}
               <div class="min-w-0">
                 <h4 class="font-serif italic font-normal text-slate-900 dark:text-white text-base truncate">{p.title}</h4>

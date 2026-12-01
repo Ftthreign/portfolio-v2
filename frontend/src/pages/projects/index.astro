@@ -16,7 +16,7 @@ const projects = projectsRes.data;
     <!-- Header Section -->
     <div class="max-w-3xl mb-12 space-y-3 gsap-reveal">
       <div class="flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-governor-bay-500 animate-pulse"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-governor-bay-500"></span>
         <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
           Portfolio Archive
         </span>
@@ -51,6 +51,9 @@ const projects = projectsRes.data;
               <img
                 src={project.cover_image_url}
                 alt={project.title}
+                width="800"
+                height="500"
+                decoding="async"
                 class="project-tilt-target w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                 loading="lazy"
               />

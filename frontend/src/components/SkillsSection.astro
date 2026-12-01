@@ -125,7 +125,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
           <div class="flex items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
             <div class="flex items-center gap-3 sm:gap-4">
               <div id="solar-detail-icon-wrap" class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0">
-                <img id="solar-detail-icon" src="https://cdn.simpleicons.org/typescript/3178C6" alt="Skill Icon" class="w-6 h-6 sm:w-9 sm:h-9 object-contain" />
+                <img id="solar-detail-icon" src="https://cdn.simpleicons.org/typescript/3178C6" alt="Skill Icon" width="36" height="36" decoding="async" class="w-6 h-6 sm:w-9 sm:h-9 object-contain" />
               </div>
               <div>
                 <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-xl sm:text-3xl lg:text-4xl text-slate-900 dark:text-white leading-tight">TypeScript</h3>
@@ -146,7 +146,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
             class="w-full py-3 sm:py-3.5 px-6 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-governor-bay-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-hero-sans text-xs sm:text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2.5 group cursor-pointer"
             type="button"
           >
-            <span id="solar-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse group-hover:bg-white"></span>
+            <span id="solar-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 group-hover:bg-white"></span>
             <span id="solar-resume-text">▶ Close & Resume Solar Orbit</span>
           </button>
         </article>
@@ -246,6 +246,9 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
                         <img
                           src={planet.iconUrl}
                           alt={planet.name}
+                          width="44"
+                          height="44"
+                          decoding="async"
                           class="planet-icon w-8 h-8 sm:w-11 sm:h-11 object-contain transition-all duration-300 group-hover/planet:scale-125 drop-shadow-md"
                         />
                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold font-hero-sans whitespace-nowrap shadow-xl opacity-0 group-hover/planet:opacity-100 pointer-events-none transition-all duration-200 -translate-y-1 group-hover/planet:translate-y-0 z-30">
@@ -266,7 +269,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
   <div id="variant-grid" class="skills-variant hidden opacity-0 relative z-10 transition-all duration-300">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
       {skillCategories.map((cat) => (
-        <article data-grid-category={cat.id} class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between hover:border-governor-bay-500/40 transition-all duration-300 group">
+        <article data-grid-category={cat.id} class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between hover:border-governor-bay-500/40 transition-all duration-300 group">
           <div>
             <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-100 dark:border-slate-800">
               <div class="flex items-center gap-3">
@@ -285,7 +288,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                       <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 p-1.5 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center shrink-0">
-                        <img src={skill.iconUrl} alt={skill.name} class="w-5 h-5 object-contain" />
+                        <img src={skill.iconUrl} alt={skill.name} width="20" height="20" decoding="async" class="w-5 h-5 object-contain" />
                       </div>
                       <div>
                         <span class="font-hero-sans font-bold text-sm text-slate-900 dark:text-slate-100 block leading-tight">

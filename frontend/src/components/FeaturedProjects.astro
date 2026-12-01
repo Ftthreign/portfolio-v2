@@ -61,6 +61,9 @@ const { projects, error = null } = Astro.props;
             <img
               src={project.cover_image_url}
               alt={project.title}
+              width="800"
+              height="500"
+              decoding="async"
               class="project-tilt-target w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
               loading="lazy"
             />
