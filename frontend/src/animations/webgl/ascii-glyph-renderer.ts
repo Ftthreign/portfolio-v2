@@ -221,6 +221,8 @@ export function createAsciiGlyphRenderer(
   canvas.addEventListener('webglcontextlost', handleContextLost);
 
   const resize = (widthCss: number, heightCss: number) => {
+    if (gl.isContextLost()) return { cols, rows, cellWidth: cellW, cellHeight: cellH };
+    gl.useProgram(program);
     const safeW = Math.max(1, Math.round(widthCss));
     const safeH = Math.max(1, Math.round(heightCss));
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
@@ -261,6 +263,7 @@ export function createAsciiGlyphRenderer(
   const render: AsciiGlyphRenderer['render'] = (pixels, opts) => {
     if (gl.isContextLost()) return;
     if (pixels.length !== cols * rows * 4) return;
+    gl.useProgram(program);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, gridTex);
@@ -295,7 +298,6 @@ export function createAsciiGlyphRenderer(
     gl.deleteShader(vert);
     gl.deleteShader(frag);
     gl.deleteProgram(program);
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
   };
 
   return {

@@ -21,10 +21,10 @@ const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
 const currentYear = new Date().getFullYear();
 ---
 
-<header id="site-header" transition:name="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center transition-all duration-500 pointer-events-none">
-  <nav id="main-nav" class="nav-container pointer-events-auto transition-all duration-500 ease-out flex items-center justify-between w-full max-w-container px-6 sm:px-12 py-4 sm:py-5 border-b border-transparent bg-transparent">
+<header id="site-header" transition:name="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center pointer-events-none">
+  <nav id="main-nav" class="nav-container pointer-events-auto origin-top will-change-transform transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out flex items-center justify-between w-full max-w-container px-6 sm:px-10 py-4 sm:py-5 rounded-full border border-transparent bg-transparent">
     <a href="/" class="flex items-center gap-2.5 group z-[100]">
-      <span class="font-hero-serif italic text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-governor-bay-600 transition-colors">
+      <span id="nav-brand-text" class="font-hero-serif italic text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-governor-bay-600 transition-colors">
         Ftthreign <span class="text-governor-bay-500 not-italic">.</span>
       </span>
     </a>
@@ -121,7 +121,7 @@ const currentYear = new Date().getFullYear();
   </nav>
 </header>
 
-<!-- Full-Screen Interactive Overlay (Vice-Versa Theme Inverted) -->
+<!-- Full-Screen Interactive Overlay (Vice-Versa Theme Inverted, 100% Opaque) -->
 <div
   id="nav-fullscreen-overlay"
   role="dialog"
@@ -129,8 +129,7 @@ const currentYear = new Date().getFullYear();
   aria-label="Site Navigation"
   aria-hidden="true"
   inert
-  class="nav-fullscreen-overlay fixed inset-0 z-[90] bg-slate-950/[0.98] dark:bg-slate-50/[0.98] lg:bg-slate-950/95 lg:dark:bg-slate-50/95 lg:backdrop-blur-2xl text-slate-100 dark:text-slate-900 flex flex-col justify-between p-6 sm:p-12 lg:p-16 pointer-events-none select-none overflow-y-auto transition-colors duration-500"
-  style="clip-path: circle(0px at 90% 4%);"
+  class="nav-fullscreen-overlay invisible opacity-0 fixed inset-0 h-[100dvh] z-[90] bg-slate-950 dark:bg-slate-50 text-slate-100 dark:text-slate-900 flex flex-col justify-between px-6 py-4 sm:px-10 sm:py-6 lg:px-16 lg:py-8 pointer-events-none select-none overflow-y-auto will-change-[transform,opacity]"
 >
   <!-- Ambient Radial Governor Bay Glow Backdrop (zero-cost gradient, no blur filter) -->
   <div
@@ -139,13 +138,13 @@ const currentYear = new Date().getFullYear();
   ></div>
 
   <!-- Overlay Header Spacer -->
-  <div class="h-16 w-full shrink-0"></div>
+  <div class="h-12 sm:h-14 w-full shrink-0"></div>
 
   <!-- Overlay Content Layout -->
-  <div class="max-w-container mx-auto w-full flex-1 flex flex-col lg:flex-row justify-between items-center gap-12 py-6 my-auto">
+  <div class="max-w-container mx-auto w-full flex-1 flex flex-col lg:flex-row justify-between items-center gap-8 lg:gap-12 py-2 sm:py-3 my-auto">
     <!-- Left Column: Borderless Interactive Editorial Menu Links -->
-    <div class="flex flex-col gap-2 sm:gap-4 w-full lg:w-3/5">
-      <div class="flex items-center gap-3 mb-2">
+    <div class="flex flex-col gap-1 sm:gap-1.5 lg:gap-2 w-full lg:w-3/5">
+      <div class="flex items-center gap-3 mb-1 sm:mb-2">
         <p class="text-xs font-bold tracking-widest uppercase font-hero-sans opacity-90">
           Navigation
         </p>
@@ -156,9 +155,9 @@ const currentYear = new Date().getFullYear();
         return (
           <a
             href={item.href}
-            class="nav-overlay-link group flex items-center justify-between py-2 px-1 rounded-xl border-0 transition-all duration-300"
+            class="nav-overlay-link group flex items-center justify-between py-1 sm:py-1.5 px-1 rounded-xl border-0 transition-all duration-300"
           >
-            <div class="flex items-baseline gap-4 sm:gap-6 font-hero-serif italic text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal leading-tight">
+            <div class="flex items-baseline gap-4 sm:gap-6 font-hero-serif italic text-2xl sm:text-4xl md:text-[2.75rem] lg:text-5xl xl:text-[3.5rem] font-normal leading-[1.15]">
               <!-- Index Number -->
               <span class="text-xs sm:text-sm font-hero-sans not-italic font-bold opacity-80 group-hover:opacity-100 transition-opacity">
                 {item.num}
@@ -212,7 +211,7 @@ const currentYear = new Date().getFullYear();
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="px-4 py-2 rounded-full bg-slate-900/80 dark:bg-white/80 border border-slate-700/40 text-xs font-medium text-white dark:text-slate-900 hover:opacity-80 transition-all duration-200 font-hero-sans"
+              class="px-4 py-2 rounded-full bg-slate-900 dark:bg-white border border-slate-700/40 text-xs font-medium text-white dark:text-slate-900 hover:opacity-80 transition-all duration-200 font-hero-sans"
             >
               {s.platform} ↗
             </a>
@@ -223,7 +222,7 @@ const currentYear = new Date().getFullYear();
   </div>
 
   <!-- Overlay Footer -->
-  <div class="max-w-container mx-auto w-full flex flex-col sm:flex-row justify-between items-center border-t border-slate-800/40 pt-6 text-xs opacity-85 font-hero-sans shrink-0 gap-2">
+  <div class="max-w-container mx-auto w-full flex flex-col sm:flex-row justify-between items-center border-t border-slate-800/40 pt-3 sm:pt-4 text-xs opacity-85 font-hero-sans shrink-0 gap-2">
     <span>© {currentYear} Fadhil Abdul Fattah. All rights reserved.</span>
     <span>Press <kbd class="px-2 py-1 rounded bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px]">ESC</kbd> to exit menu</span>
   </div>
