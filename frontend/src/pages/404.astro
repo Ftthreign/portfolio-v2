@@ -7,6 +7,7 @@ import ErrorScreen from '../components/ErrorScreen.astro';
 <BaseLayout
   title="404 Page Not Found"
   description="The celestial coordinates or page record you are seeking does not exist or has migrated."
+  noindex={true}
 >
   <ErrorScreen statusCode={404} />
 </BaseLayout>

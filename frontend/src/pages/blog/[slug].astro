@@ -14,11 +14,31 @@ if (!postRes.error && !postRes.data) {
 
 const post = postRes.data;
 const safeContent = post ? sanitizeHtml(post.content) : '';
+const articleJsonLd = post
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.excerpt,
+      image: post.cover_image_url || undefined,
+      datePublished: post.published_at || undefined,
+      author: {
+        '@type': 'Person',
+        name: 'Fadhil Abdul Fattah',
+        url: 'https://my-ftthreign.my.id',
+      },
+    }
+  : undefined;
 ---
 
 <BaseLayout
   title={post ? `${post.title} - Fadhil Abdul Fattah` : 'Article Unavailable'}
   description={post ? post.excerpt : 'Unable to load this article.'}
+  ogType={post ? 'article' : 'website'}
+  ogImage={post?.cover_image_url}
+  publishedTime={post?.published_at}
+  noindex={!post}
+  jsonLd={articleJsonLd}
 >
   {postRes.error || !post ? (
     <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">

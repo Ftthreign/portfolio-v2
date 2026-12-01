@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /cms/
+Disallow: /404
+
+Sitemap: https://my-ftthreign.my.id/sitemap.xml

@@ -24,8 +24,9 @@ Astro.response.statusText = config.statusText;
 ---
 
 <BaseLayout
-  title={`${statusCode} ${config.statusText} `}
+  title={`${statusCode} ${config.statusText}`}
   description={config.description}
+  noindex={true}
 >
   <ErrorScreen statusCode={statusCode} />
 </BaseLayout>

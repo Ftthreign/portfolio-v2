@@ -19,12 +19,35 @@ const profile = profileRes.data;
 const featuredProjects = projectsRes.data.slice(0, 4);
 const latestBlogPosts = blogPostsRes.data.slice(0, 3);
 
+const metaDescription =
+  profile.bio && profile.bio.trim().length > 0
+    ? profile.bio
+    : 'Portfolio of Fadhil Abdul Fattah (Ftthreign), Software Developer & cum laude Informatics Engineering graduate from Universitas Lampung.';
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  alternateName: 'Ftthreign',
+  url: 'https://my-ftthreign.my.id',
+  jobTitle: 'Software Developer',
+  description: metaDescription,
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Universitas Lampung',
+    url: 'https://www.unila.ac.id',
+  },
+  knowsAbout: ['Mobile Development', 'Backend Engineering', 'Go', 'TypeScript', 'Astro', 'PostgreSQL', 'UI/UX'],
+  sameAs: socialLinks.map((s) => s.url),
+};
+
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
 ---
 
 <BaseLayout
-  title={`${profile.name} - Software Developer & Tech Enthusiastic`}
-  description={profile.bio}
+  title={`${profile.name} — Software, Mobile & Web Developer`}
+  description={metaDescription}
+  jsonLd={personJsonLd}
 >
   <Hero name={profile.name} tagline={profile.tagline} />
   <AboutIntro socialLinks={socialLinks} socialSnapshots={socialSnapshots} />

@@ -32,8 +32,10 @@ const nextProject = hasMultipleProjects && projects.length > 2
 ---
 
 <BaseLayout
-  title={project ? `${project.title} - Case Study` : 'Case Study Unavailable'}
+  title={project ? `${project.title} — Case Study | Fadhil Abdul Fattah` : 'Case Study Unavailable'}
   description={project ? project.short_description : 'Unable to load this case study.'}
+  ogImage={project?.cover_image_url}
+  noindex={!project}
 >
   {projectRes.error || !project ? (
     <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
