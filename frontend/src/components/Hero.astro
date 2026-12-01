@@ -56,6 +56,7 @@ const {
 <!-- Client Script -->
 <script>
   import { initHeroInteractiveAnimations } from '../animations/components/hero';
+  import { initHeroAsciiBackdrop } from '../animations/webgl/init-hero-ascii';
 
   let cleanupHero: (() => void) | undefined;
   let cleanupAscii: (() => void) | undefined;
@@ -71,8 +72,7 @@ const {
     }
   };
 
-  const loadAsciiBackdrop = async () => {
-    const { initHeroAsciiBackdrop } = await import('../animations/webgl/init-hero-ascii');
+  const loadAsciiBackdrop = () => {
     if (document.getElementById('hero-ascii-canvas')) {
       cleanupAscii = initHeroAsciiBackdrop();
     }
@@ -85,9 +85,9 @@ const {
     });
     const scheduleBackdrop = () => {
       if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(() => void loadAsciiBackdrop(), { timeout: 1200 });
+        window.requestIdleCallback(() => loadAsciiBackdrop(), { timeout: 1200 });
       } else {
-        globalThis.setTimeout(() => void loadAsciiBackdrop(), 250);
+        globalThis.setTimeout(() => loadAsciiBackdrop(), 250);
       }
     };
     if (document.readyState === 'complete') {
