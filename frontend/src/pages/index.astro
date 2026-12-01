@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
-import TechStackMarquee from '../components/TechStackMarquee.astro';
-import ProcessSection from '../components/ProcessSection.astro';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
 import ServicesTeaser from '../components/ServicesTeaser.astro';
 import LatestBlog from '../components/LatestBlog.astro';
@@ -25,10 +23,8 @@ const latestBlogPosts = blogPostsRes.data.slice(0, 3);
   preloadImage="/sketch_me.webp"
 >
   <Hero name={profile.name} tagline={profile.tagline} />
-  <TechStackMarquee />
-  <ProcessSection />
-  <SkillsSection />
   <FeaturedProjects projects={featuredProjects} error={projectsRes.error} />
+  <SkillsSection />
   <LatestBlog posts={latestBlogPosts} error={blogPostsRes.error} />
   <ServicesTeaser />
 </BaseLayout>

@@ -302,3 +302,149 @@ html.dark .clay-pill-active {
     0 8px 20px -3px rgba(37, 99, 235, 0.35),
     inset 1px 1px 2px 0px rgba(147, 197, 253, 0.25);
 }
+
+/* ============================================================
+ * Mini Alpine Sky Theme Switch & Coordinated Theme Shift
+ * ============================================================ */
+.alpine-sky-day {
+  fill: #dbeafe;
+}
+
+.alpine-sky-night {
+  fill: #0f172a;
+  opacity: 0;
+  transition: opacity 450ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-sky-night {
+  opacity: 1;
+}
+
+.alpine-clouds {
+  fill: #ffffff;
+  transition:
+    transform 450ms cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 450ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-clouds {
+  transform: translateY(10px);
+  opacity: 0;
+}
+
+.alpine-stars {
+  fill: #e0f2fe;
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: 20px 10px;
+  transition:
+    transform 450ms cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 450ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-stars {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.alpine-landscape {
+  transition: filter 450ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-landscape {
+  filter: brightness(0.75) saturate(0.85);
+}
+
+.alpine-peak-far {
+  fill: #64748b;
+}
+
+.alpine-ridge-near {
+  fill: #334155;
+}
+
+.alpine-dome,
+.alpine-dome-wall {
+  fill: #e2e8f0;
+}
+
+.alpine-pine {
+  fill: #15803d;
+}
+
+.alpine-lake {
+  fill: #3b82f6;
+  opacity: 0.72;
+}
+
+.alpine-thumb {
+  transform: translateX(0);
+  transition: transform 650ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-thumb {
+  transform: translateX(32px);
+}
+
+.alpine-sun-rays {
+  color: #f59e0b;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  transition:
+    transform 450ms cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 350ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-sun-rays {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.65);
+}
+
+.alpine-disc {
+  background-color: #fbbf24;
+  box-shadow:
+    0 2px 6px rgba(245, 158, 11, 0.45),
+    inset -2px -2px 4px rgba(217, 119, 6, 0.35);
+  transition:
+    background-color 350ms cubic-bezier(0.33, 0, 0.2, 1),
+    box-shadow 350ms cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+html.dark .alpine-disc {
+  background-color: #e2e8f0;
+  box-shadow:
+    0 0 10px rgba(226, 232, 240, 0.4),
+    inset -3px -2px 5px rgba(100, 116, 139, 0.45);
+}
+
+.alpine-moon-craters {
+  fill: #64748b;
+  opacity: 0;
+  transition: opacity 350ms cubic-bezier(0.33, 0, 0.2, 1) 120ms;
+}
+
+html.dark .alpine-moon-craters {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-shifting,
+  html.theme-shifting *:not(.alpine-theme-switch, .alpine-theme-switch *, canvas) {
+    transition-property: background-color, color, border-color, fill, stroke !important;
+    transition-duration: 550ms !important;
+    transition-timing-function: cubic-bezier(0.33, 0, 0.2, 1) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alpine-sky-night,
+  .alpine-clouds,
+  .alpine-stars,
+  .alpine-landscape,
+  .alpine-thumb,
+  .alpine-sun-rays,
+  .alpine-disc,
+  .alpine-moon-craters {
+    transition: none !important;
+  }
+}

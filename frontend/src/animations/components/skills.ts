@@ -14,17 +14,15 @@ interface SolarDOM {
   rotators: NodeListOf<HTMLElement>;
   stageCol: HTMLElement | null;
   sideDetailWrap: HTMLElement | null;
+  sideDetailCard: HTMLElement | null;
   sunTitle: HTMLElement | null;
   sunCount: HTMLElement | null;
   sunCore: HTMLElement | null;
   coreGyroRing: HTMLElement | null;
   detailIcon: HTMLImageElement | null;
+  detailCategory: HTMLElement | null;
   detailName: HTMLElement | null;
-  detailTag: HTMLElement | null;
   detailDesc: HTMLElement | null;
-  resumeBtn: HTMLElement | null;
-  resumeText: HTMLElement | null;
-  statusDot: HTMLElement | null;
   orbitStage: HTMLElement | null;
 }
 
@@ -44,6 +42,9 @@ export class SkillsOrbitController {
   };
   private cleanups: Array<() => void> = [];
   private observer: IntersectionObserver | null = null;
+  private orbitAnimations: Animation[] = [];
+  private rateRafId: number | null = null;
+  private isInView = true;
 
   constructor(gsapInstance: GSAPInstance) {
     this.gsap = gsapInstance;
@@ -59,9 +60,14 @@ export class SkillsOrbitController {
     this.bindCategoryFilters();
     this.bindPlanetNodes();
     this.bindControls();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+    if (!motionConfig.shouldAnimate({ essential: true })) {
+      this.gsap.set([this.dom.rings, this.dom.planets], { opacity: 1, scale: 1 });
       this.pause();
     } else {
+      this.playEntranceReveal();
+      this.startOrbitAnimations();
+      this.bindHoverSlowdown();
       this.bindStageTilt();
       this.initViewportObserver();
     }
@@ -74,6 +80,13 @@ export class SkillsOrbitController {
       this.observer.disconnect();
       this.observer = null;
     }
+    if (this.rateRafId !== null) {
+      cancelAnimationFrame(this.rateRafId);
+      this.rateRafId = null;
+    }
+
+    this.orbitAnimations.forEach((anim) => anim.cancel());
+    this.orbitAnimations = [];
 
     this.cleanups.forEach((cleanup) => cleanup());
     this.cleanups = [];
@@ -84,22 +97,14 @@ export class SkillsOrbitController {
     if (this.dom.sideDetailWrap) {
       this.gsap.killTweensOf(this.dom.sideDetailWrap);
     }
+    if (this.dom.sideDetailCard) {
+      this.gsap.killTweensOf(this.dom.sideDetailCard);
+    }
   }
 
   public pause(): void {
     this.state.isPaused = true;
-    this.dom.rotators.forEach((rotator) => {
-      rotator.style.animationPlayState = "paused";
-    });
-    if (this.dom.coreGyroRing) {
-      this.dom.coreGyroRing.style.animationPlayState = "paused";
-    }
-    if (this.dom.statusDot) {
-      this.dom.statusDot.classList.replace("bg-emerald-500", "bg-amber-500");
-    }
-    if (this.dom.resumeText) {
-      this.dom.resumeText.textContent = "▶ Close & Resume Orbit";
-    }
+    this.syncOrbitPlayback();
   }
 
   public resume(): void {
@@ -107,12 +112,7 @@ export class SkillsOrbitController {
     this.state.isShifted = false;
     this.state.activePlanet = null;
 
-    this.dom.rotators.forEach((rotator) => {
-      rotator.style.animationPlayState = "running";
-    });
-    if (this.dom.coreGyroRing) {
-      this.dom.coreGyroRing.style.animationPlayState = "running";
-    }
+    this.syncOrbitPlayback();
 
     this.dom.planets.forEach((p) => {
       p.classList.remove("active-planet");
@@ -126,38 +126,40 @@ export class SkillsOrbitController {
 
     this.resetStagePosition();
     this.closeSideDetail();
-
-    if (this.dom.statusDot) {
-      this.dom.statusDot.classList.replace("bg-amber-500", "bg-emerald-500");
-    }
-    if (this.dom.resumeText) {
-      this.dom.resumeText.textContent = "▶ Close & Resume Solar Orbit";
-    }
   }
 
   /**
    * Selects an individual skill planet node, pauses the system,
-   * rotates the parent ring to the planet's coordinate, and slides in the detail card.
+   * centers the orbital stage in the viewport, and reveals the detail card.
    */
   public selectPlanet(planet: HTMLElement): void {
     this.pause();
     this.state.activePlanet = planet;
 
     const name = planet.dataset.name || "Skill";
+    const categoryLabel = planet.dataset.categoryLabel || "Technology";
     const iconUrl =
       planet.dataset.icon || "https://cdn.simpleicons.org/typescript/3178C6";
     const desc = planet.dataset.desc || "";
-    const level = planet.dataset.level || "90";
     const tag = planet.dataset.tag || "Expert";
 
     if (this.dom.sunTitle) this.dom.sunTitle.textContent = name;
-    if (this.dom.sunCount) this.dom.sunCount.textContent = `${level}% · ${tag}`;
+    if (this.dom.sunCount) this.dom.sunCount.textContent = tag;
 
-    this.rotateRingToPlanet(planet);
+    const stageContainer = this.dom.stageCol?.parentElement;
+    if (stageContainer) {
+      stageContainer.scrollIntoView({
+        behavior: motionConfig.shouldAnimate({ essential: true })
+          ? "smooth"
+          : "auto",
+        block: "center",
+      });
+    }
+
     this.shiftStageForDetail();
     this.openSideDetail();
     this.highlightActivePlanet(planet);
-    this.populateDetailContent(name, iconUrl, tag, desc);
+    this.populateDetailContent(name, categoryLabel, iconUrl, tag, desc);
   }
 
   public filterCategory(filter: string, filterLabel?: string): void {
@@ -292,6 +294,7 @@ export class SkillsOrbitController {
       rotators: document.querySelectorAll<HTMLElement>(".orbit-rotator"),
       stageCol: document.getElementById("solar-orbit-stage-col"),
       sideDetailWrap: document.getElementById("solar-side-detail-wrap"),
+      sideDetailCard: document.getElementById("solar-side-detail"),
       sunTitle: document.getElementById("solar-sun-title"),
       sunCount: document.getElementById("solar-sun-count"),
       sunCore: document.getElementById("solar-sun-core"),
@@ -299,56 +302,38 @@ export class SkillsOrbitController {
       detailIcon: document.getElementById(
         "solar-detail-icon",
       ) as HTMLImageElement | null,
+      detailCategory: document.getElementById("solar-detail-category"),
       detailName: document.getElementById("solar-detail-name"),
-      detailTag: document.getElementById("solar-detail-tag"),
       detailDesc: document.getElementById("solar-detail-desc"),
-      resumeBtn: document.getElementById("solar-resume-btn"),
-      resumeText: document.getElementById("solar-resume-text"),
-      statusDot: document.getElementById("solar-status-dot"),
       orbitStage: document.querySelector<HTMLElement>(".solar-orbit-stage"),
     };
   }
 
-  private rotateRingToPlanet(planet: HTMLElement): void {
-    const planetAngle = parseFloat(planet.dataset.angle || "0");
-    const parentRotator = planet.closest<HTMLElement>(".orbit-rotator");
-    if (parentRotator) {
-      this.gsap.to(parentRotator, {
-        rotate: -planetAngle,
-        duration: 0.65,
+  private shiftStageForDetail(): void {
+    if (this.state.isShifted || !this.dom.stageCol) return;
+    this.state.isShifted = true;
+    const isDesktop = window.innerWidth >= 1024;
+    if (isDesktop) {
+      const containerWidth =
+        this.dom.stageCol.parentElement?.getBoundingClientRect().width ||
+        window.innerWidth;
+      const deltaX = -Math.round(containerWidth * 0.25);
+      this.gsap.to(this.dom.stageCol, {
+        x: deltaX,
+        y: 0,
+        scale: 0.82,
+        duration: 0.6,
         ease: EASE_PRESETS.smoothOut,
-        overwrite: "auto",
         force3D: true,
       });
-    }
-  }
-
-  private shiftStageForDetail(): void {
-    if (!this.state.isShifted) {
-      this.state.isShifted = true;
-      const isDesktop = window.innerWidth >= 1024;
-      if (this.dom.stageCol && isDesktop) {
-        const rect = this.dom.stageCol.getBoundingClientRect();
-        const desiredCenterX = Math.max(380, window.innerWidth * 0.22);
-        const currentCenterX = rect.left + rect.width / 2;
-        const deltaX = desiredCenterX - currentCenterX;
-
-        this.gsap.to(this.dom.stageCol, {
-          x: deltaX,
-          y: 0,
-          duration: 0.65,
-          ease: EASE_PRESETS.smoothOut,
-          force3D: true,
-        });
-      } else if (this.dom.stageCol) {
-        this.gsap.to(this.dom.stageCol, {
-          x: 0,
-          y: -35,
-          duration: 0.5,
-          ease: EASE_PRESETS.smoothOut,
-          force3D: true,
-        });
-      }
+    } else {
+      this.gsap.to(this.dom.stageCol, {
+        x: 0,
+        y: -35,
+        duration: 0.5,
+        ease: EASE_PRESETS.smoothOut,
+        force3D: true,
+      });
     }
   }
 
@@ -357,9 +342,11 @@ export class SkillsOrbitController {
       this.gsap.to(this.dom.stageCol, {
         x: 0,
         y: 0,
+        scale: 1,
         duration: 0.6,
         ease: EASE_PRESETS.smoothOut,
         force3D: true,
+        clearProps: "scale",
       });
     }
   }
@@ -368,49 +355,45 @@ export class SkillsOrbitController {
     if (!this.dom.sideDetailWrap) return;
     this.dom.sideDetailWrap.classList.remove("hidden");
     this.dom.sideDetailWrap.style.pointerEvents = "auto";
+    this.gsap.set(this.dom.sideDetailWrap, { opacity: 1 });
 
     const isDesktop = window.innerWidth >= 1024;
-    if (isDesktop) {
-      this.gsap.fromTo(
-        this.dom.sideDetailWrap,
-        { opacity: 0, x: 80, y: 0, scale: 0.9 },
-        {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          duration: 0.55,
-          ease: EASE_PRESETS.smoothOut,
-          overwrite: "auto",
-        },
-      );
-    } else {
-      this.gsap.fromTo(
-        this.dom.sideDetailWrap,
-        { opacity: 0, x: 0, y: 100, scale: 0.95 },
-        {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          duration: 0.45,
-          ease: EASE_PRESETS.smoothOut,
-          overwrite: "auto",
-        },
-      );
-    }
+    const target = this.dom.sideDetailCard || this.dom.sideDetailWrap;
+    this.gsap.fromTo(
+      target,
+      isDesktop
+        ? { opacity: 0, x: 56, y: 0, scale: 0.95 }
+        : { opacity: 0, x: 0, y: 72, scale: 0.96 },
+      {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        duration: 0.45,
+        ease: EASE_PRESETS.smoothOut,
+        overwrite: "auto",
+      },
+    );
   }
 
   private closeSideDetail(): void {
-    if (!this.dom.sideDetailWrap) return;
+    if (
+      !this.dom.sideDetailWrap ||
+      this.dom.sideDetailWrap.classList.contains("hidden")
+    ) {
+      return;
+    }
+
     const isDesktop = window.innerWidth >= 1024;
-    this.gsap.to(this.dom.sideDetailWrap, {
+    const target = this.dom.sideDetailCard || this.dom.sideDetailWrap;
+    this.gsap.to(target, {
       opacity: 0,
-      x: isDesktop ? 70 : 0,
-      y: isDesktop ? 0 : 80,
-      scale: 0.95,
-      duration: 0.35,
+      x: isDesktop ? 48 : 0,
+      y: isDesktop ? 0 : 64,
+      scale: 0.96,
+      duration: 0.28,
       ease: EASE_PRESETS.powerOut,
+      overwrite: "auto",
       onComplete: () => {
         this.dom.sideDetailWrap?.classList.add("hidden");
         if (this.dom.sideDetailWrap) {
@@ -434,13 +417,16 @@ export class SkillsOrbitController {
 
   private populateDetailContent(
     name: string,
+    categoryLabel: string,
     iconUrl: string,
     tag: string,
     desc: string,
   ): void {
+    if (this.dom.detailCategory) {
+      this.dom.detailCategory.textContent = `${categoryLabel} · ${tag}`;
+    }
     if (this.dom.detailName) this.dom.detailName.textContent = name;
     if (this.dom.detailIcon) this.dom.detailIcon.src = iconUrl;
-    if (this.dom.detailTag) this.dom.detailTag.textContent = tag;
     if (this.dom.detailDesc) this.dom.detailDesc.textContent = desc;
   }
 
@@ -567,16 +553,40 @@ export class SkillsOrbitController {
   }
 
   private bindControls(): void {
-    if (this.dom.resumeBtn) {
-      const onResume = (e: MouseEvent) => {
-        e.stopPropagation();
-        this.state.isPaused ? this.resume() : this.pause();
+    if (this.dom.variantOrbital) {
+      const onStageOutsideClick = (e: MouseEvent) => {
+        if (!this.state.isPaused) return;
+        const target = e.target as HTMLElement | null;
+        if (!target) return;
+        if (
+          target.closest("#solar-side-detail") ||
+          target.closest(".solar-planet-node") ||
+          target.closest(".solar-filter-btn")
+        ) {
+          return;
+        }
+        this.resume();
       };
-      this.dom.resumeBtn.addEventListener("click", onResume);
+      this.dom.variantOrbital.addEventListener("click", onStageOutsideClick);
       this.cleanups.push(() =>
-        this.dom.resumeBtn?.removeEventListener("click", onResume),
+        this.dom.variantOrbital?.removeEventListener(
+          "click",
+          onStageOutsideClick,
+        ),
       );
     }
+
+    const onEscape = (e: KeyboardEvent) => {
+      if (
+        e.key === "Escape" &&
+        this.dom.sideDetailWrap &&
+        !this.dom.sideDetailWrap.classList.contains("hidden")
+      ) {
+        this.resume();
+      }
+    };
+    document.addEventListener("keydown", onEscape);
+    this.cleanups.push(() => document.removeEventListener("keydown", onEscape));
 
     if (this.dom.sunCore) {
       const onSunClick = () => this.resume();
@@ -637,6 +647,157 @@ export class SkillsOrbitController {
     });
   }
 
+  private playEntranceReveal(): void {
+    this.gsap.fromTo(
+      this.dom.rings,
+      { opacity: 0, scale: 0.88 },
+      {
+        opacity: 1,
+        scale: 1,
+        duration: DURATIONS.normal,
+        stagger: 0.08,
+        ease: EASE_PRESETS.powerOut,
+        clearProps: "transform",
+      },
+    );
+
+    this.gsap.fromTo(
+      this.dom.planets,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: DURATIONS.normal,
+        stagger: 0.02,
+        delay: 0.12,
+        ease: EASE_PRESETS.powerOut,
+      },
+    );
+  }
+
+  private startOrbitAnimations(): void {
+    this.orbitAnimations.forEach((anim) => anim.cancel());
+    this.orbitAnimations = [];
+
+    this.dom.rotators.forEach((rotator) => {
+      const speedSec = parseFloat(rotator.dataset.orbitSpeed || "32");
+      const dir = rotator.dataset.orbitDir === "ccw" ? -1 : 1;
+      const durationMs = speedSec * 1000;
+      const startDeg = dir === 1 ? 0 : 360;
+      const endDeg = dir === 1 ? 360 : 0;
+
+      const ringAnim = rotator.animate(
+        [
+          { transform: `rotate(${startDeg}deg)` },
+          { transform: `rotate(${endDeg}deg)` },
+        ],
+        {
+          duration: durationMs,
+          iterations: Infinity,
+          easing: "linear",
+        },
+      );
+      this.orbitAnimations.push(ringAnim);
+
+      // Counter-rotate planet icons so logos always stay upright
+      rotator.querySelectorAll<HTMLElement>(".planet-counter").forEach((counter) => {
+        const counterAnim = counter.animate(
+          [
+            { transform: `rotate(${-startDeg}deg)` },
+            { transform: `rotate(${-endDeg}deg)` },
+          ],
+          {
+            duration: durationMs,
+            iterations: Infinity,
+            easing: "linear",
+          },
+        );
+        this.orbitAnimations.push(counterAnim);
+      });
+    });
+
+    if (this.dom.coreGyroRing) {
+      const gyroAnim = this.dom.coreGyroRing.animate(
+        [
+          { transform: "rotate(0deg) translateZ(0)" },
+          { transform: "rotate(360deg) translateZ(0)" },
+        ],
+        {
+          duration: 40_000,
+          iterations: Infinity,
+          easing: "linear",
+        },
+      );
+      this.orbitAnimations.push(gyroAnim);
+    }
+
+    this.syncOrbitPlayback();
+  }
+
+  private setOrbitPlaybackRate(targetRate: number): void {
+    if (this.rateRafId !== null) {
+      cancelAnimationFrame(this.rateRafId);
+      this.rateRafId = null;
+    }
+    if (this.orbitAnimations.length === 0) return;
+
+    const startRate = this.orbitAnimations[0]?.playbackRate ?? 1;
+    const startTime = performance.now();
+    const duration = 260;
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const rate = startRate + (targetRate - startRate) * eased;
+      this.orbitAnimations.forEach((anim) => {
+        anim.playbackRate = rate;
+      });
+      if (progress < 1) {
+        this.rateRafId = requestAnimationFrame(step);
+      } else {
+        this.rateRafId = null;
+      }
+    };
+
+    this.rateRafId = requestAnimationFrame(step);
+  }
+
+  private bindHoverSlowdown(): void {
+    if (!this.dom.stageCol || motionConfig.isTouchPointer()) return;
+
+    const onEnter = () => {
+      if (!this.state.isPaused) {
+        this.setOrbitPlaybackRate(0.25);
+      }
+    };
+    const onLeave = () => {
+      if (!this.state.isPaused) {
+        this.setOrbitPlaybackRate(1);
+      }
+    };
+
+    this.dom.stageCol.addEventListener("mouseenter", onEnter);
+    this.dom.stageCol.addEventListener("mouseleave", onLeave);
+    this.cleanups.push(() => {
+      this.dom.stageCol?.removeEventListener("mouseenter", onEnter);
+      this.dom.stageCol?.removeEventListener("mouseleave", onLeave);
+    });
+  }
+
+  private syncOrbitPlayback(): void {
+    const shouldPause =
+      !this.isInView ||
+      this.state.isPaused ||
+      document.visibilityState === "hidden";
+
+    this.orbitAnimations.forEach((anim) => {
+      if (shouldPause) {
+        anim.pause();
+      } else {
+        anim.play();
+      }
+    });
+  }
+
   private initViewportObserver(): void {
     if (
       !this.dom.variantOrbital ||
@@ -645,34 +806,17 @@ export class SkillsOrbitController {
       return;
     }
 
-    let isIntersecting = true;
-
-    const syncOrbitPlayback = () => {
-      const playState =
-        !isIntersecting ||
-        this.state.isPaused ||
-        document.visibilityState === "hidden"
-          ? "paused"
-          : "running";
-      this.dom.rotators.forEach((r) => {
-        r.style.animationPlayState = playState;
-      });
-      if (this.dom.coreGyroRing) {
-        this.dom.coreGyroRing.style.animationPlayState = playState;
-      }
-    };
-
     this.observer = new IntersectionObserver(
       (entries) => {
-        isIntersecting = Boolean(entries[0]?.isIntersecting);
-        syncOrbitPlayback();
+        this.isInView = Boolean(entries[0]?.isIntersecting);
+        this.syncOrbitPlayback();
       },
       { threshold: 0.05 },
     );
 
     this.observer.observe(this.dom.variantOrbital);
 
-    const onVisibilityChange = () => syncOrbitPlayback();
+    const onVisibilityChange = () => this.syncOrbitPlayback();
     document.addEventListener("visibilitychange", onVisibilityChange);
     this.cleanups.push(() => {
       document.removeEventListener("visibilitychange", onVisibilityChange);

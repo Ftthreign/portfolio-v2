@@ -1,7 +1,7 @@
 import { motionConfig } from '../utils/motion-config';
 import { createAsciiGlyphRenderer } from './ascii-glyph-renderer';
 import {
-  createOrbitalTelemetryScene,
+  createMountainObservatoryScene,
   getJakartaHour,
   getTimePalette,
 } from './ascii-scene';
@@ -30,7 +30,7 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
 
   const rect = canvas.getBoundingClientRect();
   const initialGrid = renderer.resize(rect.width, rect.height);
-  const scene = createOrbitalTelemetryScene(initialGrid.cols, initialGrid.rows);
+  const scene = createMountainObservatoryScene(initialGrid.cols, initialGrid.rows);
 
   const syncQuietZone = (canvasRect: DOMRect) => {
     const headlineBlock = heroSection.querySelector('.hero-content > .hero-anim-item') as HTMLElement | null;
@@ -38,8 +38,8 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
     const hRect = headlineBlock.getBoundingClientRect();
     const cx = (hRect.left + hRect.width * 0.5 - canvasRect.left) / canvasRect.width;
     const cy = (hRect.top + hRect.height * 0.5 - canvasRect.top) / canvasRect.height;
-    const rx = Math.max(0.28, Math.min(0.48, (hRect.width * 0.56) / canvasRect.width));
-    const ry = Math.max(0.13, Math.min(0.24, (hRect.height * 0.65) / canvasRect.height));
+    const rx = Math.max(0.16, Math.min(0.28, (hRect.width * 0.34) / canvasRect.width));
+    const ry = Math.max(0.10, Math.min(0.18, (hRect.height * 0.48) / canvasRect.height));
     renderer.setQuietZone(cx, cy, rx, ry);
   };
   syncQuietZone(rect);

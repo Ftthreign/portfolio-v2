@@ -36,6 +36,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 ---
 
 <section
+  id="skills"
   class="skills-section max-w-container mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-20 relative select-none overflow-hidden lg:overflow-visible"
   aria-label="Skills and Technical Proficiency Showcase"
   role="region"
@@ -47,7 +48,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
         Skills & Proficiency<span class="text-governor-bay-500 not-italic">.</span>
       </h2>
       <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-hero-sans max-w-md">
-        Interactive solar system orbit visualizer or traditional editorial specification grid.
+        Core languages, frameworks, and infrastructure tools I use to ship resilient products.
       </p>
     </div>
 
@@ -113,42 +114,32 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 
       <aside
         id="solar-side-detail-wrap"
-        class="hidden opacity-0 fixed inset-x-3 bottom-3 sm:bottom-6 sm:inset-x-8 max-w-xl mx-auto lg:absolute lg:top-2 lg:bottom-auto lg:left-auto lg:right-16 lg:max-w-2xl lg:inset-auto w-full z-40 pointer-events-none"
+        class="hidden opacity-0 fixed inset-x-3 bottom-3 sm:bottom-6 sm:inset-x-8 max-w-xl mx-auto lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:bottom-auto lg:left-auto lg:right-4 xl:right-8 lg:w-[42%] lg:max-w-md lg:inset-auto w-full z-40 pointer-events-none"
         aria-live="polite"
       >
-        <article id="solar-side-detail" class="pointer-events-auto w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800/90 rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden space-y-4 sm:space-y-6">
-          
+        <article id="solar-side-detail" class="pointer-events-auto w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden space-y-4">
           <!-- Mobile Pull Handle -->
-          <div class="w-12 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto -mt-2 mb-3 lg:hidden"></div>
+          <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto -mt-2 mb-2 lg:hidden"></div>
 
-          <!-- Header: Icon + Name + Tag -->
-          <div class="flex items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div class="flex items-center gap-3 sm:gap-4">
-              <div id="solar-detail-icon-wrap" class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0">
-                <img id="solar-detail-icon" src="https://cdn.simpleicons.org/typescript/3178C6" alt="Skill Icon" width="36" height="36" decoding="async" class="w-6 h-6 sm:w-9 sm:h-9 object-contain" />
-              </div>
-              <div>
-                <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-xl sm:text-3xl lg:text-4xl text-slate-900 dark:text-white leading-tight">TypeScript</h3>
-                <span class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-hero-sans">Selected Technology Details</span>
-              </div>
+          <!-- Header: Icon + Category · Tier + Name -->
+          <div class="flex items-center gap-4 min-w-0">
+            <div id="solar-detail-icon-wrap" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-100 dark:bg-slate-800/90 p-2.5 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0">
+              <img id="solar-detail-icon" src="https://cdn.simpleicons.org/typescript/3178C6" alt="Skill Icon" width="36" height="36" decoding="async" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
             </div>
-            <span id="solar-detail-tag" class="text-[11px] sm:text-xs font-hero-sans font-bold px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-governor-bay-600 text-white shadow-sm shrink-0">Expert</span>
+            <div class="min-w-0">
+              <span id="solar-detail-category" class="block font-mono text-[11px] uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 truncate">
+                Programming Languages · Expert
+              </span>
+              <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight truncate">
+                TypeScript
+              </h3>
+            </div>
           </div>
 
           <!-- Description -->
-          <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-xs sm:text-base leading-relaxed font-hero-sans line-clamp-2 sm:line-clamp-none">
+          <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-hero-sans">
             Primary language for type-safe fullstack and web architecture across production web applications.
           </p>
-
-          <!-- Control Button: Resume Orbit -->
-          <button
-            id="solar-resume-btn"
-            class="w-full py-3 sm:py-3.5 px-6 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-governor-bay-600 hover:text-white text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-hero-sans text-xs sm:text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2.5 group cursor-pointer"
-            type="button"
-          >
-            <span id="solar-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 group-hover:bg-white"></span>
-            <span id="solar-resume-text">▶ Close & Resume Solar Orbit</span>
-          </button>
         </article>
       </aside>
 
@@ -214,7 +205,6 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
           const diamSm = 340 + ringIdx * 160;
           const radiusSm = diamSm / 2;
           const speedSec = 30 + ringIdx * 12;
-          const spinDirection = ringIdx % 2 === 0 ? 'orbit-spin-cw' : 'orbit-spin-ccw';
           const borderStyle = ringIdx % 2 === 0 ? 'border-dashed border-2' : 'border-solid border';
           const ringBorderColor = ringIdx === 0 ? 'border-governor-bay-500/40 dark:border-governor-bay-400/30' : 'border-slate-300 dark:border-slate-800';
 
@@ -224,13 +214,18 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
               style={`width: ${diamSm}px; height: ${diamSm}px; --orbit-r: -${radiusSm}px;`}
               data-ring-category={cat.id}
             >
-              <div class={`orbit-rotator ${spinDirection} w-full h-full relative pointer-events-none`} style={`animation-duration: ${speedSec}s;`}>
+              <div
+                class="orbit-rotator w-full h-full relative pointer-events-none will-change-transform"
+                data-orbit-speed={speedSec}
+                data-orbit-dir={ringIdx % 2 === 0 ? 'cw' : 'ccw'}
+              >
                 {cat.skills.map((planet, idx) => {
                   const angle = idx * (360 / Math.max(cat.skills.length, 1));
                   return (
                     <div
-                      class="solar-planet-node absolute top-1/2 left-1/2 cursor-pointer group/planet z-20 pointer-events-auto"
+                      class="solar-planet-node absolute top-1/2 left-1/2 cursor-pointer group/planet z-20 pointer-events-auto will-change-transform"
                       data-category={cat.id}
+                      data-category-label={cat.label}
                       data-name={planet.name}
                       data-icon={planet.iconUrl}
                       data-desc={planet.desc}
@@ -242,14 +237,14 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
                       tabindex="0"
                       aria-label={`Select ${planet.name} skill`}
                     >
-                      <div class="relative group/planet p-1.5 sm:p-2">
+                      <div class="planet-counter relative group/planet p-1.5 sm:p-2 will-change-transform">
                         <img
                           src={planet.iconUrl}
                           alt={planet.name}
                           width="44"
                           height="44"
                           decoding="async"
-                          class="planet-icon w-8 h-8 sm:w-11 sm:h-11 object-contain transition-all duration-300 group-hover/planet:scale-125 drop-shadow-md"
+                          class="planet-icon w-8 h-8 sm:w-11 sm:h-11 object-contain transition-transform duration-300 group-hover/planet:scale-125"
                         />
                         <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold font-hero-sans whitespace-nowrap shadow-xl opacity-0 group-hover/planet:opacity-100 pointer-events-none transition-all duration-200 -translate-y-1 group-hover/planet:translate-y-0 z-30">
                           {planet.name}
@@ -316,28 +311,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 </section>
 
 <style>
-  @keyframes spin-cw {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
-  }
-  .orbit-spin-cw {
-    animation: spin-cw 32s linear infinite;
-  }
-
-  @keyframes spin-ccw {
-    from { transform: rotate(360deg); }
-    to   { transform: rotate(0deg); }
-  }
-  .orbit-spin-ccw {
-    animation: spin-ccw 45s linear infinite;
-  }
-
-  @keyframes core-spin-cw {
-    from { transform: rotate(0deg) translateZ(0); }
-    to   { transform: rotate(360deg) translateZ(0); }
-  }
   .core-gyro-ring {
-    animation: core-spin-cw 40s linear infinite;
     will-change: transform;
     contain: strict;
   }
@@ -346,15 +320,6 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
   .solar-planet-node.active-planet .planet-icon {
     transform: scale(1.5) !important;
     filter: drop-shadow(0 0 16px rgba(37, 99, 235, 0.95)) brightness(1.2) !important;
-  }
-
-  /* Battery Saver & Accessibility */
-  @media (prefers-reduced-motion: reduce) {
-    .orbit-spin-cw,
-    .orbit-spin-ccw,
-    .core-gyro-ring {
-      animation: none !important;
-    }
   }
 </style>
 
@@ -378,7 +343,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 
   const init = () => {
     cleanup();
-    const target = document.getElementById('skills');
+    const target = document.getElementById('skills') ?? document.querySelector('.skills-section');
     if (!target) return;
     if (typeof IntersectionObserver === 'undefined') {
       void loadAndInit();

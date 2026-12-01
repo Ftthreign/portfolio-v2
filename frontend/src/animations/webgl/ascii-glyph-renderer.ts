@@ -1,4 +1,6 @@
-const RAMP = " .'`^,:;-~=+*oO0<>[]{}#%@";
+const RAMP = " .'`,:;-~+=!icvxzunoaeqpdbkhXZ0QOmwB8%&WM@#";
+const CELL_W = 5;
+const CELL_H = 8;
 const ATLAS_SCALE = 3;
 const MAX_DPR = 2;
 
@@ -12,11 +14,13 @@ void main() {
 `;
 
 const FRAG_SRC = `
-precision mediump float;
+precision highp float;
 varying vec2 vUv;
 
 uniform sampler2D uT;
 uniform sampler2D uA;
+uniform vec2 uRes;
+uniform vec2 uCell;
 uniform vec2 uGrid;
 uniform float uRampLen;
 uniform vec2 uMouse;
@@ -29,54 +33,69 @@ uniform float uIsDark;
 uniform vec2 uQuietCenter;
 uniform vec2 uQuietRadius;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
 void main() {
-  vec2 cell = floor(vUv * uGrid);
+  vec2 px = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
+  vec2 cell = floor(px / uCell);
+  vec2 ic = px / uCell - cell;
   vec2 cellUv = (cell + 0.5) / uGrid;
-  vec2 localUv = fract(vUv * uGrid);
 
-  vec4 texel = texture2D(uT, vec2(cellUv.x, 1.0 - cellUv.y));
+  vec4 texel = texture2D(uT, cellUv);
   vec3 col = texel.rgb;
   float density = texel.a;
 
-  // Quiet-zone feathering behind Hero headline & role block
-  vec2 qDelta = (vec2(cellUv.x, 1.0 - cellUv.y) - uQuietCenter) / max(uQuietRadius, vec2(0.05));
+  // Gentle quiet-zone only directly behind the central headline text
+  vec2 qDelta = (cellUv - uQuietCenter) / max(uQuietRadius, vec2(0.04));
   float qDist = length(qDelta);
-  float quietFactor = mix(0.14, 1.0, smoothstep(0.35, 1.15, qDist));
+  float quietFactor = mix(0.38, 1.0, smoothstep(0.45, 1.15, qDist));
 
-  // GPU-accelerated cursor ripple
-  vec2 dVec = vec2((cellUv.x - uMouse.x) * uAspect, cellUv.y - uMouse.y);
+  // Subtle interactive pointer ripple
+  vec2 dVec = vec2((cellUv.x - uMouse.x) * uAspect, (1.0 - cellUv.y) - uMouse.y);
   float dist = length(dVec);
-  float wave = sin(dist * 24.0 - uTime * 5.2) * exp(-dist * 4.2) * uRipple;
-  float halo = exp(-dist * 7.5) * uRipple;
+  float wave = sin(dist * 28.0 - uTime * 5.0) * exp(-dist * 5.0) * uRipple;
+  float halo = exp(-dist * 9.0) * uRipple;
+  float rippleBoost = (max(0.0, wave) * 0.28 + halo * 0.18) * quietFactor;
 
-  float rippleBoost = (max(0.0, wave) * 0.48 + halo * 0.28) * mix(0.35, 1.0, quietFactor);
   float l = clamp(density * quietFactor + rippleBoost, 0.0, 1.0);
 
-  vec3 tint = mix(col, uAccent, clamp(rippleBoost * 1.6, 0.0, 0.9));
+  // Per-cell deterministic micro-dither (disabled on empty sky cells to prevent static)
+  float n = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  float dither = l > 0.045 ? n * 0.08 : 0.0;
+  float idx = floor(clamp(pow(l, 0.82) + dither, 0.0, 0.999) * uRampLen);
 
-  // Subtle per-cell dithering before ramp lookup
-  float n = hash21(cell) - 0.5;
-  float mapped = clamp(pow(l, 0.88) + n * 0.06, 0.0, 1.0);
-  float idx = floor(mapped * (uRampLen - 1.0) + 0.5);
+  float glyphAlpha = texture2D(
+    uA,
+    vec2((idx + 0.06 + ic.x * 0.88) / uRampLen, 0.04 + ic.y * 0.92)
+  ).a;
 
-  float atlasU = (idx + localUv.x) / uRampLen;
-  float glyphAlpha = texture2D(uA, vec2(atlasU, 1.0 - localUv.y)).a;
+  vec3 tint = mix(col, uAccent, clamp(rippleBoost * 1.4, 0.0, 0.65));
 
-  float visibility = (uIsDark > 0.5 ? (0.35 + 0.65 * l) : (0.42 + 0.58 * l)) * quietFactor;
-  vec3 glyphColor = mix(uBg, tint, glyphAlpha * visibility);
-  gl_FragColor = vec4(glyphColor, 1.0);
+  vec3 outColor;
+  if (uIsDark > 0.5) {
+    float boost = 0.48 + 1.12 * sqrt(l);
+    vec3 lit = clamp(tint * boost, 0.0, 1.0);
+    outColor = mix(uBg, lit, glyphAlpha * clamp(0.32 + 0.94 * l, 0.0, 1.0));
+  } else {
+    // Strategi 1: Clean paper sky + Tinted Cell Underwash + Deep Saturated Ink Glyphs
+    if (l < 0.04) {
+      outColor = uBg;
+    } else {
+      float washStrength = smoothstep(0.16, 0.85, l) * 0.30 * quietFactor;
+      vec3 cellWash = mix(uBg, tint, washStrength);
+      vec3 deepInk = tint * mix(0.86, 0.52, smoothstep(0.22, 0.92, l));
+      float inkAlpha = glyphAlpha * clamp((0.62 + 0.38 * pow(l, 0.62)) * quietFactor, 0.0, 1.0);
+      outColor = mix(cellWash, deepInk, inkAlpha);
+    }
+  }
+
+  gl_FragColor = vec4(outColor, 1.0);
 }
 `;
 
 export interface AsciiGlyphRenderer {
   readonly cols: number;
   readonly rows: number;
+  readonly cellWidth: number;
+  readonly cellHeight: number;
   resize(widthCss: number, heightCss: number): { cols: number; rows: number };
   setQuietZone(cx: number, cy: number, rx: number, ry: number): void;
   render(
@@ -108,27 +127,23 @@ function compileShader(
   return shader;
 }
 
-function buildAtlasCanvas(cellW: number, cellH: number, dpr: number): HTMLCanvasElement {
-  const scale = ATLAS_SCALE * dpr;
-  const cw = Math.max(8, Math.round(cellW * scale));
-  const ch = Math.max(12, Math.round(cellH * scale));
-
+function buildAtlasCanvas(glyphW: number, glyphH: number): HTMLCanvasElement {
   const atlas = document.createElement('canvas');
-  atlas.width = cw * RAMP.length;
-  atlas.height = ch;
+  atlas.width = glyphW * RAMP.length;
+  atlas.height = glyphH;
 
   const ctx = atlas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, atlas.width, atlas.height);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `600 ${Math.round(ch * 0.78)}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.font = `600 ${Math.round(glyphH * 0.86)}px ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     for (let i = 0; i < RAMP.length; i++) {
       const chStr = RAMP[i];
-      if (chStr !== ' ') {
-        ctx.fillText(chStr, i * cw + cw * 0.5, ch * 0.52);
+      if (chStr && chStr !== ' ') {
+        ctx.fillText(chStr, i * glyphW + glyphW * 0.5, glyphH * 0.5 + glyphH * 0.03);
       }
     }
   }
@@ -177,12 +192,6 @@ export function createAsciiGlyphRenderer(
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-  const cellW = 10;
-  const cellH = 18;
-  const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-
-  // Atlas texture (TEXTURE1)
-  const atlasCanvas = buildAtlasCanvas(cellW, cellH, dpr);
   const atlasTex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, atlasTex);
@@ -190,9 +199,7 @@ export function createAsciiGlyphRenderer(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
 
-  // Pixel grid texture (TEXTURE0)
   const gridTex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, gridTex);
@@ -203,6 +210,8 @@ export function createAsciiGlyphRenderer(
 
   const uT = gl.getUniformLocation(program, 'uT');
   const uA = gl.getUniformLocation(program, 'uA');
+  const uRes = gl.getUniformLocation(program, 'uRes');
+  const uCell = gl.getUniformLocation(program, 'uCell');
   const uGrid = gl.getUniformLocation(program, 'uGrid');
   const uRampLen = gl.getUniformLocation(program, 'uRampLen');
   const uMouse = gl.getUniformLocation(program, 'uMouse');
@@ -218,12 +227,13 @@ export function createAsciiGlyphRenderer(
   gl.uniform1i(uT, 0);
   gl.uniform1i(uA, 1);
   gl.uniform1f(uRampLen, RAMP.length);
-  gl.uniform2f(uQuietCenter, 0.5, 0.3);
-  gl.uniform2f(uQuietRadius, 0.36, 0.16);
+  gl.uniform2f(uQuietCenter, 0.5, 0.28);
+  gl.uniform2f(uQuietRadius, 0.26, 0.13);
 
   let cols = 1;
   let rows = 1;
   let aspect = 1;
+  let lastAtlasDpr = 0;
 
   const handleContextLost = (e: Event) => {
     e.preventDefault();
@@ -234,14 +244,29 @@ export function createAsciiGlyphRenderer(
   const resize = (widthCss: number, heightCss: number) => {
     const safeW = Math.max(1, Math.round(widthCss));
     const safeH = Math.max(1, Math.round(heightCss));
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
     canvas.width = Math.round(safeW * dpr);
     canvas.height = Math.round(safeH * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
 
-    cols = Math.max(24, Math.floor(safeW / cellW));
-    rows = Math.max(14, Math.floor(safeH / cellH));
+    cols = Math.max(40, Math.ceil(safeW / CELL_W));
+    rows = Math.max(24, Math.ceil(safeH / CELL_H));
     aspect = safeW / safeH;
 
+    if (dpr !== lastAtlasDpr) {
+      lastAtlasDpr = dpr;
+      const atlasCanvas = buildAtlasCanvas(
+        Math.max(8, Math.round(CELL_W * dpr * ATLAS_SCALE)),
+        Math.max(12, Math.round(CELL_H * dpr * ATLAS_SCALE)),
+      );
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+    }
+
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform2f(uCell, canvas.width / cols, canvas.height / rows);
     gl.uniform2f(uGrid, cols, rows);
     gl.uniform1f(uAspect, aspect);
     return { cols, rows };
@@ -253,6 +278,9 @@ export function createAsciiGlyphRenderer(
   };
 
   const render: AsciiGlyphRenderer['render'] = (pixels, opts) => {
+    if (gl.isContextLost()) return;
+    if (pixels.length !== cols * rows * 4) return;
+
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, gridTex);
     gl.texImage2D(
@@ -301,6 +329,8 @@ export function createAsciiGlyphRenderer(
     get rows() {
       return rows;
     },
+    cellWidth: CELL_W,
+    cellHeight: CELL_H,
     resize,
     setQuietZone,
     render,
