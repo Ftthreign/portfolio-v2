@@ -43,7 +43,6 @@ export const SELECTORS = {
     section: ".hero-section",
     portrait: ".hero-portrait img",
     glow: ".hero-ambient-glow",
-    badges: ".hero-float-badge",
     animItems: ".hero-anim-item",
     titleSplit: ".split-text-target",
     roleTarget: ".rotating-role-target",

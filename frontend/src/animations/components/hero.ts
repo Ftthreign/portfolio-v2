@@ -20,7 +20,6 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
   const ambientGlow = document.querySelector(
     SELECTORS.hero.glow,
   ) as HTMLElement;
-  const floatBadges = document.querySelectorAll(SELECTORS.hero.badges);
   const animItems = document.querySelectorAll(SELECTORS.hero.animItems);
 
   if (!heroSection) return;
@@ -115,18 +114,6 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
         ease: EASE_PRESETS.smoothOut,
       },
     );
-  }
-
-  if (floatBadges.length > 0) {
-    floatBadges.forEach((badge, i) => {
-      gsap.to(badge, {
-        y: i % 2 === 0 ? -7 : 7,
-        duration: 2.6 + i * 0.4,
-        repeat: -1,
-        yoyo: true,
-        ease: EASE_PRESETS.sineInOut,
-      });
-    });
   }
 
   const cleanups: Array<() => void> = [];

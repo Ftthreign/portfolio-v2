@@ -13,17 +13,13 @@ interface SolarDOM {
   rotators: NodeListOf<HTMLElement>;
   stageCol: HTMLElement | null;
   sideDetailWrap: HTMLElement | null;
-  sunIcon: HTMLElement | null;
   sunTitle: HTMLElement | null;
   sunCount: HTMLElement | null;
   sunCore: HTMLElement | null;
-  sunLogo: HTMLImageElement | null;
   coreGyroRing: HTMLElement | null;
   detailIcon: HTMLImageElement | null;
   detailName: HTMLElement | null;
   detailTag: HTMLElement | null;
-  detailLevel: HTMLElement | null;
-  detailBar: HTMLElement | null;
   detailDesc: HTMLElement | null;
   resumeBtn: HTMLElement | null;
   resumeText: HTMLElement | null;
@@ -118,8 +114,6 @@ export class SkillsOrbitController {
       p.style.opacity = "1";
     });
 
-    if (this.dom.sunLogo) this.dom.sunLogo.classList.add("hidden");
-    if (this.dom.sunIcon) this.dom.sunIcon.classList.remove("hidden");
     if (this.dom.sunTitle) this.dom.sunTitle.textContent = "Skills Core";
     if (this.dom.sunCount) {
       this.dom.sunCount.textContent = `${this.dom.planets.length} Planets`;
@@ -151,11 +145,6 @@ export class SkillsOrbitController {
     const level = planet.dataset.level || "90";
     const tag = planet.dataset.tag || "Expert";
 
-    if (this.dom.sunIcon) this.dom.sunIcon.classList.add("hidden");
-    if (this.dom.sunLogo) {
-      this.dom.sunLogo.src = iconUrl;
-      this.dom.sunLogo.classList.remove("hidden");
-    }
     if (this.dom.sunTitle) this.dom.sunTitle.textContent = name;
     if (this.dom.sunCount) this.dom.sunCount.textContent = `${level}% · ${tag}`;
 
@@ -298,21 +287,15 @@ export class SkillsOrbitController {
       rotators: document.querySelectorAll<HTMLElement>(".orbit-rotator"),
       stageCol: document.getElementById("solar-orbit-stage-col"),
       sideDetailWrap: document.getElementById("solar-side-detail-wrap"),
-      sunIcon: document.getElementById("solar-sun-icon"),
       sunTitle: document.getElementById("solar-sun-title"),
       sunCount: document.getElementById("solar-sun-count"),
       sunCore: document.getElementById("solar-sun-core"),
-      sunLogo: document.getElementById(
-        "solar-sun-logo",
-      ) as HTMLImageElement | null,
       coreGyroRing: document.querySelector<HTMLElement>(".core-gyro-ring"),
       detailIcon: document.getElementById(
         "solar-detail-icon",
       ) as HTMLImageElement | null,
       detailName: document.getElementById("solar-detail-name"),
       detailTag: document.getElementById("solar-detail-tag"),
-      detailLevel: document.getElementById("solar-detail-level"),
-      detailBar: document.getElementById("solar-detail-bar"),
       detailDesc: document.getElementById("solar-detail-desc"),
       resumeBtn: document.getElementById("solar-resume-btn"),
       resumeText: document.getElementById("solar-resume-text"),
@@ -477,8 +460,6 @@ export class SkillsOrbitController {
             "hover:bg-slate-200/50",
             "dark:hover:bg-slate-800/50",
           );
-          const dot = b.querySelector(".skills-view-dot");
-          if (dot) dot.classList.add("opacity-0");
         });
 
         btn.classList.add(
@@ -495,8 +476,6 @@ export class SkillsOrbitController {
           "hover:bg-slate-200/50",
           "dark:hover:bg-slate-800/50",
         );
-        const activeDot = btn.querySelector(".skills-view-dot");
-        if (activeDot) activeDot.classList.remove("opacity-0");
 
         this.switchView(targetView);
       };

@@ -32,7 +32,7 @@ export const ERROR_REGISTRY: Record<number, ErrorConfig> = {
     description: 'You must authenticate with valid credentials before accessing this restricted domain.',
     errorCode: 'ERR_UNAUTHORIZED_SESSION_401',
     accentColor: 'amber',
-    showLoginBtn: false,
+    showLoginBtn: true,
   },
   403: {
     statusCode: 403,
@@ -43,7 +43,7 @@ export const ERROR_REGISTRY: Record<number, ErrorConfig> = {
     description: 'This resource or administrative route is strictly restricted. Your current session does not possess the requisite clearance level to access or modify this record.',
     errorCode: 'ERR_SECURITY_CLEARANCE_403',
     accentColor: 'amber',
-    showLoginBtn: false,
+    showLoginBtn: true,
   },
   404: {
     statusCode: 404,
@@ -310,6 +310,18 @@ const accentStyles = {
 
     <!-- Action Buttons Row -->
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      {showLoginBtn && (
+        <a
+          href="/cms/login"
+          class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-hero-sans text-xs sm:text-sm font-bold bg-governor-bay-600 hover:bg-governor-bay-500 text-white shadow-md hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+          </svg>
+          <span>Sign In to CMS</span>
+        </a>
+      )}
+
       {showHomeBtn && (
         <a
           href="/"

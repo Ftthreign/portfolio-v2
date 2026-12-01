@@ -30,3 +30,6 @@ uploads/
 tmp/
 *.md
 !README.md
+
+.agents
+*ls-lock.json
