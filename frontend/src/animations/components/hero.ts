@@ -35,56 +35,17 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
   const heroTitle = document.querySelector(
     SELECTORS.hero.titleSplit,
   ) as HTMLElement | null;
-  if (heroTitle && !heroTitle.dataset.splitDone) {
-    const originalHtml = heroTitle.innerHTML;
-    const originalText = (heroTitle.textContent || "").trim();
-    if (originalText) {
-      heroTitle.setAttribute("aria-label", originalText);
-    }
-    heroTitle.dataset.splitDone = "true";
-
-    const result: string[] = [];
-    const processNode = (node: Node, parentClasses: string = "") => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent || "";
-        for (const char of text) {
-          const classAttr = parentClasses
-            ? `char-span inline-block ${parentClasses}`
-            : "char-span inline-block";
-          result.push(
-            `<span class="${classAttr}" aria-hidden="true">${char === " " ? "&nbsp;" : char}</span>`,
-          );
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const el = node as HTMLElement;
-        const classes = el.className || "";
-        el.childNodes.forEach((child) => processNode(child, classes));
-      }
-    };
-
-    heroTitle.childNodes.forEach((child) => processNode(child));
-    heroTitle.innerHTML = result.join("");
-
-    const charSpans = heroTitle.querySelectorAll(".char-span");
+  if (heroTitle) {
     gsap.fromTo(
-      charSpans,
-      { opacity: 0.3, y: 15, rotateX: -20 },
+      heroTitle,
+      { opacity: 0.75, y: 10 },
       {
         opacity: 1,
         y: 0,
-        rotateX: 0,
-        duration: DURATIONS.normal,
-        stagger: 0.015,
+        duration: DURATIONS.fast,
         ease: EASE_PRESETS.powerOut,
-        delay: 0.05,
       },
     );
-
-    cleanups.push(() => {
-      heroTitle.innerHTML = originalHtml;
-      delete heroTitle.dataset.splitDone;
-      heroTitle.removeAttribute("aria-label");
-    });
   }
 
   const rotatingTarget = document.querySelector(

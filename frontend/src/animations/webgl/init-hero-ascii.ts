@@ -178,9 +178,9 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
     menuObserver.observe(navOverlay, { attributes: true, attributeFilter: ['aria-hidden'] });
   }
 
-  // Defer continuous loop slightly after initial paint to keep TBT/TTI low on mobile
+  // Defer continuous loop after initial paint & TTI window so TBT stays near zero
   if (shouldAnimate) {
-    const startDelay = isTouch || rect.width < 768 ? 1200 : 350;
+    const startDelay = isTouch || rect.width < 768 ? 1800 : 1500;
     startDelayTimer = window.setTimeout(() => {
       if (!isDisposed) startLoop();
     }, startDelay);

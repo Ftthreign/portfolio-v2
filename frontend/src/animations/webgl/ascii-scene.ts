@@ -258,6 +258,8 @@ export function createMountainObservatoryScene(
 
   let domeOrigin = { x: 0, y: 0 };
   let chimneyCell = { col: -1, row: -1 };
+  let staticDark = new Uint8ClampedArray(cols * rows * 4);
+  let staticLight = new Uint8ClampedArray(cols * rows * 4);
   let pixels = new Uint8ClampedArray(cols * rows * 4);
 
   /**
@@ -340,6 +342,8 @@ export function createMountainObservatoryScene(
     reflectStrength = new Float32Array(cols);
     foliageCells = [];
     smoke = [];
+    staticDark = new Uint8ClampedArray(total * 4);
+    staticLight = new Uint8ClampedArray(total * 4);
     pixels = new Uint8ClampedArray(total * 4);
 
     const put = (
@@ -929,6 +933,26 @@ export function createMountainObservatoryScene(
 
     for (let i = 0; i < total; i++) {
       if (kind[i] === CellKind.Foliage) foliageCells.push(i);
+      const k = kind[i];
+      if (
+        k !== CellKind.Sky &&
+        k !== CellKind.Lake &&
+        k !== CellKind.Foliage &&
+        k !== CellKind.Window &&
+        k !== CellKind.DomeSlit &&
+        k !== CellKind.Beacon
+      ) {
+        const p = i * 4;
+        staticDark[p] = clamp(Math.round(baseR[i] * 0.78), 0, 255);
+        staticDark[p + 1] = clamp(Math.round(baseG[i] * 0.86), 0, 255);
+        staticDark[p + 2] = clamp(Math.round(baseB[i] * 1.05), 0, 255);
+        staticDark[p + 3] = clamp(Math.round(baseD[i] * 255), 0, 255);
+
+        staticLight[p] = clamp(Math.round(lightR[i]), 0, 255);
+        staticLight[p + 1] = clamp(Math.round(lightG[i]), 0, 255);
+        staticLight[p + 2] = clamp(Math.round(lightB[i]), 0, 255);
+        staticLight[p + 3] = clamp(Math.round(lightD[i] * 255), 0, 255);
+      }
     }
 
     flies = [];
@@ -1026,6 +1050,8 @@ export function createMountainObservatoryScene(
     const numCars = isCompact ? 4 : 5;
     const trainTailCol = headCol - numCars * (carLen + 1) + 1;
 
+    pixels.set(isDark ? staticDark : staticLight);
+
     for (let y = 0; y < rows; y++) {
       const v = (y + 0.5) / rows;
       const wy = ((y + 0.5) * CELL_H) / unitPx;
@@ -1034,6 +1060,16 @@ export function createMountainObservatoryScene(
         const wx = ((x + 0.5) * CELL_W) / unitPx;
         const i = y * cols + x;
         const k = kind[i];
+        if (
+          k !== CellKind.Sky &&
+          k !== CellKind.Lake &&
+          k !== CellKind.Foliage &&
+          k !== CellKind.Window &&
+          k !== CellKind.DomeSlit &&
+          k !== CellKind.Beacon
+        ) {
+          continue;
+        }
         const p = i * 4;
 
         let r = 0;
