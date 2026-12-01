@@ -127,12 +127,77 @@ export interface RequestOptions extends RequestInit {
   timeoutMs?: number;
 }
 
+interface CacheEntry {
+  data: unknown;
+  cachedAt: number;
+}
+
+const SSR_FRESH_TTL_MS = 10_000;
+const SSR_STALE_TTL_MS = 24 * 60 * 60 * 1000;
+const SSR_CIRCUIT_COOLDOWN_MS = 20_000;
+const SSR_MAX_CACHE_ENTRIES = 200;
+
+const ssrCache = new Map<string, CacheEntry>();
+let ssrCircuitOpenUntil = 0;
+
+function hasAuthOrCookie(headers?: HeadersInit): boolean {
+  if (!headers) return false;
+  if (headers instanceof Headers) {
+    return headers.has("Authorization") || headers.has("Cookie");
+  }
+  if (Array.isArray(headers)) {
+    return headers.some(([k]) => {
+      const lower = k.toLowerCase();
+      return lower === "authorization" || lower === "cookie";
+    });
+  }
+  return Object.keys(headers).some((k) => {
+    const lower = k.toLowerCase();
+    return lower === "authorization" || lower === "cookie";
+  });
+}
+
+function setSsrCache(key: string, data: unknown): void {
+  if (ssrCache.size >= SSR_MAX_CACHE_ENTRIES) {
+    const oldestKey = ssrCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      ssrCache.delete(oldestKey);
+    }
+  }
+  ssrCache.set(key, { data, cachedAt: Date.now() });
+}
+
 export async function request<T = unknown>(
   endpoint: string,
   options: RequestOptions = {},
 ): Promise<T> {
   const fullUrl = formatUrl(endpoint);
-  const { timeoutMs = 15000, headers, ...restOptions } = options;
+  const isSSR = typeof window === "undefined";
+  const method = (options.method || "GET").toUpperCase();
+  const isCacheableSsrGet =
+    isSSR &&
+    method === "GET" &&
+    !endpoint.includes("/admin") &&
+    !hasAuthOrCookie(options.headers);
+
+  const defaultTimeout = isSSR && method === "GET" ? 2000 : 15000;
+  const { timeoutMs = defaultTimeout, headers, ...restOptions } = options;
+
+  const now = Date.now();
+  const cached = isCacheableSsrGet ? ssrCache.get(fullUrl) : undefined;
+
+  if (cached && now - cached.cachedAt < SSR_FRESH_TTL_MS) {
+    return cached.data as T;
+  }
+
+  if (isSSR && method === "GET" && now < ssrCircuitOpenUntil) {
+    if (cached && now - cached.cachedAt < SSR_STALE_TTL_MS) {
+      return cached.data as T;
+    }
+    throw new HttpError(503, "Service Unavailable", fullUrl, {
+      error: "Backend sedang tidak tersedia (circuit breaker aktif).",
+    });
+  }
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -173,9 +238,26 @@ export async function request<T = unknown>(
       throw new HttpError(res.status, res.statusText, fullUrl, body);
     }
 
+    if (isCacheableSsrGet) {
+      setSsrCache(fullUrl, body);
+    }
+    if (isSSR) {
+      ssrCircuitOpenUntil = 0;
+    }
+
     return body as T;
   } catch (err: unknown) {
     clearTimeout(timeoutId);
+
+    const isBackendFailure =
+      !(err instanceof HttpError) || err.status === 0 || err.status >= 500;
+
+    if (isSSR && isBackendFailure) {
+      ssrCircuitOpenUntil = Date.now() + SSR_CIRCUIT_COOLDOWN_MS;
+      if (cached && Date.now() - cached.cachedAt < SSR_STALE_TTL_MS) {
+        return cached.data as T;
+      }
+    }
 
     if (err instanceof HttpError) {
       throw err;

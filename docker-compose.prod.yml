@@ -3,6 +3,12 @@ services:
     image: postgres:16-alpine
     container_name: portfolio_postgres_prod
     restart: always
+    mem_limit: 512m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     environment:
@@ -27,6 +33,12 @@ services:
     image: ghcr.io/ftthreign/portfolio-v2-backend:${IMAGE_TAG:-latest}
     container_name: portfolio_backend_prod
     restart: always
+    mem_limit: 256m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     ports:
@@ -61,6 +73,12 @@ services:
     image: ghcr.io/ftthreign/portfolio-v2-frontend:${IMAGE_TAG:-latest}
     container_name: portfolio_frontend_prod
     restart: always
+    mem_limit: 512m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     security_opt:
       - no-new-privileges:true
     ports:
