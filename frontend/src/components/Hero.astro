@@ -112,10 +112,17 @@ const {
     requestAnimationFrame(() => {
       cleanupHero = initHeroInteractiveAnimations();
     });
-    if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(() => void loadAsciiBackdrop(), { timeout: 600 });
+    const scheduleBackdrop = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => void loadAsciiBackdrop(), { timeout: 1200 });
+      } else {
+        globalThis.setTimeout(() => void loadAsciiBackdrop(), 250);
+      }
+    };
+    if (document.readyState === 'complete') {
+      scheduleBackdrop();
     } else {
-      globalThis.setTimeout(() => void loadAsciiBackdrop(), 60);
+      window.addEventListener('load', scheduleBackdrop, { once: true });
     }
   };
 

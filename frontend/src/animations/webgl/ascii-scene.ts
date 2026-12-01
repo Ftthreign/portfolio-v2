@@ -1098,12 +1098,12 @@ export function createMountainObservatoryScene(
             }
           }
 
-          // Drifting FBM clouds
+          // Drifting clouds (single-octave noise for low CPU footprint)
           const cloud =
             smoothstep(
-              0.54,
-              0.77,
-              fbm(wx * 2.2 - timeSec * 0.02, wy * 5.2 + 3.1),
+              0.52,
+              0.78,
+              valueNoise(wx * 2.1 - timeSec * 0.02, wy * 4.8 + 3.1),
             ) *
             (1 - 0.35 * s);
           if (cloud > 0.05) {

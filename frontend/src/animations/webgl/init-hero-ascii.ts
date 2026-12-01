@@ -6,7 +6,8 @@ import {
   getTimePalette,
 } from './ascii-scene';
 
-const FRAME_MS = 33; // ~30fps cap for low GPU/CPU footprint
+const DESKTOP_FRAME_MS = 40; // ~25fps
+const MOBILE_FRAME_MS = 50; // ~20fps for low mobile CPU/GPU load
 
 export function initHeroAsciiBackdrop(): (() => void) | undefined {
   if (typeof window === 'undefined') return;
@@ -46,11 +47,14 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
 
   const shouldAnimate = motionConfig.shouldAnimate({ essential: true });
   const isTouch = motionConfig.isTouchPointer();
+  const frameIntervalMs = isTouch || rect.width < 768 ? MOBILE_FRAME_MS : DESKTOP_FRAME_MS;
 
   let isDark = document.documentElement.classList.contains('dark');
   let isInView = true;
+  let isMenuOpen = false;
   let lastFrameTs = 0;
   let animTime = 0;
+  let startDelayTimer: number | undefined;
 
   // Normalized cursor coordinates & smooth ripple envelope
   let targetMouseX = 0.5;
@@ -81,12 +85,12 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
 
   const loop = (now: number) => {
     if (isDisposed || !shouldAnimate) return;
-    if (!isInView || document.visibilityState === 'hidden') {
+    if (!isInView || isMenuOpen || document.visibilityState === 'hidden') {
       rafId = null;
       return;
     }
 
-    if (now - lastFrameTs >= FRAME_MS) {
+    if (now - lastFrameTs >= frameIntervalMs) {
       const dt = Math.min(0.1, (now - (lastFrameTs || now)) / 1000);
       lastFrameTs = now;
       animTime += dt;
@@ -105,7 +109,7 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
 
   const startLoop = () => {
     if (!shouldAnimate || isDisposed || rafId !== null) return;
-    if (!isInView || document.visibilityState === 'hidden') return;
+    if (!isInView || isMenuOpen || document.visibilityState === 'hidden') return;
     lastFrameTs = performance.now();
     rafId = requestAnimationFrame(loop);
   };
@@ -195,8 +199,28 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
     resizeObserver.observe(heroSection);
   }
 
+  // Pause ASCII canvas while fullscreen menu overlay is open (prevents mobile GPU contention)
+  const navOverlay = document.getElementById('nav-fullscreen-overlay');
+  let menuObserver: MutationObserver | null = null;
+  if (navOverlay) {
+    isMenuOpen = navOverlay.getAttribute('aria-hidden') === 'false';
+    menuObserver = new MutationObserver(() => {
+      const nextOpen = navOverlay.getAttribute('aria-hidden') === 'false';
+      if (nextOpen !== isMenuOpen) {
+        isMenuOpen = nextOpen;
+        if (isMenuOpen) stopLoop();
+        else startLoop();
+      }
+    });
+    menuObserver.observe(navOverlay, { attributes: true, attributeFilter: ['aria-hidden'] });
+  }
+
+  // Defer continuous loop slightly after initial paint to keep TBT/TTI low on mobile
   if (shouldAnimate) {
-    startLoop();
+    const startDelay = isTouch || rect.width < 768 ? 1200 : 350;
+    startDelayTimer = window.setTimeout(() => {
+      if (!isDisposed) startLoop();
+    }, startDelay);
   }
 
   return () => {
@@ -204,11 +228,13 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
     stopLoop();
     window.clearInterval(paletteTimer);
     window.clearTimeout(resizeTimer);
+    window.clearTimeout(startDelayTimer);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     heroSection.removeEventListener('pointermove', onPointerMove);
     heroSection.removeEventListener('pointerleave', onPointerLeave);
     intersectionObserver?.disconnect();
     themeObserver.disconnect();
+    menuObserver?.disconnect();
     resizeObserver?.disconnect();
     renderer.destroy();
   };

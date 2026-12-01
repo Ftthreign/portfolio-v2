@@ -1,6 +1,4 @@
 const RAMP = " .'`,:;-~+=!icvxzunoaeqpdbkhXZ0QOmwB8%&WM@#";
-const CELL_W = 5;
-const CELL_H = 8;
 const ATLAS_SCALE = 3;
 const MAX_DPR = 2;
 
@@ -96,7 +94,10 @@ export interface AsciiGlyphRenderer {
   readonly rows: number;
   readonly cellWidth: number;
   readonly cellHeight: number;
-  resize(widthCss: number, heightCss: number): { cols: number; rows: number };
+  resize(
+    widthCss: number,
+    heightCss: number,
+  ): { cols: number; rows: number; cellWidth: number; cellHeight: number };
   setQuietZone(cx: number, cy: number, rx: number, ry: number): void;
   render(
     pixels: Uint8ClampedArray,
@@ -232,8 +233,10 @@ export function createAsciiGlyphRenderer(
 
   let cols = 1;
   let rows = 1;
+  let cellW = 5;
+  let cellH = 8;
   let aspect = 1;
-  let lastAtlasDpr = 0;
+  let lastAtlasKey = '';
 
   const handleContextLost = (e: Event) => {
     e.preventDefault();
@@ -246,19 +249,23 @@ export function createAsciiGlyphRenderer(
     const safeH = Math.max(1, Math.round(heightCss));
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
+    cellW = safeW < 768 ? 6 : 5;
+    cellH = safeW < 768 ? 10 : 8;
+
     canvas.width = Math.round(safeW * dpr);
     canvas.height = Math.round(safeH * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
 
-    cols = Math.max(40, Math.ceil(safeW / CELL_W));
-    rows = Math.max(24, Math.ceil(safeH / CELL_H));
+    cols = Math.max(36, Math.ceil(safeW / cellW));
+    rows = Math.max(20, Math.ceil(safeH / cellH));
     aspect = safeW / safeH;
 
-    if (dpr !== lastAtlasDpr) {
-      lastAtlasDpr = dpr;
+    const atlasKey = `${dpr}:${cellW}x${cellH}`;
+    if (atlasKey !== lastAtlasKey) {
+      lastAtlasKey = atlasKey;
       const atlasCanvas = buildAtlasCanvas(
-        Math.max(8, Math.round(CELL_W * dpr * ATLAS_SCALE)),
-        Math.max(12, Math.round(CELL_H * dpr * ATLAS_SCALE)),
+        Math.max(8, Math.round(cellW * dpr * ATLAS_SCALE)),
+        Math.max(12, Math.round(cellH * dpr * ATLAS_SCALE)),
       );
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, atlasTex);
@@ -269,7 +276,7 @@ export function createAsciiGlyphRenderer(
     gl.uniform2f(uCell, canvas.width / cols, canvas.height / rows);
     gl.uniform2f(uGrid, cols, rows);
     gl.uniform1f(uAspect, aspect);
-    return { cols, rows };
+    return { cols, rows, cellWidth: cellW, cellHeight: cellH };
   };
 
   const setQuietZone = (cx: number, cy: number, rx: number, ry: number) => {
@@ -329,8 +336,12 @@ export function createAsciiGlyphRenderer(
     get rows() {
       return rows;
     },
-    cellWidth: CELL_W,
-    cellHeight: CELL_H,
+    get cellWidth() {
+      return cellW;
+    },
+    get cellHeight() {
+      return cellH;
+    },
     resize,
     setQuietZone,
     render,

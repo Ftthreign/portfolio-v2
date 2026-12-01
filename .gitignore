@@ -33,3 +33,4 @@ tmp/
 
 .agents
 *ls-lock.json
+lighthouse*.json
