@@ -13,20 +13,25 @@ const {
 } = Astro.props;
 ---
 
-<section class="hero-section relative isolate min-h-[calc(100dvh-5rem)] sm:min-h-[calc(100dvh-6rem)] flex flex-col justify-between pt-2 pb-8 overflow-x-clip w-full max-w-full select-none">
+<section class="hero-section relative isolate min-h-[calc(100dvh-5rem)] sm:min-h-[calc(100dvh-6rem)] flex flex-col justify-between pt-2 pb-8 overflow-visible w-full max-w-full select-none">
+  <canvas
+    id="hero-ascii-canvas"
+    aria-hidden="true"
+    class="absolute inset-x-0 -top-24 md:-top-28 h-[calc(100%+6rem)] md:h-[calc(100%+7rem)] w-full pointer-events-none z-0 opacity-90 dark:opacity-95 [mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)]"
+  ></canvas>
   <div
-    class="hero-ambient-glow absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-[950px] h-[480px] pointer-events-none z-0 rounded-full overflow-hidden"
+    class="hero-ambient-glow absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-[950px] h-[480px] pointer-events-none z-0 rounded-full overflow-hidden opacity-45 dark:opacity-60"
     style="background: radial-gradient(ellipse at 50% 50%, rgba(147, 197, 253, 0.65) 0%, rgba(59, 130, 246, 0.4) 45%, rgba(0, 0, 0, 0) 70%); filter: blur(65px);"
   ></div>
 
   <div class="hero-content max-w-container mx-auto px-4 sm:px-6 lg:px-12 w-full flex-1 flex flex-col justify-center relative z-10">
     <div class="text-center space-y-2 hero-anim-item relative z-20">
-      <h1 class="split-text-target font-hero-sans font-bold text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-slate-950 dark:text-white leading-tight text-balance">
+      <h1 class="split-text-target font-hero-sans font-bold text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-slate-950 dark:text-white leading-tight text-balance [text-shadow:0_1px_12px_rgba(252,248,248,0.9)] dark:[text-shadow:0_2px_14px_rgba(11,17,32,0.9)]">
         Hi I'm <span class="text-governor-bay-600 dark:text-governor-bay-400">{name}</span>
       </h1>
 
       <div class="py-2 sm:py-4 flex items-center justify-center relative min-h-[90px] sm:min-h-[160px] lg:min-h-[220px]">
-        <span class="rotating-role-target font-hero-serif italic font-normal text-3xl sm:text-5xl md:text-7xl lg:text-8xl xl:text-[7.5rem] text-slate-900 dark:text-governor-bay-200 tracking-tight leading-none inline-block px-2">
+        <span class="rotating-role-target font-hero-serif italic font-normal text-3xl sm:text-5xl md:text-7xl lg:text-8xl xl:text-[7.5rem] text-slate-900 dark:text-governor-bay-200 tracking-tight leading-none inline-block px-2 [text-shadow:0_1px_12px_rgba(252,248,248,0.9)] dark:[text-shadow:0_2px_14px_rgba(11,17,32,0.9)]">
           Full Stack Developer
         </span>
       </div>
@@ -82,11 +87,23 @@ const {
   import { initHeroInteractiveAnimations } from '../animations/components/hero';
 
   let cleanupHero: (() => void) | undefined;
+  let cleanupAscii: (() => void) | undefined;
 
   const cleanup = () => {
     if (cleanupHero) {
       cleanupHero();
       cleanupHero = undefined;
+    }
+    if (cleanupAscii) {
+      cleanupAscii();
+      cleanupAscii = undefined;
+    }
+  };
+
+  const loadAsciiBackdrop = async () => {
+    const { initHeroAsciiBackdrop } = await import('../animations/webgl/init-hero-ascii');
+    if (document.getElementById('hero-ascii-canvas')) {
+      cleanupAscii = initHeroAsciiBackdrop();
     }
   };
 
@@ -95,6 +112,11 @@ const {
     requestAnimationFrame(() => {
       cleanupHero = initHeroInteractiveAnimations();
     });
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => void loadAsciiBackdrop(), { timeout: 600 });
+    } else {
+      globalThis.setTimeout(() => void loadAsciiBackdrop(), 60);
+    }
   };
 
   if (document.readyState === 'loading') {
