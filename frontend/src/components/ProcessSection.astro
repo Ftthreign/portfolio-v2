@@ -36,25 +36,25 @@ const steps = [
 ---
 
 <style>
-  .process-active-bg {
-    background-color: #2563eb !important; 
-    box-shadow: 0 4px 16px -2px rgba(37, 99, 235, 0.3) !important;
+  .process-section .process-active-bg {
+    background-color: var(--color-accent);
+    box-shadow: 0 4px 16px -2px rgba(37, 99, 235, 0.3);
   }
 
-  .process-nav-item.active,
-  .process-nav-item.active span,
-  .process-nav-item.active div {
-    color: #ffffff !important;
+  .process-section .process-nav-item.active,
+  .process-section .process-nav-item.active span,
+  .process-section .process-nav-item.active div {
+    color: #ffffff;
   }
 
-  .process-mobile-nav-item.active {
-    background-color: #2563eb !important;
-    color: #ffffff !important;
+  .process-section .process-mobile-nav-item.active {
+    background-color: var(--color-accent);
+    color: #ffffff;
   }
 </style>
 
 <section class="process-section max-w-container mx-auto px-6 lg:px-12 py-16 sm:py-24 relative select-none">
-  <div class="lg:hidden sticky top-24 sm:top-28 z-30 -mx-6 px-6 py-3.5 bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-xl border-y border-slate-200/80 dark:border-slate-800/80 mb-8 overflow-x-auto no-scrollbar flex items-center gap-2.5 shadow-sm">
+  <div class="lg:hidden sticky top-24 sm:top-28 z-30 -mx-6 px-6 py-3.5 bg-white/95 dark:bg-canvas/95 backdrop-blur-xl border-y border-slate-200/80 dark:border-slate-800/80 mb-8 overflow-x-auto no-scrollbar flex items-center gap-2.5 shadow-sm">
     {steps.map((item, idx) => (
       <a
         href={`#process-step-${idx + 1}`}

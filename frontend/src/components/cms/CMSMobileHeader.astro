@@ -1,7 +1,8 @@
 ---
+import CMSIcon from './CMSIcon.astro';
 ---
 
-<header class="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
+<header class="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-card-surface/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800/80">
   <div class="flex items-center gap-3">
     <button
       type="button"
@@ -10,7 +11,7 @@
       aria-expanded="false"
       class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -ml-1 rounded-full text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"
     >
-      <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      <CMSIcon name="menu" class="w-6 h-6" />
     </button>
 
     <a href="/cms" class="flex items-center gap-2.5 group">
@@ -26,19 +27,19 @@
       type="button"
       id="cms-mobile-theme-btn"
       aria-label="Toggle Theme"
-      class="w-11 h-11 rounded-xl bg-white dark:bg-[#0f172a] text-slate-700 dark:text-slate-200 hover:text-governor-bay-600 dark:hover:text-governor-bay-400 flex items-center justify-center transition-colors clay-badge"
+      class="w-11 h-11 rounded-xl bg-card-surface text-slate-700 dark:text-slate-200 hover:text-governor-bay-600 dark:hover:text-governor-bay-400 flex items-center justify-center transition-colors clay-badge"
     >
-      <span class="material-symbols-outlined text-[18px] dark:hidden" aria-hidden="true">dark_mode</span>
-      <span class="material-symbols-outlined text-[18px] hidden dark:inline" aria-hidden="true">light_mode</span>
+      <CMSIcon name="dark_mode" class="w-[18px] h-[18px] dark:hidden" />
+      <CMSIcon name="light_mode" class="w-[18px] h-[18px] hidden dark:inline" />
     </button>
     <a
       href="/"
       target="_blank"
       title="View Public Website"
       aria-label="View Public Website"
-      class="w-11 h-11 rounded-xl bg-white dark:bg-[#0f172a] text-slate-700 dark:text-slate-200 hover:text-governor-bay-600 dark:hover:text-governor-bay-400 flex items-center justify-center transition-colors clay-badge"
+      class="w-11 h-11 rounded-xl bg-card-surface text-slate-700 dark:text-slate-200 hover:text-governor-bay-600 dark:hover:text-governor-bay-400 flex items-center justify-center transition-colors clay-badge"
     >
-      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">north_east</span>
+      <CMSIcon name="north_east" class="w-[18px] h-[18px]" />
     </a>
   </div>
 </header>

@@ -5,6 +5,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        canvas: "var(--color-canvas)",
+        "card-surface": "var(--color-surface)",
+        sunken: "var(--color-surface-sunken)",
+        fg: "var(--color-fg)",
+        "fg-muted": "var(--color-fg-muted)",
+        "border-token": "var(--color-border)",
+        accent: "var(--color-accent)",
         surface: {
           DEFAULT: "#fcf8f8",
           alt: "#f4f0f0",

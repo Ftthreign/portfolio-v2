@@ -31,7 +31,7 @@ const projects = projectsRes.data;
       <button type="button" id="projects-toast-close" aria-label="Close notification" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10">✕</button>
     </div>
 
-    <div class="bg-white dark:bg-[#0f172a] p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
+    <div class="clay-pillar p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
       <div class="flex items-center justify-between gap-4">
         <h2 id="project-form-heading" class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Add New Case Study</h2>
         <button
@@ -113,7 +113,7 @@ const projects = projectsRes.data;
       </form>
     </div>
 
-    <div class="bg-white dark:bg-[#0f172a] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card overflow-hidden">
+    <div class="clay-pillar rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card overflow-hidden">
       <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-serif italic font-normal text-lg text-slate-900 dark:text-governor-bay-300">Existing Projects ({projects.length})</h3>
       </div>
@@ -128,15 +128,15 @@ const projects = projectsRes.data;
               <div class="min-w-0">
                 <h4 class="font-serif italic font-normal text-slate-900 dark:text-white text-base truncate">{p.title}</h4>
                 <div class="flex flex-wrap items-center gap-2 mt-1">
-                  <span class="text-[10px] font-mono text-governor-bay-600 dark:text-governor-bay-400 bg-governor-bay-50 dark:bg-governor-bay-950/80 px-2 py-0.5 rounded-full border border-governor-bay-200/80 dark:border-governor-bay-800/80">
+                  <span class="text-xs font-mono text-governor-bay-600 dark:text-governor-bay-400 bg-governor-bay-50 dark:bg-governor-bay-950/80 px-2 py-0.5 rounded-full border border-governor-bay-200/80 dark:border-governor-bay-800/80">
                     /{p.slug}
                   </span>
                   {p.featured && (
-                    <span class="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60">
+                    <span class="text-xs font-mono font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/60">
                       Featured
                     </span>
                   )}
-                  <span class={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
+                  <span class={`text-xs font-mono font-semibold px-2 py-0.5 rounded-full border ${
                     p.published !== false
                       ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800/60'
                       : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700'

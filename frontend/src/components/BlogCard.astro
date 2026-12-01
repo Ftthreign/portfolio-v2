@@ -19,7 +19,7 @@ const formattedIndex = String(index + 1).padStart(2, '0');
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4">
     <!-- Left: Number Index & Article Title -->
     <div class="flex items-start md:items-center gap-3 sm:gap-6 flex-1 min-w-0">
-      <span class="font-mono text-[11px] sm:text-sm font-semibold text-slate-600 dark:text-slate-400 shrink-0 pt-0.5 md:pt-0">
+      <span class="font-mono tabular-nums text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 shrink-0 pt-0.5 md:pt-0">
         {formattedIndex}
       </span>
       <h3 class="blog-row-title font-hero-serif italic text-base sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white transition-colors group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 truncate">
@@ -29,7 +29,7 @@ const formattedIndex = String(index + 1).padStart(2, '0');
 
     <!-- Right: Category Tags, Reading Time & Hover Arrow -->
     <div class="flex items-center justify-between md:justify-end gap-3 sm:gap-6 shrink-0 pt-1 md:pt-0">
-      <span class="text-[11px] sm:text-xs font-mono text-slate-600 dark:text-slate-400 font-medium">
+      <span class="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400 font-medium">
         {post.reading_time_minutes} min read
       </span>
 

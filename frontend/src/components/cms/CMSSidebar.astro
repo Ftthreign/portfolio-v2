@@ -1,4 +1,5 @@
 ---
+import CMSIcon from './CMSIcon.astro';
 
 interface Props {
   active?: string;
@@ -22,7 +23,7 @@ const navModules = [
 
 <aside
   id="cms-sidebar"
-  class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-[#0f172a] z-50 transform -translate-x-full transition-transform duration-300 ease-in-out md:translate-x-0 md:left-6 md:top-6 md:bottom-6 md:w-72 md:rounded-[28px] flex flex-col p-4 md:p-5 clay-pillar select-none shrink-0"
+  class="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-card-surface z-50 transform -translate-x-full transition-transform duration-300 ease-in-out md:translate-x-0 md:left-6 md:top-6 md:bottom-6 md:w-72 md:rounded-[28px] flex flex-col p-4 md:p-5 clay-pillar select-none shrink-0"
 >
   <div class="flex items-center gap-3 px-1.5 py-1 mb-3 shrink-0">
     <a href="/cms" class="w-11 h-11 rounded-2xl bg-governor-bay-600 dark:bg-governor-bay-700 flex items-center justify-center text-white shadow-[0_8px_18px_-4px_rgba(37,99,235,0.35)] shrink-0 group hover:scale-105 transition-transform" aria-label="Beranda FTTHREIGN CMS">
@@ -30,7 +31,7 @@ const navModules = [
     </a>
     <div class="flex flex-col min-w-0 flex-1">
       <span class="font-bold text-base text-slate-900 dark:text-white tracking-tight truncate leading-tight font-sans">Ftthreign</span>
-      <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">Portfolio CMS</span>
+      <span class="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">Portfolio CMS</span>
     </div>
 
     <button
@@ -39,12 +40,12 @@ const navModules = [
       aria-label="Close Sidebar Menu"
       class="md:hidden min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
     >
-      <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      <CMSIcon name="close" class="w-5 h-5" />
     </button>
   </div>
 
   <div class="px-2 mb-2 shrink-0">
-    <span class="font-mono text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">Architecture Engine</span>
+    <span class="font-mono text-xs text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">Architecture Engine</span>
   </div>
 
   <nav class="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto pr-1" aria-label="Navigasi Utama CMS">
@@ -61,11 +62,11 @@ const navModules = [
           }`}
         >
           <div class="flex items-center gap-3 min-w-0">
-            <span class="material-symbols-outlined text-[19px] shrink-0" aria-hidden="true">{m.icon}</span>
+            <CMSIcon name={m.icon} class="w-[18px] h-[18px]" />
             <span class="truncate">{m.label}</span>
           </div>
           <span
-            class={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${
+            class={`font-mono text-xs tabular-nums px-1.5 py-0.5 rounded-full ${
               isCurrent
                 ? 'bg-white/20 text-white'
                 : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/70 clay-badge'
@@ -84,28 +85,28 @@ const navModules = [
         class="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-governor-bay-600 dark:hover:text-governor-bay-300 hover:bg-slate-100/60 dark:hover:bg-slate-800/50 transition-colors font-medium group"
       >
         <div class="flex items-center gap-3 min-w-0">
-          <span class="material-symbols-outlined text-[18px] text-slate-400 group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors" aria-hidden="true">public</span>
+          <CMSIcon name="public" class="w-[18px] h-[18px] text-slate-400 group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors" />
           <span class="truncate">Web Publik</span>
         </div>
-        <span class="material-symbols-outlined text-[15px] text-slate-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">north_east</span>
+        <CMSIcon name="north_east" class="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
       </a>
     </div>
   </nav>
 
   <!-- Recessed Bottom Clay Tray -->
   <div class="mt-auto pt-3 shrink-0">
-    <div class="p-2.5 bg-[#f1eded] dark:bg-[#090e17] rounded-[22px] clay-sunken flex flex-col gap-2.5">
+    <div class="p-2.5 bg-sunken rounded-[22px] clay-sunken flex flex-col gap-2.5">
       <!-- Theme Switcher Row -->
       <div class="flex items-center justify-between px-1.5 pt-0.5">
-        <span class="font-mono text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">Theme Mode</span>
-        <div class="inline-flex items-center bg-white dark:bg-[#0f172a] rounded-full p-1 clay-badge gap-2">
+        <span class="font-mono text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">Theme Mode</span>
+        <div class="inline-flex items-center bg-card-surface rounded-full p-1 clay-badge gap-2">
           <button
             type="button"
             id="cms-theme-light"
             aria-label="Light Mode"
             class="w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-all text-xs"
           >
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">light_mode</span>
+            <CMSIcon name="light_mode" class="w-4 h-4" />
           </button>
           <button
             type="button"
@@ -113,7 +114,7 @@ const navModules = [
             aria-label="Dark Mode"
             class="w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-all text-xs"
           >
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dark_mode</span>
+            <CMSIcon name="dark_mode" class="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -121,21 +122,21 @@ const navModules = [
       <!-- User Profile & Sign Out Row -->
       <div class="flex items-center justify-between px-1.5 pt-1.5 border-t border-slate-200/60 dark:border-slate-800/60 gap-2">
         <a href="/cms/profile" class="flex items-center gap-2.5 group min-w-0 min-h-[44px]" title="Manage Master Profile" aria-label="Manage Master Profile">
-          <div class="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-400 font-bold font-mono text-[11px] clay-badge shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
+          <div class="w-8 h-8 rounded-full bg-card-surface flex items-center justify-center text-governor-bay-600 dark:text-governor-bay-400 font-bold font-mono text-xs clay-badge shrink-0 group-hover:scale-105 transition-transform" aria-hidden="true">
             FA
           </div>
           <div class="flex flex-col min-w-0">
             <span class="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight truncate group-hover:text-governor-bay-600 dark:group-hover:text-governor-bay-400 transition-colors">Fadhil A.</span>
-            <span class="font-mono text-[10px] text-slate-600 dark:text-slate-400 leading-tight">Software Engineer</span>
+            <span class="font-mono text-xs text-slate-600 dark:text-slate-400 leading-tight">Software Engineer</span>
           </div>
         </a>
         <a
           href={logoutUrl}
-          class="w-11 h-11 rounded-xl bg-white dark:bg-[#0f172a] text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white flex items-center justify-center transition-all clay-badge shrink-0"
+          class="w-11 h-11 rounded-xl bg-card-surface text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 dark:hover:text-white flex items-center justify-center transition-all clay-badge shrink-0"
           title="Sign out"
           aria-label="Sign out"
         >
-          <span class="material-symbols-outlined text-[16px] block" aria-hidden="true">logout</span>
+          <CMSIcon name="logout" class="w-4 h-4" />
         </a>
       </div>
     </div>

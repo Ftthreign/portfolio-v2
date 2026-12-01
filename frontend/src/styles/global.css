@@ -8,6 +8,15 @@
 @tailwind utilities;
 
 :root {
+  --color-canvas: #fcf8f8;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f1eded;
+  --color-fg: #0f172a;
+  --color-fg-muted: #475569;
+  --color-border: #e2e8f0;
+  --color-accent: #2563eb;
+  --motion-mult: 1;
+
   --color-governor-bay-50: #eff6ff;
   --color-governor-bay-100: #dbeafe;
   --color-governor-bay-200: #bfdbfe;
@@ -21,6 +30,22 @@
   --color-governor-bay-950: #172554;
 }
 
+html.dark {
+  --color-canvas: #0b1120;
+  --color-surface: #0f172a;
+  --color-surface-sunken: #090e17;
+  --color-fg: #f8fafc;
+  --color-fg-muted: #94a3b8;
+  --color-border: #1e293b;
+  --color-accent: #3b82f6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-mult: 0;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -30,8 +55,8 @@
       system-ui,
       -apple-system,
       sans-serif;
-    background-color: #fcf8f8;
-    color: #0f172a;
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -48,8 +73,8 @@
   }
 
   html.dark {
-    background-color: #0b1120;
-    color: #f8fafc;
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
   }
 
   body {
@@ -107,16 +132,16 @@
 
 /* GSAP Rotating Role Target Theme Color Sync */
 .rotating-role-target {
-  color: #0f172a !important;
+  color: var(--color-fg);
   transition:
-    color 0.4s ease,
-    transform 0.4s ease,
-    opacity 0.4s ease,
-    filter 0.4s ease;
+    color calc(0.4s * var(--motion-mult)) ease,
+    transform calc(0.4s * var(--motion-mult)) ease,
+    opacity calc(0.4s * var(--motion-mult)) ease,
+    filter calc(0.4s * var(--motion-mult)) ease;
 }
 
 html.dark .rotating-role-target {
-  color: #93c5fd !important; /* Governor Bay 300 high contrast */
+  color: #93c5fd; /* Governor Bay 300 high contrast */
 }
 
 /* Glassmorphism Utilities */
@@ -225,7 +250,7 @@ body.cursor-hover .custom-cursor-follower {
 }
 
 .clay-pillar {
-  background: #ffffff;
+  background: var(--color-surface);
   box-shadow:
     0 20px 35px -10px rgba(15, 23, 42, 0.06),
     0 4px 10px -2px rgba(15, 23, 42, 0.04),
@@ -234,7 +259,7 @@ body.cursor-hover .custom-cursor-follower {
 }
 
 html.dark .clay-pillar {
-  background: #0f172a;
+  background: var(--color-surface);
   box-shadow:
     0 20px 35px -10px rgba(0, 0, 0, 0.6),
     0 4px 10px -2px rgba(0, 0, 0, 0.4),
@@ -243,7 +268,7 @@ html.dark .clay-pillar {
 }
 
 .clay-sunken {
-  background: #f1eded;
+  background: var(--color-surface-sunken);
   box-shadow:
     inset 0 3px 6px 0 rgba(15, 23, 42, 0.06),
     inset 0 1px 2px 0 rgba(15, 23, 42, 0.04),
@@ -251,7 +276,7 @@ html.dark .clay-pillar {
 }
 
 html.dark .clay-sunken {
-  background: #090e17;
+  background: var(--color-surface-sunken);
   box-shadow:
     inset 0 3px 6px 0 rgba(0, 0, 0, 0.7),
     inset 0 1px 2px 0 rgba(0, 0, 0, 0.5),
@@ -268,13 +293,13 @@ html.dark .clay-badge {
 
 .clay-pill-active {
   background: #1d4ed8;
-  color: #ffffff !important;
+  color: #ffffff;
   box-shadow: 0 8px 18px -4px rgba(29, 78, 216, 0.35);
 }
 
 html.dark .clay-pill-active {
   background: #1e40af;
-  color: #eff6ff !important;
+  color: #eff6ff;
   box-shadow:
     0 8px 20px -3px rgba(37, 99, 235, 0.35),
     inset 1px 1px 2px 0px rgba(147, 197, 253, 0.25);

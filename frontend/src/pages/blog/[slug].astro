@@ -46,12 +46,12 @@ const safeContent = post ? sanitizeHtml(post.content) : '';
             </span>
           ))}
         </div>
-        <span class="text-xs font-mono text-slate-600 dark:text-slate-400">
+        <span class="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
           {post.reading_time_minutes} min read
         </span>
       </div>
 
-      <h1 class="font-hero-serif italic text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+      <h1 class="font-hero-serif italic text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight text-balance">
         {post.title}
       </h1>
 

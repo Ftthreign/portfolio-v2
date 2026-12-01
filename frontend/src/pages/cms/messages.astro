@@ -34,7 +34,7 @@ const unreadCount = messages.filter((m) => !m.read).length;
     </div>
 
     <!-- Messages Container -->
-    <div class="bg-white dark:bg-[#0f172a] p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
+    <div class="clay-pillar p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Received Submissions</h2>
@@ -74,7 +74,7 @@ const unreadCount = messages.filter((m) => !m.read).length;
               >
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60 pb-3">
                   <div class="flex items-center gap-2.5 flex-wrap">
-                    <span class={`msg-status-badge text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${
+                    <span class={`msg-status-badge text-xs font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border ${
                       isRead
                         ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                         : 'bg-governor-bay-50 dark:bg-governor-bay-950/80 text-governor-bay-700 dark:text-governor-bay-300 border-governor-bay-200 dark:border-governor-bay-800'
@@ -187,7 +187,7 @@ const unreadCount = messages.filter((m) => !m.read).length;
           if (badge) {
             badge.textContent = 'Read';
             badge.className =
-              'msg-status-badge text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+              'msg-status-badge text-xs font-mono font-bold uppercase px-2.5 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700';
           }
           el.remove();
           showToast('Message marked as read.');

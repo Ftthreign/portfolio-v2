@@ -1,5 +1,6 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
+import CMSIcon from '../../components/cms/CMSIcon.astro';
 import { fetchAdminProfileSafe } from '../../services/api';
 import type { Profile } from '../../services/types';
 
@@ -40,7 +41,7 @@ const profile: Profile = profileRes.data;
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-all font-sans"
         >
           <span>Lihat Web Publik</span>
-          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+          <CMSIcon name="open_in_new" class="w-4 h-4" />
         </a>
       </div>
     </div>
@@ -53,7 +54,7 @@ const profile: Profile = profileRes.data;
       class="hidden transform transition-all duration-300 p-4 rounded-xl text-xs font-medium items-center justify-between shadow-lg"
     >
       <div class="flex items-center gap-3">
-        <span id="toast-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <CMSIcon id="toast-icon" name="check_circle" class="w-5 h-5" />
         <span id="toast-msg">Profil berhasil disimpan.</span>
       </div>
       <button
@@ -62,7 +63,7 @@ const profile: Profile = profileRes.data;
         aria-label="Tutup Notifikasi"
         class="opacity-70 hover:opacity-100 p-1"
       >
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        <CMSIcon name="close" class="w-[18px] h-[18px]" />
       </button>
     </div>
 
@@ -76,8 +77,8 @@ const profile: Profile = profileRes.data;
 
           <!-- Card Header & Status -->
           <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/80">
-            <span class="font-mono text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[14px] text-governor-bay-600 dark:text-governor-bay-400" aria-hidden="true">visibility</span>
+            <span class="font-mono text-xs uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <CMSIcon name="visibility" class="w-3.5 h-3.5 text-governor-bay-600 dark:text-governor-bay-400" />
               <span>Live Persona View</span>
             </span>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40">
@@ -115,8 +116,8 @@ const profile: Profile = profileRes.data;
 
           <!-- Editorial Bio Blockquote Box -->
           <div class="space-y-2">
-            <span class="font-mono text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[13px] text-governor-bay-600 dark:text-governor-bay-400" aria-hidden="true">history_edu</span>
+            <span class="font-mono text-xs uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <CMSIcon name="history_edu" class="w-3.5 h-3.5 text-governor-bay-600 dark:text-governor-bay-400" />
               <span>Editorial Biography</span>
             </span>
             <div class="p-4 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 clay-sunken border border-slate-200/60 dark:border-slate-700/60">
@@ -131,15 +132,15 @@ const profile: Profile = profileRes.data;
 
           <!-- Structured Metadata Chips (Location, Email, Resume) -->
           <div class="space-y-2.5 pt-2">
-            <span class="font-mono text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400">
+            <span class="font-mono text-xs uppercase font-bold tracking-widest text-slate-500 dark:text-slate-400">
               Channels & Coordinates
             </span>
 
             <!-- Location Chip -->
             <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 text-xs">
-              <span class="material-symbols-outlined text-[18px] text-governor-bay-600 dark:text-governor-bay-400 shrink-0" aria-hidden="true">location_on</span>
+              <CMSIcon name="location_on" class="w-[18px] h-[18px] text-governor-bay-600 dark:text-governor-bay-400" />
               <div class="flex flex-col min-w-0">
-                <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Location Base</span>
+                <span class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Location Base</span>
                 <span id="preview-location" class="font-sans font-medium text-slate-800 dark:text-slate-200 truncate leading-snug">
                   {profile.location || 'Lokasi belum diatur'}
                 </span>
@@ -148,9 +149,9 @@ const profile: Profile = profileRes.data;
 
             <!-- Email Chip -->
             <div class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 text-xs">
-              <span class="material-symbols-outlined text-[18px] text-governor-bay-600 dark:text-governor-bay-400 shrink-0" aria-hidden="true">alternate_email</span>
+              <CMSIcon name="alternate_email" class="w-[18px] h-[18px] text-governor-bay-600 dark:text-governor-bay-400" />
               <div class="flex flex-col min-w-0">
-                <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Direct Inquiries</span>
+                <span class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Direct Inquiries</span>
                 <span id="preview-email" class="font-mono text-slate-800 dark:text-slate-200 truncate leading-snug">
                   {profile.email || 'Email belum diatur'}
                 </span>
@@ -160,9 +161,9 @@ const profile: Profile = profileRes.data;
             <!-- Resume Link Chip -->
             <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50/60 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/60 text-xs">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="material-symbols-outlined text-[18px] text-governor-bay-600 dark:text-governor-bay-400 shrink-0" aria-hidden="true">description</span>
+                <CMSIcon name="description" class="w-[18px] h-[18px] text-governor-bay-600 dark:text-governor-bay-400" />
                 <div class="flex flex-col min-w-0">
-                  <span class="text-[9px] font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Curriculum Vitae</span>
+                  <span class="text-xs font-mono uppercase text-slate-500 dark:text-slate-400 leading-tight">Curriculum Vitae</span>
                   <span id="preview-resume-label" class="font-mono text-slate-800 dark:text-slate-200 truncate leading-snug">
                     {profile.resume_url ? 'Dokumen Resume / CV' : 'Resume belum ditautkan'}
                   </span>
@@ -177,14 +178,14 @@ const profile: Profile = profileRes.data;
                 aria-label="Buka dokumen resume"
                 aria-disabled={profile.resume_url ? 'false' : 'true'}
               >
-                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">open_in_new</span>
+                <CMSIcon name="open_in_new" class="w-4 h-4" />
               </a>
             </div>
           </div>
 
           <!-- Preview Footer Disclaimer -->
-          <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 font-sans">
-            <span class="material-symbols-outlined text-[16px] text-governor-bay-500/70" aria-hidden="true">info</span>
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-sans">
+            <CMSIcon name="info" class="w-4 h-4 text-governor-bay-500/70" />
             <span>Pratinjau ini diperbarui secara langsung saat Anda mengetik form di samping.</span>
           </div>
         </div>
@@ -202,7 +203,7 @@ const profile: Profile = profileRes.data;
                 Pastikan nama alias dan tagline tetap mencerminkan brand identity persona Ftthreign.
               </p>
             </div>
-            <span class="material-symbols-outlined text-slate-400 text-[24px]" aria-hidden="true">tune</span>
+            <CMSIcon name="tune" class="w-6 h-6 text-slate-400" />
           </div>
 
           <div class="space-y-5">
@@ -283,7 +284,7 @@ const profile: Profile = profileRes.data;
                 placeholder="https://images.unsplash.com/... atau CDN URL"
                 class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white transition-all clay-sunken font-mono"
               />
-              <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-sans">
+              <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1 font-sans">
                 Biarkan kosong jika ingin menggunakan initial monogram 3D ("F") secara otomatis.
               </span>
             </div>
@@ -315,7 +316,7 @@ const profile: Profile = profileRes.data;
                 placeholder="Deskripsikan filosofi arsitektur, latar belakang rekayasa perangkat lunak, dan keahlian inti Anda..."
                 class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white transition-all clay-sunken font-sans leading-relaxed"
               >{profile.bio}</textarea>
-              <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-sans">
+              <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1 font-sans">
                 Teks biografi ini mendukung format multi-baris dan sanitasi HTML otomatis di sisi backend.
               </span>
             </div>
@@ -328,7 +329,7 @@ const profile: Profile = profileRes.data;
               id="btn-reset-profile"
               class="w-full sm:w-auto px-6 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all font-sans inline-flex items-center justify-center gap-2"
             >
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+              <CMSIcon name="restart_alt" class="w-[18px] h-[18px]" />
               <span>Reset ke Awal</span>
             </button>
 
@@ -337,8 +338,8 @@ const profile: Profile = profileRes.data;
               id="btn-save-profile"
               class="w-full sm:w-auto px-7 py-2.5 rounded-xl clay-pill-active text-white text-xs font-bold tracking-wide uppercase shadow-[0_8px_18px_-4px_rgba(29,78,216,0.35)] hover:brightness-110 active:scale-95 transition-all font-sans inline-flex items-center justify-center gap-2"
             >
-              <span id="save-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
-              <span id="save-spinner" class="material-symbols-outlined text-[18px] animate-spin hidden" aria-hidden="true">progress_activity</span>
+              <CMSIcon id="save-icon" name="save" class="w-[18px] h-[18px]" />
+              <CMSIcon id="save-spinner" name="progress_activity" class="w-[18px] h-[18px] animate-spin hidden" />
               <span id="save-label">Simpan Perubahan</span>
             </button>
           </div>
