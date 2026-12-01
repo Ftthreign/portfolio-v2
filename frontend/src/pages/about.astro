@@ -20,16 +20,16 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
   const start = new Date(startDateStr);
   const startFmt = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   if (!endDateStr) {
-    return `${startFmt} — Present`;
+    return `${startFmt} - Present`;
   }
   const end = new Date(endDateStr);
   const endFmt = end.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  return `${startFmt} — ${endFmt}`;
+  return `${startFmt} - ${endFmt}`;
 }
 ---
 
 <BaseLayout
-  title={`About ${profile.name} — Biography & Career Experience`}
+  title={`About ${profile.name} - Biography & Career Experience`}
   description={`Learn about ${profile.name}, a Fullstack Engineer & Systems Builder specializing in scalable cloud applications, Go, TypeScript, Astro, and PostgreSQL.`}
 >
   <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">

@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { inspectJwtToken } from "./utils/security";
+import { inspectJwtToken } from "./utils/jwt";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, searchParams } = context.url;

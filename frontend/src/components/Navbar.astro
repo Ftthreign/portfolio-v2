@@ -18,6 +18,7 @@ const navItems = [
 ];
 
 const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
+const currentYear = new Date().getFullYear();
 ---
 
 <header id="site-header" class="fixed top-0 left-0 right-0 z-[100] w-full flex justify-center transition-all duration-500 pointer-events-none">
@@ -152,7 +153,7 @@ const socialLinks = Astro.props.socialLinks ?? await fetchSocialLinks();
 
   <!-- Overlay Footer -->
   <div class="max-w-container mx-auto w-full flex flex-col sm:flex-row justify-between items-center border-t border-slate-800/40 pt-6 text-xs opacity-60 font-hero-sans shrink-0 gap-2">
-    <span>© 2025 Fadhil Abdul Fattah. All rights reserved.</span>
+    <span>© {currentYear} Fadhil Abdul Fattah. All rights reserved.</span>
     <span>Press <kbd class="px-2 py-1 rounded bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px]">ESC</kbd> to exit menu</span>
   </div>
 </div>

@@ -18,7 +18,7 @@ const deleteAction = `${apiBase}/cms/blog/delete`;
 const csrfToken = Astro.cookies.get('csrf_token')?.value || '';
 ---
 
-<CMSLayout title="Manage Blog Posts — CMS Admin Portal" activeNav="blog">
+<CMSLayout title="Manage Blog Posts - CMS Admin Portal" activeNav="blog">
   <div class="p-6 lg:p-10 space-y-8 max-w-7xl">
     <!-- Header Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
@@ -27,7 +27,7 @@ const csrfToken = Astro.cookies.get('csrf_token')?.value || '';
         <h1 class="font-serif italic font-normal text-3xl text-slate-900 dark:text-governor-bay-300 mt-1">Manage Journal & Blog Articles</h1>
       </div>
       <a href="/cms" class="px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors font-sans">
-        ← Kembali ke Overview
+        ← Back to Overview
       </a>
     </div>
 
@@ -39,27 +39,27 @@ const csrfToken = Astro.cookies.get('csrf_token')?.value || '';
         <input type="hidden" name="csrf_token" value={csrfToken} />
         <div>
           <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Article Title *</label>
-          <input type="text" name="title" required placeholder="Designing for Scale: Building Systems That Evolve With Teams" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
+          <input type="text" name="title" required placeholder="Article title" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Excerpt / Summary *</label>
-          <input type="text" name="excerpt" required placeholder="Short summary of key insights..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
+          <input type="text" name="excerpt" required placeholder="Short summary of the article..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Content (HTML or Markdown) *</label>
-          <textarea name="content" rows="6" required placeholder="<p>Full article body text goes here...</p>" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white font-mono"></textarea>
+          <textarea name="content" rows="6" required placeholder="<p>Article body content...</p>" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white font-mono"></textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Cover Image URL</label>
-            <input type="url" name="cover_image_url" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
+            <input type="url" name="cover_image_url" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Tags (comma separated)</label>
-            <input type="text" name="tags" placeholder="Design System, Architecture, UX" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
+            <input type="text" name="tags" placeholder="Architecture, TypeScript, UX" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus:outline-none dark:text-white" />
           </div>
         </div>
 
@@ -93,7 +93,7 @@ const csrfToken = Astro.cookies.get('csrf_token')?.value || '';
               <a href={`/blog/${post.slug}`} target="_blank" class="px-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold font-sans transition-colors">
                 Read ↗
               </a>
-              <form action={deleteAction} method="POST" class="inline" onsubmit="return confirm('Hapus artikel ini?')">
+              <form action={deleteAction} method="POST" class="inline" onsubmit="return confirm('Delete this article?')">
                 <input type="hidden" name="csrf_token" value={csrfToken} />
                 <input type="hidden" name="id" value={post.id} />
                 <button type="submit" class="px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-xs font-semibold font-sans cursor-pointer border border-rose-200/80 dark:border-rose-900/60 transition-colors">

@@ -17,7 +17,7 @@ const safeContent = post ? sanitizeHtml(post.content) : '';
 ---
 
 <BaseLayout
-  title={post ? `${post.title} — Fadhil Abdul Fattah` : 'Article Unavailable'}
+  title={post ? `${post.title} - Fadhil Abdul Fattah` : 'Article Unavailable'}
   description={post ? post.excerpt : 'Unable to load this article.'}
 >
   {postRes.error || !post ? (

@@ -32,7 +32,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
 ---
 
 <BaseLayout
-  title={project ? `${project.title} — Case Study` : 'Case Study Unavailable'}
+  title={project ? `${project.title} - Case Study` : 'Case Study Unavailable'}
   description={project ? project.short_description : 'Unable to load this case study.'}
 >
   {projectRes.error || !project ? (
@@ -144,25 +144,6 @@ const nextProject = hasMultipleProjects && projects.length > 2
           class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-base sm:text-lg leading-relaxed font-hero-sans font-normal space-y-6 [&>p]:leading-relaxed [&>h3]:font-hero-serif [&>h3]:italic [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-slate-900 dark:[&>h3]:text-white [&>h3]:mt-8 [&>h3]:mb-4"
           set:html={safeDescription}
         />
-      </div>
-
-      <!-- Problem & Solution Split Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 gsap-reveal">
-        <div class="bg-slate-900 dark:bg-slate-950 text-white p-8 sm:p-10 rounded-3xl border border-slate-800 shadow-xl space-y-4">
-          <span class="text-xs font-bold uppercase tracking-widest text-rose-400 font-hero-sans">The Problem</span>
-          <h3 class="font-hero-serif italic text-xl sm:text-2xl font-bold">Cognitive Overload & System Fragmentation</h3>
-          <p class="text-slate-300 text-sm sm:text-base leading-relaxed font-hero-sans">
-            Legacy tools suffered from inconsistent components, high latency in decision workflows, and lack of dynamic design token synchronization across platforms.
-          </p>
-        </div>
-
-        <div class="bg-governor-bay-50 dark:bg-governor-bay-950/80 text-slate-900 dark:text-white p-8 sm:p-10 rounded-3xl border border-governor-bay-200/80 dark:border-governor-bay-800/80 shadow-xl space-y-4">
-          <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">The Solution</span>
-          <h3 class="font-hero-serif italic text-xl sm:text-2xl font-bold">Unified Token System & Motion Engine</h3>
-          <p class="text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-hero-sans">
-            Engineered a modular design token architecture paired with fluid GSAP micro-interactions, resulting in a 40% boost in user conversion speed.
-          </p>
-        </div>
       </div>
     </div>
 

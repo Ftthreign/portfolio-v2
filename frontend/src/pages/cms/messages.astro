@@ -13,7 +13,7 @@ if (messagesRes.status === 401) {
 const messages: ContactMessage[] = messagesRes.data;
 ---
 
-<CMSLayout title="Contact Messages — CMS Admin Portal" activeNav="messages">
+<CMSLayout title="Contact Messages - CMS Admin Portal" activeNav="messages">
   <div class="p-6 lg:p-10 space-y-8 max-w-7xl">
     <!-- Header Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
@@ -22,7 +22,7 @@ const messages: ContactMessage[] = messagesRes.data;
         <h1 class="font-serif italic font-normal text-3xl text-slate-900 dark:text-governor-bay-300 mt-1">Contact Messages</h1>
       </div>
       <a href="/cms" class="px-5 py-2.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors font-sans">
-        ← Kembali ke Overview
+        ← Back to Overview
       </a>
     </div>
 
@@ -31,17 +31,17 @@ const messages: ContactMessage[] = messagesRes.data;
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Received Submissions</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real-time sync dari Go Headless API ({messages.length} message{messages.length === 1 ? '' : 's'})</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Synced from Go REST API ({messages.length} message{messages.length === 1 ? '' : 's'})</p>
         </div>
         <span class="text-[11px] font-mono px-3 py-1 rounded-full bg-governor-bay-50 dark:bg-governor-bay-950/80 text-governor-bay-700 dark:text-governor-bay-300 border border-governor-bay-200/80 dark:border-governor-bay-800/60 font-semibold">
-          ● Live Sync
+          API Synced
         </span>
       </div>
 
       <div class="space-y-4">
         {messages.length === 0 ? (
           <div class="p-8 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-center text-slate-500 dark:text-slate-400 text-sm">
-            Belum ada pesan kontak yang diterima.
+            No contact messages received yet.
           </div>
         ) : (
           messages.map((m) => {
@@ -69,7 +69,7 @@ const messages: ContactMessage[] = messagesRes.data;
 
                 {m.subject && (
                   <div class="inline-block text-[11px] font-bold text-governor-bay-700 dark:text-governor-bay-300 bg-governor-bay-100/70 dark:bg-governor-bay-950/70 px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
-                    Subjek: {m.subject}
+                    Subject: {m.subject}
                   </div>
                 )}
 
