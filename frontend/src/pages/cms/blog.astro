@@ -156,6 +156,7 @@ const posts = postsRes.data;
   import { createAdminBlogPost, updateAdminBlogPost, deleteAdminBlogPost } from '../../services/api';
   import type { BlogPost } from '../../services/types';
   import { attachUnsavedGuard } from '../../utils/unsavedGuard';
+  import { confirmAction } from '../../utils/cmsConfirm';
 
   function initBlogCMS() {
     const root = document.getElementById('blog-cms-root');
@@ -319,7 +320,13 @@ const posts = postsRes.data;
         const el = btn as HTMLButtonElement;
         const id = el.dataset.id;
         const title = el.dataset.title || 'this article';
-        if (!id || !window.confirm(`Delete "${title}"?`)) return;
+        if (!id) return;
+        const confirmed = await confirmAction({
+          title: 'Delete Article',
+          message: `Are you sure you want to delete "${title}"? This action cannot be undone.`,
+          confirmText: 'Delete',
+        });
+        if (!confirmed) return;
 
         el.disabled = true;
         try {

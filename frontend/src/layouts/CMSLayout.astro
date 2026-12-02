@@ -4,6 +4,8 @@ import { getPublicApiBase } from '../services/httpClient';
 import CMSMobileHeader from '../components/cms/CMSMobileHeader.astro';
 import CMSSidebar from '../components/cms/CMSSidebar.astro';
 import CMSFooter from '../components/cms/CMSFooter.astro';
+import ConfirmModal from '../components/cms/ConfirmModal.astro';
+import TopographicBackdrop from '../components/TopographicBackdrop.astro';
 
 interface Props {
   title?: string;
@@ -60,9 +62,11 @@ const logoutUrl = `${apiBase}/cms/logout`;
       Skip to main content
     </a>
 
+    <TopographicBackdrop />
+
     <CMSMobileHeader />
 
-    <div class="flex min-h-screen w-full relative">
+    <div class="relative z-10 flex min-h-screen w-full">
       <div
         id="cms-mobile-overlay"
         class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300 md:hidden"
@@ -79,6 +83,8 @@ const logoutUrl = `${apiBase}/cms/logout`;
         <CMSFooter />
       </div>
     </div>
+
+    <ConfirmModal />
 
     <script>
       import { initThemeToggle } from '../animations/core/theme';

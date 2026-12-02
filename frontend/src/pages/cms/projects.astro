@@ -182,6 +182,7 @@ const projects = projectsRes.data;
   import { createAdminProject, updateAdminProject, deleteAdminProject } from '../../services/api';
   import type { Project } from '../../services/types';
   import { attachUnsavedGuard } from '../../utils/unsavedGuard';
+  import { confirmAction } from '../../utils/cmsConfirm';
 
   function initProjectsCMS() {
     const root = document.getElementById('projects-cms-root');
@@ -339,7 +340,13 @@ const projects = projectsRes.data;
         const el = btn as HTMLButtonElement;
         const id = el.dataset.id;
         const title = el.dataset.title || 'this project';
-        if (!id || !window.confirm(`Delete "${title}"?`)) return;
+        if (!id) return;
+        const confirmed = await confirmAction({
+          title: 'Delete Project',
+          message: `Are you sure you want to delete "${title}"? This action cannot be undone.`,
+          confirmText: 'Delete',
+        });
+        if (!confirmed) return;
 
         el.disabled = true;
         try {

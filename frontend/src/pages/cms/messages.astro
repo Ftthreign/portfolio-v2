@@ -131,6 +131,7 @@ const unreadCount = messages.filter((m) => !m.read).length;
 
 <script>
   import { markContactMessageRead, deleteContactMessage } from '../../services/api';
+  import { confirmAction } from '../../utils/cmsConfirm';
 
   function initMessagesCMS() {
     const root = document.getElementById('messages-cms-root');
@@ -204,7 +205,13 @@ const unreadCount = messages.filter((m) => !m.read).length;
         const el = btn as HTMLButtonElement;
         const id = el.dataset.id;
         const sender = el.dataset.sender || 'this sender';
-        if (!id || !window.confirm(`Delete message from ${sender}?`)) return;
+        if (!id) return;
+        const confirmed = await confirmAction({
+          title: 'Delete Message',
+          message: `Are you sure you want to delete the message from ${sender}? This action cannot be undone.`,
+          confirmText: 'Delete',
+        });
+        if (!confirmed) return;
 
         el.disabled = true;
         try {

@@ -1,0 +1,51 @@
+---
+/**
+ * Shared accessible confirmation modal for destructive/important CMS actions.
+ */
+---
+
+<div
+  id="cms-confirm-modal"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="cms-confirm-title"
+  aria-describedby="cms-confirm-desc"
+  class="fixed inset-0 z-[150] hidden items-center justify-center p-4 sm:p-6"
+>
+  <div id="cms-confirm-backdrop" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"></div>
+
+  <div class="relative z-10 w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7 shadow-2xl space-y-5">
+    <div class="flex items-start gap-4">
+      <div class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+      </div>
+      <div class="space-y-1.5 min-w-0">
+        <h2 id="cms-confirm-title" class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white">
+          Confirm Action
+        </h2>
+        <p id="cms-confirm-desc" class="text-sm font-sans text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+          Are you sure you want to continue?
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <button
+        id="cms-confirm-cancel"
+        type="button"
+        class="min-h-[42px] px-5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold font-sans transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500"
+      >
+        Cancel
+      </button>
+      <button
+        id="cms-confirm-ok"
+        type="button"
+        class="min-h-[42px] px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold font-sans shadow-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
