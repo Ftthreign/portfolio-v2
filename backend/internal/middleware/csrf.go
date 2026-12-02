@@ -97,13 +97,27 @@ func CSRFMiddleware(isProduction bool, allowedOrigins []string, defaultFrontendU
 				isTrusted := isOriginTrusted(clientOrigin, allowedOrigins)
 
 				// Astro's cross-origin login form posts directly without Go's template CSRF field:
-				// enforce trusted Origin/Referer in production to mitigate Login CSRF.
 				if cleanPath == "/cms/login" {
-					if !isProduction || isTrusted {
+					if !isProduction {
 						next.ServeHTTP(w, r)
 						return
 					}
-					http.Error(w, "Forbidden: Untrusted login origin", http.StatusForbidden)
+					fetchSite := strings.ToLower(strings.TrimSpace(r.Header.Get("Sec-Fetch-Site")))
+					if fetchSite == "cross-site" && !isTrusted {
+						http.Error(w, "Forbidden: Untrusted login origin", http.StatusForbidden)
+						return
+					}
+					if clientOrigin != "" && !isTrusted {
+						reqHost := strings.ToLower(strings.TrimSpace(r.Header.Get("X-Forwarded-Host")))
+						if reqHost == "" {
+							reqHost = strings.ToLower(strings.TrimSpace(r.Host))
+						}
+						if parsedOrigin, parseErr := url.Parse(clientOrigin); parseErr != nil || strings.ToLower(parsedOrigin.Host) != reqHost {
+							http.Error(w, "Forbidden: Untrusted login origin", http.StatusForbidden)
+							return
+						}
+					}
+					next.ServeHTTP(w, r)
 					return
 				}
 
