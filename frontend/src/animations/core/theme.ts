@@ -1,11 +1,8 @@
-import { isClient } from '../utils/gsap-setup';
-import { SELECTORS } from '../config/constants';
-
 export function initThemeToggle(): (() => void) | undefined {
-  if (!isClient()) return;
+  if (typeof window === 'undefined') return;
 
-  const themeBtns = document.querySelectorAll<HTMLElement>(SELECTORS.theme.toggleBtn);
-  const menuOverlay = document.querySelector(SELECTORS.theme.overlay) as HTMLElement | null;
+  const themeBtns = document.querySelectorAll<HTMLElement>('.theme-toggle-btn');
+  const menuOverlay = document.querySelector('#nav-fullscreen-overlay') as HTMLElement | null;
   let shiftTimer: number | undefined;
 
   const syncThemeState = () => {

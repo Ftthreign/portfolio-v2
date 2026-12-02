@@ -59,8 +59,10 @@ const {
 
   let cleanupHero: (() => void) | undefined;
   let cleanupAscii: (() => void) | undefined;
+  let hasRunHero = false;
 
   const cleanup = () => {
+    hasRunHero = false;
     if (cleanupHero) {
       cleanupHero();
       cleanupHero = undefined;
@@ -78,7 +80,8 @@ const {
   };
 
   const runHeroAnimations = () => {
-    cleanup();
+    if (hasRunHero) return;
+    hasRunHero = true;
     requestAnimationFrame(() => {
       cleanupHero = initHeroInteractiveAnimations();
     });

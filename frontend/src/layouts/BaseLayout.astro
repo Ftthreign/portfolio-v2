@@ -153,7 +153,10 @@ const personName = profileRes?.data?.name || 'Fadhil Abdul Fattah';
       let cleanupReveals: (() => void) | undefined;
       let cleanupPresence: (() => void) | undefined;
 
+      let hasRunAnimations = false;
+
       const cleanup = () => {
+        hasRunAnimations = false;
         if (cleanupCursor) {
           cleanupCursor();
           cleanupCursor = undefined;
@@ -169,7 +172,8 @@ const personName = profileRes?.data?.name || 'Fadhil Abdul Fattah';
       };
 
       const runAnimations = () => {
-        cleanup();
+        if (hasRunAnimations) return;
+        hasRunAnimations = true;
         if (document.querySelector('.custom-cursor')) {
           cleanupCursor = initCustomCursor();
         }

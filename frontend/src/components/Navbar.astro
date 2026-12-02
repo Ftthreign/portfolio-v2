@@ -250,13 +250,54 @@ const currentYear = new Date().getFullYear();
 
 <!-- Client Script -->
 <script>
-  import { initFullScreenNavbar } from '../animations/components/navbar';
   import { initThemeToggle } from '../animations/core/theme';
 
   let cleanupNavbar: (() => void) | undefined;
   let cleanupTheme: (() => void) | undefined;
+  let cleanupScroll: (() => void) | undefined;
+  let hasInit = false;
+
+  const initNavScroll = (): (() => void) => {
+    const mainNav = document.getElementById('main-nav') as HTMLElement | null;
+    let wasScrolled: boolean | null = null;
+    const update = () => {
+      if (!mainNav) return;
+      const isScrolled = window.scrollY > 40;
+      if (wasScrolled === isScrolled) return;
+      wasScrolled = isScrolled;
+      if (isScrolled) {
+        mainNav.classList.remove('border-transparent', 'bg-transparent');
+        mainNav.classList.add(
+          'border-slate-200/80',
+          'dark:border-slate-800/80',
+          'bg-white/95',
+          'dark:bg-slate-900/95',
+          'lg:backdrop-blur-md',
+          'shadow-xl',
+          'translate-y-3',
+          'scale-[0.92]'
+        );
+      } else {
+        mainNav.classList.remove(
+          'border-slate-200/80',
+          'dark:border-slate-800/80',
+          'bg-white/95',
+          'dark:bg-slate-900/95',
+          'lg:backdrop-blur-md',
+          'shadow-xl',
+          'translate-y-3',
+          'scale-[0.92]'
+        );
+        mainNav.classList.add('border-transparent', 'bg-transparent');
+      }
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  };
 
   const cleanup = () => {
+    hasInit = false;
     if (cleanupNavbar) {
       cleanupNavbar();
       cleanupNavbar = undefined;
@@ -265,12 +306,45 @@ const currentYear = new Date().getFullYear();
       cleanupTheme();
       cleanupTheme = undefined;
     }
+    if (cleanupScroll) {
+      cleanupScroll();
+      cleanupScroll = undefined;
+    }
   };
 
   const init = () => {
-    cleanup();
+    if (hasInit) return;
+    hasInit = true;
     cleanupTheme = initThemeToggle();
-    cleanupNavbar = initFullScreenNavbar();
+    cleanupScroll = initNavScroll();
+
+    const menuBtn = document.querySelector<HTMLButtonElement>('.nav-menu-btn');
+    if (menuBtn) {
+      let loadingPromise: Promise<void> | null = null;
+      const ensureNavbarLoaded = () => {
+        if (cleanupNavbar) return Promise.resolve();
+        if (!loadingPromise) {
+          loadingPromise = import('../animations/components/navbar').then(({ initFullScreenNavbar }) => {
+            if (!cleanupNavbar) {
+              cleanupNavbar = initFullScreenNavbar();
+            }
+          });
+        }
+        return loadingPromise;
+      };
+
+      const onFirstClick = async (e: Event) => {
+        if (cleanupNavbar) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        await ensureNavbarLoaded();
+        menuBtn.removeEventListener('click', onFirstClick, true);
+        menuBtn.click();
+      };
+
+      menuBtn.addEventListener('pointerenter', () => void ensureNavbarLoaded(), { once: true });
+      menuBtn.addEventListener('click', onFirstClick, true);
+    }
   };
 
   if (document.readyState === 'loading') {

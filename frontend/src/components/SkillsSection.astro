@@ -26,7 +26,7 @@ const skillCategories: SkillCategory[] = apiCategories.map((c) => ({
     name: s.name,
     level: s.proficiency || 85,
     tag: s.tag || (s.proficiency >= 90 ? 'Expert' : s.proficiency >= 80 ? 'Advanced' : 'Proficient'),
-    iconUrl: s.icon_url || 'https://cdn.simpleicons.org/typescript/3178C6',
+    iconUrl: s.icon_url,
     desc: s.description || '',
   })),
 }));
@@ -120,25 +120,16 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
           <!-- Mobile Pull Handle -->
           <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto -mt-2 mb-2 lg:hidden"></div>
 
-          <!-- Header: Icon + Category · Tier + Name -->
           <div class="flex items-center gap-4 min-w-0">
-            <div id="solar-detail-icon-wrap" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-100 dark:bg-slate-800/90 p-2.5 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0">
-              <img id="solar-detail-icon" src="https://cdn.simpleicons.org/typescript/3178C6" alt="Skill Icon" width="36" height="36" decoding="async" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
-            </div>
+              <img id="solar-detail-icon" alt="" width="36" height="36" decoding="async" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
             <div class="min-w-0">
-              <span id="solar-detail-category" class="block font-mono text-[11px] uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 truncate">
-                Programming Languages · Expert
-              </span>
-              <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight truncate">
-                TypeScript
-              </h3>
+              <span id="solar-detail-category" class="block font-mono text-[11px] uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 truncate"></span>
+              <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight truncate"></h3>
             </div>
           </div>
 
           <!-- Description -->
-          <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-hero-sans">
-            Primary language for type-safe fullstack and web architecture across production web applications.
-          </p>
+          <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-hero-sans"></p>
         </article>
       </aside>
 
@@ -234,15 +225,17 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
           <div class="flex flex-wrap items-center gap-5 sm:gap-7">
             {cat.skills.map((skill) => (
               <div class="group relative inline-flex items-center justify-center" title={skill.name}>
-                <img
-                  src={skill.iconUrl}
-                  alt={skill.name}
-                  width="40"
-                  height="40"
-                  decoding="async"
-                  loading="lazy"
-                  class="w-9 h-9 sm:w-10 sm:h-10 object-contain transition-transform duration-200 group-hover:scale-115"
-                />
+                {skill.iconUrl && (
+                  <img
+                    src={skill.iconUrl}
+                    alt={skill.name}
+                    width="40"
+                    height="40"
+                    decoding="async"
+                    loading="lazy"
+                    class="w-9 h-9 sm:w-10 sm:h-10 object-contain transition-transform duration-200 group-hover:scale-115"
+                  />
+                )}
                 <span class="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold font-hero-sans whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-20">
                   {skill.name}
                 </span>

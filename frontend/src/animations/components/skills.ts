@@ -62,7 +62,10 @@ export class SkillsOrbitController {
     this.bindControls();
 
     if (!motionConfig.shouldAnimate({ essential: true })) {
-      this.gsap.set([this.dom.rings, this.dom.planets], { opacity: 1, scale: 1 });
+      this.gsap.set([this.dom.rings, this.dom.planets], {
+        opacity: 1,
+        scale: 1,
+      });
       this.pause();
     } else {
       this.playEntranceReveal();
@@ -128,18 +131,13 @@ export class SkillsOrbitController {
     this.closeSideDetail();
   }
 
-  /**
-   * Selects an individual skill planet node, pauses the system,
-   * centers the orbital stage in the viewport, and reveals the detail card.
-   */
   public selectPlanet(planet: HTMLElement): void {
     this.pause();
     this.state.activePlanet = planet;
 
     const name = planet.dataset.name || "Skill";
     const categoryLabel = planet.dataset.categoryLabel || "Technology";
-    const iconUrl =
-      planet.dataset.icon || "https://cdn.simpleicons.org/typescript/3178C6";
+    const iconUrl = planet.dataset.icon;
     const desc = planet.dataset.desc || "";
     const tag = planet.dataset.tag || "Expert";
 
@@ -159,7 +157,7 @@ export class SkillsOrbitController {
     this.shiftStageForDetail();
     this.openSideDetail();
     this.highlightActivePlanet(planet);
-    this.populateDetailContent(name, categoryLabel, iconUrl, tag, desc);
+    this.populateDetailContent(name, categoryLabel, iconUrl!, tag, desc);
   }
 
   public filterCategory(filter: string, filterLabel?: string): void {
@@ -699,20 +697,22 @@ export class SkillsOrbitController {
       this.orbitAnimations.push(ringAnim);
 
       // Counter-rotate planet icons so logos always stay upright
-      rotator.querySelectorAll<HTMLElement>(".planet-counter").forEach((counter) => {
-        const counterAnim = counter.animate(
-          [
-            { transform: `rotate(${-startDeg}deg)` },
-            { transform: `rotate(${-endDeg}deg)` },
-          ],
-          {
-            duration: durationMs,
-            iterations: Infinity,
-            easing: "linear",
-          },
-        );
-        this.orbitAnimations.push(counterAnim);
-      });
+      rotator
+        .querySelectorAll<HTMLElement>(".planet-counter")
+        .forEach((counter) => {
+          const counterAnim = counter.animate(
+            [
+              { transform: `rotate(${-startDeg}deg)` },
+              { transform: `rotate(${-endDeg}deg)` },
+            ],
+            {
+              duration: durationMs,
+              iterations: Infinity,
+              easing: "linear",
+            },
+          );
+          this.orbitAnimations.push(counterAnim);
+        });
     });
 
     if (this.dom.coreGyroRing) {
