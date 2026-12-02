@@ -9,12 +9,12 @@ interface Props {
 const {
   targetInputId,
   folder = 'general',
-  maxWidth = 1600,
+  maxWidth = 2560,
   label = 'Upload to R2',
 } = Astro.props;
 ---
 
-<div class="relative inline-flex items-center shrink-0" data-r2-upload-wrap>
+<div class="relative inline-flex flex-col items-end gap-1 shrink-0" data-r2-upload-wrap>
   <input
     type="file"
     accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg"
@@ -31,6 +31,10 @@ const {
   >
     {label}
   </button>
+  <label class="inline-flex items-center gap-1.5 text-[11px] font-sans text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+    <input type="checkbox" checked data-upload-compress class="w-3.5 h-3.5 rounded border-slate-300 text-governor-bay-600 focus:ring-governor-bay-500" />
+    <span>Compress WebP</span>
+  </label>
   <span
     data-upload-status
     role="alert"
@@ -46,13 +50,14 @@ const {
     document.querySelectorAll<HTMLElement>('[data-r2-upload-wrap]').forEach((wrap) => {
       const fileInput = wrap.querySelector<HTMLInputElement>('[data-upload-file]');
       const triggerBtn = wrap.querySelector<HTMLButtonElement>('[data-upload-trigger]');
+      const compressToggle = wrap.querySelector<HTMLInputElement>('[data-upload-compress]');
       const statusEl = wrap.querySelector<HTMLElement>('[data-upload-status]');
       if (!fileInput || !triggerBtn || triggerBtn.dataset.bound === 'true') return;
       triggerBtn.dataset.bound = 'true';
 
       const defaultLabel = triggerBtn.textContent?.trim() || 'Upload to R2';
       const folder = fileInput.dataset.uploadFolder || 'general';
-      const maxWidth = parseInt(fileInput.dataset.uploadMaxWidth || '1600', 10) || 1600;
+      const maxWidth = parseInt(fileInput.dataset.uploadMaxWidth || '2560', 10) || 2560;
 
       triggerBtn.addEventListener('click', () => fileInput.click());
 
@@ -65,10 +70,13 @@ const {
           statusEl.classList.add('hidden');
         }
         triggerBtn.disabled = true;
-        triggerBtn.textContent = 'Optimizing...';
+        const shouldCompress = compressToggle ? compressToggle.checked : true;
+        triggerBtn.textContent = shouldCompress ? 'Optimizing...' : 'Uploading...';
 
         try {
-          const preparedFile = await prepareImageForUpload(rawFile, maxWidth);
+          const preparedFile = shouldCompress
+            ? await prepareImageForUpload(rawFile, maxWidth)
+            : rawFile;
           if (preparedFile.size > 5 * 1024 * 1024) {
             throw new Error('File exceeds 5MB limit after compression');
           }

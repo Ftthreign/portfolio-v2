@@ -1,7 +1,7 @@
 export async function prepareImageForUpload(
   file: File,
-  maxWidth = 1600,
-  quality = 0.82,
+  maxDimension = 2560,
+  quality = 0.92,
 ): Promise<File> {
   const lowerName = file.name.toLowerCase();
   if (
@@ -23,7 +23,8 @@ export async function prepareImageForUpload(
   let bitmap: ImageBitmap | null = null;
   try {
     bitmap = await createImageBitmap(file);
-    const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+    const largestSide = Math.max(bitmap.width, bitmap.height);
+    const scale = largestSide > maxDimension ? maxDimension / largestSide : 1;
     const targetW = Math.max(1, Math.round(bitmap.width * scale));
     const targetH = Math.max(1, Math.round(bitmap.height * scale));
 
@@ -33,6 +34,8 @@ export async function prepareImageForUpload(
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bitmap, 0, 0, targetW, targetH);
 
     const blob = await new Promise<Blob | null>((resolve) =>
