@@ -64,20 +64,40 @@ func (s *R2StorageService) IsConfigured() bool {
 	return s != nil && s.client != nil
 }
 
-func (s *R2StorageService) UploadFile(ctx context.Context, fileReader io.Reader, originalFilename string, mimeType string) (key string, fileURL string, err error) {
-	ext := filepath.Ext(originalFilename)
-	uniqueKey := fmt.Sprintf("%s/%s%s", time.Now().Format("2006/01"), uuid.New().String(), ext)
+var allowedUploadFolders = map[string]bool{
+	"projects":     true,
+	"blog":         true,
+	"certificates": true,
+	"profile":      true,
+	"skills":       true,
+	"experiences":  true,
+	"general":      true,
+}
+
+func sanitizeUploadFolder(folder string) string {
+	clean := strings.ToLower(strings.TrimSpace(folder))
+	if allowedUploadFolders[clean] {
+		return clean
+	}
+	return "general"
+}
+
+func (s *R2StorageService) UploadFile(ctx context.Context, fileReader io.Reader, folder string, originalFilename string, mimeType string) (key string, fileURL string, err error) {
+	safeFolder := sanitizeUploadFolder(folder)
+	ext := strings.ToLower(filepath.Ext(originalFilename))
+	uniqueKey := fmt.Sprintf("%s/%s/%s%s", safeFolder, time.Now().Format("2006/01"), uuid.New().String(), ext)
 
 	if s.client == nil {
 		// Mock upload URL for dev mode if R2 creds are not yet set
-		return uniqueKey, fmt.Sprintf("/uploads/%s", originalFilename), nil
+		return uniqueKey, fmt.Sprintf("/uploads/%s", uniqueKey), nil
 	}
 
 	_, err = s.client.PutObject(ctx, &s3.PutObjectInput{
-		Bucket:      aws.String(s.bucketName),
-		Key:         aws.String(uniqueKey),
-		Body:        fileReader,
-		ContentType: aws.String(mimeType),
+		Bucket:       aws.String(s.bucketName),
+		Key:          aws.String(uniqueKey),
+		Body:         fileReader,
+		ContentType:  aws.String(mimeType),
+		CacheControl: aws.String("public, max-age=31536000, immutable"),
 	})
 	if err != nil {
 		return "", "", fmt.Errorf("failed to upload object to Cloudflare R2: %w", err)

@@ -6,8 +6,13 @@ export interface UploadedImageResult {
   url: string;
 }
 
-export async function uploadAdminImage(file: File, token?: string): Promise<UploadedImageResult> {
+export async function uploadAdminImage(
+  file: File,
+  folder = 'general',
+  token?: string,
+): Promise<UploadedImageResult> {
   const formData = new FormData();
+  formData.append('folder', folder);
   formData.append('file', file);
   return http.post<UploadedImageResult>('/api/v1/admin/upload', formData, buildAuthOptions(token));
 }

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"io"
 	"net/http"
+	"path/filepath"
+	"regexp"
 	"strings"
 
 	"portfolio/backend/internal/domain"
@@ -27,10 +29,38 @@ func NewHandler(repo domain.Repository, r2 ...*service.R2StorageService) *Handle
 }
 
 var allowedImageMIMEs = map[string]string{
-	"image/jpeg": ".jpg",
-	"image/png":  ".png",
-	"image/webp": ".webp",
-	"image/gif":  ".gif",
+	"image/jpeg":    ".jpg",
+	"image/png":     ".png",
+	"image/webp":    ".webp",
+	"image/gif":     ".gif",
+	"image/svg+xml": ".svg",
+}
+
+var (
+	svgScriptRe        = regexp.MustCompile(`(?is)<script\b[^>]*>.*?</script>|<script\b[^>]*/>`)
+	svgForeignObjectRe = regexp.MustCompile(`(?is)<foreignObject\b[^>]*>.*?</foreignObject>|<foreignObject\b[^>]*/>`)
+	svgEventAttrRe     = regexp.MustCompile(`(?i)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)`)
+	svgJSProtoRe       = regexp.MustCompile(`(?i)(?:href|xlink:href)\s*=\s*(?:"\s*(?:javascript:|data:text/html)[^"]*"|'\s*(?:javascript:|data:text/html)[^']*')`)
+)
+
+func isSVGPayload(filename string, data []byte) bool {
+	if strings.EqualFold(filepath.Ext(filename), ".svg") {
+		trimmed := strings.ToLower(string(bytes.TrimSpace(data)))
+		return strings.Contains(trimmed, "<svg")
+	}
+	return false
+}
+
+func sanitizeSVG(data []byte) ([]byte, bool) {
+	lower := strings.ToLower(string(data))
+	if !strings.Contains(lower, "<svg") {
+		return nil, false
+	}
+	cleaned := svgScriptRe.ReplaceAll(data, nil)
+	cleaned = svgForeignObjectRe.ReplaceAll(cleaned, nil)
+	cleaned = svgEventAttrRe.ReplaceAll(cleaned, nil)
+	cleaned = svgJSProtoRe.ReplaceAll(cleaned, nil)
+	return cleaned, true
 }
 
 // UploadImage uploads a validated image file (max 5MB) to Cloudflare R2 and returns its public URL.
@@ -65,12 +95,23 @@ func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	mimeType := http.DetectContentType(fileBytes)
+	if isSVGPayload(header.Filename, fileBytes) {
+		sanitized, ok := sanitizeSVG(fileBytes)
+		if !ok {
+			httphelper.BadRequest(w, "Invalid SVG image payload")
+			return
+		}
+		fileBytes = sanitized
+		mimeType = "image/svg+xml"
+	}
+
 	if _, allowed := allowedImageMIMEs[mimeType]; !allowed {
-		httphelper.BadRequest(w, "Unsupported image format. Allowed: JPEG, PNG, WebP, GIF")
+		httphelper.BadRequest(w, "Unsupported image format. Allowed: JPEG, PNG, WebP, GIF, SVG")
 		return
 	}
 
-	key, fileURL, err := h.r2.UploadFile(r.Context(), bytes.NewReader(fileBytes), header.Filename, mimeType)
+	folder := r.FormValue("folder")
+	key, fileURL, err := h.r2.UploadFile(r.Context(), bytes.NewReader(fileBytes), folder, header.Filename, mimeType)
 	if err != nil {
 		httphelper.InternalError(w, err, "Failed to upload image to storage")
 		return
