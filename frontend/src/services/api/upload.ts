@@ -14,5 +14,8 @@ export async function uploadAdminImage(
   const formData = new FormData();
   formData.append('folder', folder);
   formData.append('file', file);
-  return http.post<UploadedImageResult>('/api/v1/admin/upload', formData, buildAuthOptions(token));
+  return http.post<UploadedImageResult>('/api/v1/admin/upload', formData, {
+    ...buildAuthOptions(token),
+    timeoutMs: 60000,
+  });
 }

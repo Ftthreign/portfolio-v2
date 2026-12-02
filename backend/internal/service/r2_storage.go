@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"path/filepath"
 	"strings"
 	"time"
@@ -40,7 +42,26 @@ func NewR2StorageService(cfg config.R2Config) (*R2StorageService, error) {
 		}, nil
 	})
 
+	dialer := &net.Dialer{
+		Timeout:   5 * time.Second,
+		KeepAlive: 30 * time.Second,
+	}
+	r2HTTPClient := &http.Client{
+		Timeout: 45 * time.Second,
+		Transport: &http.Transport{
+			Proxy: http.ProxyFromEnvironment,
+			DialContext: func(ctx context.Context, _ string, addr string) (net.Conn, error) {
+				// Force IPv4 to avoid Docker bridge stalls on unreachable R2 IPv6 addresses
+				return dialer.DialContext(ctx, "tcp4", addr)
+			},
+			TLSHandshakeTimeout:   5 * time.Second,
+			ResponseHeaderTimeout: 30 * time.Second,
+			IdleConnTimeout:       60 * time.Second,
+		},
+	}
+
 	awsCfg, err := awsconfig.LoadDefaultConfig(context.TODO(),
+		awsconfig.WithHTTPClient(r2HTTPClient),
 		awsconfig.WithEndpointResolverWithOptions(r2Resolver),
 		awsconfig.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(cfg.AccessKeyID, cfg.SecretAccessKey, "")),
 		awsconfig.WithRegion("auto"),
@@ -51,7 +72,9 @@ func NewR2StorageService(cfg config.R2Config) (*R2StorageService, error) {
 		return nil, fmt.Errorf("failed to load R2 AWS config: %w", err)
 	}
 
-	client := s3.NewFromConfig(awsCfg)
+	client := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
+		o.UsePathStyle = true
+	})
 
 	return &R2StorageService{
 		client:     client,
