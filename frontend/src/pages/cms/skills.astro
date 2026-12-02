@@ -1,12 +1,10 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
 import ImageUploadButton from '../../components/cms/ImageUploadButton.astro';
-import { fetchSkillCategories, fetchSkillsSafe } from '../../services/api';
+import { fetchSkillCategories } from '../../services/api';
 
 const token = Astro.cookies.get('admin_token')?.value;
-const adminCategories = await fetchSkillCategories(token);
-const publicSkillsRes = await fetchSkillsSafe();
-const categories = adminCategories.length > 0 ? adminCategories : publicSkillsRes.data;
+const categories = await fetchSkillCategories(token);
 ---
 
 <CMSLayout title="Manage Skills & Categories - CMS Admin Portal" activeNav="skills">

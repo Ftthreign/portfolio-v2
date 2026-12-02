@@ -116,7 +116,7 @@ func (h *Handler) DeleteSkill(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetSkillCategories(w http.ResponseWriter, r *http.Request) {
-	cats, err := h.repo.GetSkillCategories(r.Context())
+	cats, err := h.repo.GetSkillCategoriesWithSkills(r.Context())
 	if err != nil {
 		httphelper.InternalError(w, err, "Gagal mengambil kategori skill")
 		return
