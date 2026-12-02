@@ -8,6 +8,14 @@ export interface Profile {
   location?: string;
 }
 
+export interface ProjectImage {
+  id?: string;
+  project_id?: string;
+  image_url: string;
+  caption?: string;
+  order_index?: number;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -27,6 +35,7 @@ export interface Project {
   order_index?: number;
   created_at?: string;
   updated_at?: string;
+  images?: ProjectImage[];
 }
 
 export interface BlogPost {

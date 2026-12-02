@@ -2,10 +2,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import DataStateNotice from '../../components/DataStateNotice.astro';
-import { fetchProjectsSafe } from '../../services/api';
+import TechStackIcons from '../../components/TechStackIcons.astro';
+import { fetchProjectsSafe, fetchSkillsSafe } from '../../services/api';
+import { buildSkillIconMap } from '../../utils/skillIcons';
 
-const projectsRes = await fetchProjectsSafe();
+const [projectsRes, skillsRes] = await Promise.all([
+  fetchProjectsSafe(),
+  fetchSkillsSafe(),
+]);
 const projects = projectsRes.data;
+const skillIconMap = buildSkillIconMap(skillsRes.data || []);
 ---
 
 <BaseLayout title="Selected Projects & Case Studies - Fadhil Abdul Fattah" description="Catalog of web applications, design systems, and system architecture projects.">
@@ -85,13 +91,7 @@ const projects = projectsRes.data;
 
               <!-- Footer: Tech Stack & CTA -->
               <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                <div class="flex flex-wrap gap-1.5">
-                  {project.tech_stack.slice(0, 4).map((tech) => (
-                    <span class="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-hero-sans border border-slate-200/60 dark:border-slate-700/60">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                <TechStackIcons techStack={project.tech_stack} skillIconMap={skillIconMap} limit={6} size="sm" />
 
                 <a
                   href={`/projects/${project.slug}`}

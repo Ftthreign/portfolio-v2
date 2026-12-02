@@ -1,0 +1,214 @@
+---
+interface Props {
+  resumeUrl?: string;
+  personName?: string;
+}
+
+const { resumeUrl = '', personName = 'Fadhil Abdul Fattah' } = Astro.props;
+const cleanUrl = resumeUrl.trim();
+const viewerSrc = cleanUrl
+  ? `${cleanUrl}${cleanUrl.includes('#') ? '&' : '#'}toolbar=0&navpanes=0&view=FitH`
+  : '';
+---
+
+<div
+  id="resume-lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="resume-modal-title"
+  tabindex="-1"
+  data-resume-src={viewerSrc}
+  data-resume-name={personName}
+  class="fixed inset-0 z-[150] hidden items-center justify-center p-4 sm:p-8"
+>
+  <div id="resume-lightbox-backdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-md"></div>
+
+  <button
+    type="button"
+    id="close-resume-lightbox"
+    aria-label="Close resume preview"
+    class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white border border-white/20 text-xs font-hero-sans font-semibold shadow-lg transition-colors cursor-pointer"
+  >
+    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+    </svg>
+    <span>Close</span>
+  </button>
+
+  <div class="relative z-10 flex flex-col items-center justify-center w-full max-w-3xl pointer-events-none">
+    <div
+      id="resume-modal-panel"
+      class="w-full h-[82dvh] min-h-[460px] rounded-2xl overflow-hidden bg-transparent shadow-2xl pointer-events-auto flex items-center justify-center"
+    >
+      {cleanUrl ? (
+        <div id="resume-iframe-slot" class="w-full h-full"></div>
+      ) : (
+        <div class="p-8 text-center space-y-2 max-w-md">
+          <p class="font-hero-serif italic text-2xl text-slate-900 dark:text-white">Resume Not Available Yet</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400 font-hero-sans">
+            Dokumen resume belum ditautkan di profil saat ini.
+          </p>
+        </div>
+      )}
+    </div>
+    <div id="resume-lightbox-caption" class="mt-3 text-center px-4">
+      <p id="resume-modal-title" class="font-hero-sans text-sm sm:text-base font-semibold text-white">
+        Curriculum Vitae — {personName}
+      </p>
+      <p class="text-xs text-slate-300 font-hero-sans mt-0.5">
+        Read-only preview
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initResumeModal() {
+    const lightbox = document.getElementById('resume-lightbox') as HTMLElement | null;
+    if (!lightbox || lightbox.dataset.bound === 'true') return;
+    lightbox.dataset.bound = 'true';
+
+    const backdrop = document.getElementById('resume-lightbox-backdrop');
+    const closeBtn = document.getElementById('close-resume-lightbox') as HTMLButtonElement | null;
+    const panel = document.getElementById('resume-modal-panel') as HTMLElement | null;
+    const caption = document.getElementById('resume-lightbox-caption');
+    const slot = document.getElementById('resume-iframe-slot');
+
+    const MORPH_DURATION = 550;
+    const MORPH_EASING = 'cubic-bezier(0.33, 0, 0.2, 1)';
+    let activeOrigin: HTMLElement | null = null;
+    let lastTrigger: HTMLElement | null = null;
+    let runningAnimations: Animation[] = [];
+    let isClosing = false;
+
+    const animateResumeModal = async (origin: HTMLElement | null, back: boolean) => {
+      if (!panel) return;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      for (const anim of runningAnimations) anim.cancel();
+      runningAnimations = [];
+      if (prefersReduced) return;
+
+      const timing: KeyframeAnimationOptions = {
+        duration: MORPH_DURATION,
+        easing: MORPH_EASING,
+        direction: back ? 'reverse' : 'normal',
+        fill: 'both',
+      };
+
+      const to = panel.getBoundingClientRect();
+      const from = origin?.getBoundingClientRect();
+      let startFrame: Keyframe = {
+        transform: 'translateY(18px) scale(0.94)',
+        opacity: 0,
+      };
+      let endFrame: Keyframe = {
+        transform: 'none',
+        opacity: 1,
+      };
+
+      if (from && from.width > 0 && to.width > 0) {
+        const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+        const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+        const scale = Math.max(from.width / to.width, 0.08);
+        startFrame = {
+          transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
+          opacity: 0.4,
+          clipPath: 'inset(0 0 0% 0 round 24px)',
+        };
+        endFrame = {
+          transform: 'none',
+          opacity: 1,
+          clipPath: 'inset(0 0 0% 0 round 16px)',
+        };
+      }
+
+      const panelAnim = panel.animate([startFrame, endFrame], timing);
+      const fades: Animation[] = [];
+      if (backdrop) fades.push(backdrop.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+      if (closeBtn) fades.push(closeBtn.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+      if (caption) fades.push(caption.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+
+      runningAnimations = [panelAnim, ...fades];
+      await Promise.all(runningAnimations.map((a) => a.finished)).catch(() => {});
+    };
+
+    const openResumeModal = (trigger?: HTMLElement | null) => {
+      lastTrigger = trigger || null;
+      activeOrigin = trigger && trigger.getBoundingClientRect().width > 0 ? trigger : null;
+      isClosing = false;
+
+      const src = lightbox.dataset.resumeSrc || '';
+      const name = lightbox.dataset.resumeName || 'Portfolio';
+
+      if (slot && src && !slot.querySelector('iframe')) {
+        const iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.title = `Resume — ${name}`;
+        iframe.className = 'w-full h-full border-0 bg-white';
+        slot.appendChild(iframe);
+      }
+
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      closeBtn?.focus();
+      void animateResumeModal(activeOrigin, false);
+    };
+
+    const closeResumeModal = async () => {
+      if (lightbox.classList.contains('hidden') || isClosing) return;
+      isClosing = true;
+      try {
+        await animateResumeModal(activeOrigin, true);
+      } catch {
+        // Ensure modal always closes even if WAAPI fails
+      } finally {
+        for (const anim of runningAnimations) anim.cancel();
+        runningAnimations = [];
+        activeOrigin = null;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
+        lastTrigger?.focus();
+        lastTrigger = null;
+        isClosing = false;
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const trigger = target?.closest<HTMLElement>('[data-open-resume]');
+      if (!trigger) return;
+      e.preventDefault();
+
+      // Close fullscreen nav overlay first if triggered from inside Navbar
+      const navOverlay = document.getElementById('nav-fullscreen-overlay');
+      if (navOverlay && !navOverlay.classList.contains('invisible')) {
+        const menuBtn = document.querySelector<HTMLButtonElement>('.nav-menu-btn');
+        menuBtn?.click();
+      }
+
+      openResumeModal(trigger);
+    });
+
+    closeBtn?.addEventListener('click', () => void closeResumeModal());
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target === backdrop) {
+        void closeResumeModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+        void closeResumeModal();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initResumeModal, { once: true });
+  } else {
+    initResumeModal();
+  }
+  document.addEventListener('astro:page-load', initResumeModal);
+</script>

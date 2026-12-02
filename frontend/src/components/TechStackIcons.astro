@@ -1,0 +1,47 @@
+---
+import { getSkillIconUrl } from '../utils/skillIcons';
+
+interface Props {
+  techStack: string[];
+  skillIconMap: Map<string, string>;
+  limit?: number;
+  size?: 'sm' | 'md';
+}
+
+const {
+  techStack = [],
+  skillIconMap,
+  limit,
+  size = 'sm',
+} = Astro.props;
+
+const items = typeof limit === 'number' ? techStack.slice(0, limit) : techStack;
+const imgSizeClass = size === 'md' ? 'w-8 h-8' : 'w-7 h-7';
+const pxSize = size === 'md' ? 32 : 28;
+---
+
+<div class="flex flex-wrap items-center gap-3">
+  {items.map((tech) => {
+    const iconUrl = getSkillIconUrl(skillIconMap, tech);
+    return iconUrl ? (
+      <div class="group relative inline-flex items-center justify-center" title={tech}>
+        <img
+          src={iconUrl}
+          alt={tech}
+          width={pxSize}
+          height={pxSize}
+          decoding="async"
+          loading="lazy"
+          class={`${imgSizeClass} object-contain transition-transform duration-200 group-hover:scale-115`}
+        />
+        <span class="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold font-hero-sans whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-20">
+          {tech}
+        </span>
+      </div>
+    ) : (
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-hero-sans border border-slate-200/60 dark:border-slate-700/60">
+        {tech}
+      </span>
+    );
+  })}
+</div>

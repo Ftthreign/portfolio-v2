@@ -6,7 +6,98 @@ import (
 	"portfolio/backend/internal/domain"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 )
+
+func (db *DB) getProjectImages(ctx context.Context, projectID uuid.UUID) ([]domain.ProjectImage, error) {
+	rows, err := db.Pool.Query(ctx,
+		`SELECT id, project_id, image_url, COALESCE(caption, ''), order_index
+		 FROM project_images
+		 WHERE project_id = $1
+		 ORDER BY order_index ASC, id ASC`,
+		projectID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	images := []domain.ProjectImage{}
+	for rows.Next() {
+		var img domain.ProjectImage
+		if err := rows.Scan(&img.ID, &img.ProjectID, &img.ImageURL, &img.Caption, &img.OrderIndex); err != nil {
+			return nil, err
+		}
+		images = append(images, img)
+	}
+	return images, nil
+}
+
+func (db *DB) attachImagesToProjects(ctx context.Context, projects []domain.Project) error {
+	if len(projects) == 0 {
+		return nil
+	}
+	ids := make([]uuid.UUID, len(projects))
+	byID := make(map[uuid.UUID]int, len(projects))
+	for i, p := range projects {
+		ids[i] = p.ID
+		byID[p.ID] = i
+	}
+
+	rows, err := db.Pool.Query(ctx,
+		`SELECT id, project_id, image_url, COALESCE(caption, ''), order_index
+		 FROM project_images
+		 WHERE project_id = ANY($1)
+		 ORDER BY order_index ASC, id ASC`,
+		ids,
+	)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var img domain.ProjectImage
+		if err := rows.Scan(&img.ID, &img.ProjectID, &img.ImageURL, &img.Caption, &img.OrderIndex); err != nil {
+			return err
+		}
+		if idx, ok := byID[img.ProjectID]; ok {
+			projects[idx].Images = append(projects[idx].Images, img)
+		}
+	}
+	return nil
+}
+
+func replaceProjectImagesTx(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, images []domain.ProjectImage) ([]domain.ProjectImage, error) {
+	if _, err := tx.Exec(ctx, `DELETE FROM project_images WHERE project_id = $1`, projectID); err != nil {
+		return nil, err
+	}
+	if len(images) == 0 {
+		return []domain.ProjectImage{}, nil
+	}
+	saved := make([]domain.ProjectImage, 0, len(images))
+	for i, img := range images {
+		if img.ImageURL == "" {
+			continue
+		}
+		orderIdx := img.OrderIndex
+		if orderIdx == 0 {
+			orderIdx = i
+		}
+		var inserted domain.ProjectImage
+		err := tx.QueryRow(ctx,
+			`INSERT INTO project_images (project_id, image_url, caption, order_index)
+			 VALUES ($1, $2, $3, $4)
+			 RETURNING id, project_id, image_url, COALESCE(caption, ''), order_index`,
+			projectID, img.ImageURL, img.Caption, orderIdx,
+		).Scan(&inserted.ID, &inserted.ProjectID, &inserted.ImageURL, &inserted.Caption, &inserted.OrderIndex)
+		if err != nil {
+			return nil, err
+		}
+		saved = append(saved, inserted)
+	}
+	return saved, nil
+}
 
 func (db *DB) GetProjects(ctx context.Context, publishedOnly bool, limit, offset int) ([]domain.Project, int, error) {
 	if db.Pool == nil {
@@ -52,6 +143,9 @@ func (db *DB) GetProjects(ctx context.Context, publishedOnly bool, limit, offset
 	if projects == nil {
 		projects = []domain.Project{}
 	}
+	if err := db.attachImagesToProjects(ctx, projects); err != nil {
+		return nil, 0, err
+	}
 	return projects, total, nil
 }
 
@@ -65,6 +159,11 @@ func (db *DB) GetProjectBySlug(ctx context.Context, slug string) (*domain.Projec
 	if err != nil {
 		return nil, err
 	}
+	images, err := db.getProjectImages(ctx, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	p.Images = images
 	return p, nil
 }
 
@@ -78,6 +177,11 @@ func (db *DB) GetProjectByID(ctx context.Context, id uuid.UUID) (*domain.Project
 	if err != nil {
 		return nil, err
 	}
+	images, err := db.getProjectImages(ctx, p.ID)
+	if err != nil {
+		return nil, err
+	}
+	p.Images = images
 	return p, nil
 }
 
@@ -85,18 +189,40 @@ func (db *DB) CreateProject(ctx context.Context, p *domain.Project) error {
 	if db.Pool == nil {
 		return ErrDatabaseUnavailable
 	}
+	tx, err := db.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
 	query := `
 		INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, repo_url, live_url, featured, published, order_index) 
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 		RETURNING id, created_at, updated_at
 	`
-	return db.Pool.QueryRow(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt)
+	if err := tx.QueryRow(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt); err != nil {
+		return err
+	}
+
+	savedImages, err := replaceProjectImagesTx(ctx, tx, p.ID, p.Images)
+	if err != nil {
+		return err
+	}
+	p.Images = savedImages
+
+	return tx.Commit(ctx)
 }
 
 func (db *DB) UpdateProject(ctx context.Context, p *domain.Project) error {
 	if db.Pool == nil {
 		return ErrDatabaseUnavailable
 	}
+	tx, err := db.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
 	query := `
 		UPDATE projects SET
 			title = $1,
@@ -113,14 +239,28 @@ func (db *DB) UpdateProject(ctx context.Context, p *domain.Project) error {
 			updated_at = NOW()
 		WHERE id = $12
 	`
-	tag, err := db.Pool.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex, p.ID)
+	tag, err := tx.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex, p.ID)
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}
-	return nil
+
+	if p.Images != nil {
+		savedImages, err := replaceProjectImagesTx(ctx, tx, p.ID, p.Images)
+		if err != nil {
+			return err
+		}
+		p.Images = savedImages
+	} else {
+		images, err := db.getProjectImages(ctx, p.ID)
+		if err == nil {
+			p.Images = images
+		}
+	}
+
+	return tx.Commit(ctx)
 }
 
 func (db *DB) DeleteProject(ctx context.Context, id uuid.UUID) error {

@@ -29,17 +29,10 @@ func (h *Handler) GetAdminProjectByID(w http.ResponseWriter, r *http.Request) {
 	httphelper.OK(w, project)
 }
 
-func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
-	var p domain.Project
-	if err := httphelper.ParseJSON(w, r, &p); err != nil {
-		httphelper.BadRequest(w, "Format payload tidak valid atau melebihi batas ukuran (maksimal 1MB)")
-		return
-	}
-
+func sanitizeProjectPayload(p *domain.Project) bool {
 	p.Title = service.SanitizePlainText(strings.TrimSpace(p.Title))
 	if p.Title == "" {
-		httphelper.BadRequest(w, "Judul proyek wajib diisi")
-		return
+		return false
 	}
 
 	if strings.TrimSpace(p.Slug) == "" {
@@ -61,6 +54,37 @@ func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	p.TechStack = sanitizedTech
+
+	if p.Images != nil {
+		sanitizedImages := make([]domain.ProjectImage, 0, len(p.Images))
+		for i, img := range p.Images {
+			imgURL := service.SanitizePlainText(strings.TrimSpace(img.ImageURL))
+			if imgURL == "" {
+				continue
+			}
+			sanitizedImages = append(sanitizedImages, domain.ProjectImage{
+				ImageURL:   imgURL,
+				Caption:    service.SanitizePlainText(strings.TrimSpace(img.Caption)),
+				OrderIndex: i,
+			})
+		}
+		p.Images = sanitizedImages
+	}
+
+	return true
+}
+
+func (h *Handler) CreateProject(w http.ResponseWriter, r *http.Request) {
+	var p domain.Project
+	if err := httphelper.ParseJSON(w, r, &p); err != nil {
+		httphelper.BadRequest(w, "Format payload tidak valid atau melebihi batas ukuran (maksimal 1MB)")
+		return
+	}
+
+	if !sanitizeProjectPayload(&p) {
+		httphelper.BadRequest(w, "Judul proyek wajib diisi")
+		return
+	}
 
 	if err := h.repo.CreateProject(r.Context(), &p); err != nil {
 		errStr := strings.ToLower(err.Error())
@@ -89,32 +113,11 @@ func (h *Handler) UpdateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	p.Title = service.SanitizePlainText(strings.TrimSpace(p.Title))
-	if p.Title == "" {
+	if !sanitizeProjectPayload(&p) {
 		httphelper.BadRequest(w, "Judul proyek wajib diisi")
 		return
 	}
-
-	if strings.TrimSpace(p.Slug) == "" {
-		p.Slug = httphelper.Slugify(p.Title)
-	} else {
-		p.Slug = httphelper.Slugify(p.Slug)
-	}
-
-	p.ShortDescription = service.SanitizePlainText(p.ShortDescription)
-	p.FullDescription = service.SanitizeHTML(p.FullDescription)
-	p.CoverImageURL = service.SanitizePlainText(p.CoverImageURL)
-	p.RepoURL = service.SanitizePlainText(p.RepoURL)
-	p.LiveURL = service.SanitizePlainText(p.LiveURL)
 	p.ID = id
-
-	var sanitizedTech []string
-	for _, t := range p.TechStack {
-		if s := service.SanitizePlainText(strings.TrimSpace(t)); s != "" {
-			sanitizedTech = append(sanitizedTech, s)
-		}
-	}
-	p.TechStack = sanitizedTech
 
 	if err := h.repo.UpdateProject(r.Context(), &p); err != nil {
 		errStr := strings.ToLower(err.Error())

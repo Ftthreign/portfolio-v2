@@ -4,7 +4,8 @@ import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import TopographicBackdrop from '../components/TopographicBackdrop.astro';
-import { fetchSocialLinks, type SocialLink } from '../services/api';
+import ResumeModal from '../components/ResumeModal.astro';
+import { fetchProfileSafe, fetchSocialLinks, type SocialLink } from '../services/api';
 
 interface Props {
   title?: string;
@@ -48,6 +49,9 @@ const shouldRenderFooter = showFooter !== undefined ? showFooter : !isCMS;
 const socialLinks =
   providedSocialLinks ??
   (shouldRenderNavbar || shouldRenderFooter ? await fetchSocialLinks() : []);
+const profileRes = !isCMS ? await fetchProfileSafe() : null;
+const resumeUrl = profileRes?.data?.resume_url?.trim() || '';
+const personName = profileRes?.data?.name || 'Fadhil Abdul Fattah';
 ---
 
 <!DOCTYPE html>
@@ -136,6 +140,8 @@ const socialLinks =
     </main>
 
     {shouldRenderFooter && <Footer socialLinks={socialLinks} />}
+
+    {!isCMS && <ResumeModal resumeUrl={resumeUrl} personName={personName} />}
 
     <script>
       import { initCustomCursor } from '../animations/core/cursor';

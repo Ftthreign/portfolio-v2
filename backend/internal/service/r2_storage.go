@@ -69,8 +69,10 @@ var allowedUploadFolders = map[string]bool{
 	"blog":         true,
 	"certificates": true,
 	"profile":      true,
+	"resume":       true,
 	"skills":       true,
 	"experiences":  true,
+	"socials":      true,
 	"general":      true,
 }
 
@@ -93,11 +95,12 @@ func (s *R2StorageService) UploadFile(ctx context.Context, fileReader io.Reader,
 	}
 
 	_, err = s.client.PutObject(ctx, &s3.PutObjectInput{
-		Bucket:       aws.String(s.bucketName),
-		Key:          aws.String(uniqueKey),
-		Body:         fileReader,
-		ContentType:  aws.String(mimeType),
-		CacheControl: aws.String("public, max-age=31536000, immutable"),
+		Bucket:             aws.String(s.bucketName),
+		Key:                aws.String(uniqueKey),
+		Body:               fileReader,
+		ContentType:        aws.String(mimeType),
+		ContentDisposition: aws.String("inline"),
+		CacheControl:       aws.String("public, max-age=31536000, immutable"),
 	})
 	if err != nil {
 		return "", "", fmt.Errorf("failed to upload object to Cloudflare R2: %w", err)

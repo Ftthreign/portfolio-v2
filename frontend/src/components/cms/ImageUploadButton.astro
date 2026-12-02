@@ -4,6 +4,7 @@ interface Props {
   folder?: string;
   maxWidth?: number;
   label?: string;
+  mode?: 'image' | 'pdf';
 }
 
 const {
@@ -11,18 +12,25 @@ const {
   folder = 'general',
   maxWidth = 2560,
   label = 'Upload to R2',
+  mode = 'image',
 } = Astro.props;
+
+const isPdf = mode === 'pdf';
+const acceptAttr = isPdf
+  ? 'application/pdf,.pdf'
+  : 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg';
 ---
 
 <div class="relative inline-flex flex-col items-end gap-1 shrink-0" data-r2-upload-wrap>
   <input
     type="file"
-    accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg"
+    accept={acceptAttr}
     class="hidden"
     data-upload-file
     data-target-input={targetInputId}
     data-upload-folder={folder}
     data-upload-max-width={String(maxWidth)}
+    data-upload-mode={mode}
   />
   <button
     type="button"
@@ -31,10 +39,12 @@ const {
   >
     {label}
   </button>
-  <label class="inline-flex items-center gap-1.5 text-[11px] font-sans text-slate-600 dark:text-slate-400 cursor-pointer select-none">
-    <input type="checkbox" checked data-upload-compress class="w-3.5 h-3.5 rounded border-slate-300 text-governor-bay-600 focus:ring-governor-bay-500" />
-    <span>Compress WebP</span>
-  </label>
+  {!isPdf && (
+    <label class="inline-flex items-center gap-1.5 text-[11px] font-sans text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+      <input type="checkbox" checked data-upload-compress class="w-3.5 h-3.5 rounded border-slate-300 text-governor-bay-600 focus:ring-governor-bay-500" />
+      <span>Compress WebP</span>
+    </label>
+  )}
   <span
     data-upload-status
     role="alert"
@@ -70,15 +80,17 @@ const {
           statusEl.classList.add('hidden');
         }
         triggerBtn.disabled = true;
-        const shouldCompress = compressToggle ? compressToggle.checked : true;
+        const isPdfMode = fileInput.dataset.uploadMode === 'pdf';
+        const shouldCompress = !isPdfMode && (compressToggle ? compressToggle.checked : true);
+        const maxBytes = isPdfMode ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
         triggerBtn.textContent = shouldCompress ? 'Optimizing...' : 'Uploading...';
 
         try {
           const preparedFile = shouldCompress
             ? await prepareImageForUpload(rawFile, maxWidth)
             : rawFile;
-          if (preparedFile.size > 5 * 1024 * 1024) {
-            throw new Error('File exceeds 5MB limit after compression');
+          if (preparedFile.size > maxBytes) {
+            throw new Error(isPdfMode ? 'PDF exceeds 10MB limit' : 'File exceeds 5MB limit after compression');
           }
 
           triggerBtn.textContent = 'Uploading...';

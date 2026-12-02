@@ -380,7 +380,6 @@ export function createMountainObservatoryScene(
         horizonPxY - rightRidgeHeight(rx, maxRightSpanRx) * unitPx;
     }
 
-    // 1. Sky, Lake, Left Isotropic Twin Peaks & Right Rocky Ridge
     for (let y = 0; y < rows; y++) {
       const py = (y + 0.5) * CELL_H;
       const elevAboveHorizon = (horizonPxY - py) / unitPx;
@@ -509,7 +508,6 @@ export function createMountainObservatoryScene(
       }
     }
 
-    // 2. Left Wing: Isotropic Semicircular Arched Stone Viaduct
     const archSpacingCols = Math.max(8, Math.round((0.076 * unitPx) / CELL_W));
     const archRadiusPx = archSpacingCols * CELL_W * 0.36;
 
@@ -552,7 +550,6 @@ export function createMountainObservatoryScene(
       }
     }
 
-    // 3. Right Wing: Isotropic Pine Trees (rx in unitPx from right edge)
     const pinesSpec = isCompact
       ? [
           { rx: 0.045, h: 0.16, halfW: 0.048 },
@@ -626,7 +623,6 @@ export function createMountainObservatoryScene(
       }
     }
 
-    // 4. Right Wing: Warm Alpine Timber Cabin (desktop & tablet where span allows)
     const cabinRx = 0.575;
     if (!isCompact && cabinRx < maxRightSpanRx - 0.04) {
       const cabCenterPxX = widthPx - cabinRx * unitPx;
@@ -715,7 +711,6 @@ export function createMountainObservatoryScene(
       chimneyCell = { col: -1, row: -1 };
     }
 
-    // 5. Right Wing Focal Point: True-Circle Astronomical Observatory Dome
     const obsRx = isCompact ? 0.22 : 0.375;
     const obsCenterPxX = widthPx - obsRx * unitPx;
     const obsCenterCol = clamp(Math.round(obsCenterPxX / CELL_W), 0, cols - 1);
@@ -862,7 +857,6 @@ export function createMountainObservatoryScene(
       }
     }
 
-    // 6. Right Wing: Telemetry Radio Mast with Red Aviation Beacon
     const mastRx = isCompact ? 0.085 : 0.205;
     const mastCol = clamp(
       Math.round((widthPx - mastRx * unitPx) / CELL_W),
@@ -1085,7 +1079,6 @@ export function createMountainObservatoryScene(
             b = top[2] + (bot[2] - top[2]) * s;
             density = 0.06 + 0.15 * s;
           } else {
-            // Strategi 1: Pure clean #fcf8f8 paper sky (zero background noise!)
             r = 252;
             g = 248;
             b = 248;

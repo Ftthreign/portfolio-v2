@@ -63,34 +63,34 @@ func sanitizeSVG(data []byte) ([]byte, bool) {
 	return cleaned, true
 }
 
-// UploadImage uploads a validated image file (max 5MB) to Cloudflare R2 and returns its public URL.
 func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	if h.r2 == nil {
 		httphelper.InternalError(w, nil, "Storage service is not initialized")
 		return
 	}
 
-	const maxUploadBytes = 5 << 20 // 5MB
-	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
-	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
-		httphelper.BadRequest(w, "File too large or invalid multipart payload (max 5MB)")
+	const maxImageBytes = 5 << 20 // 5MB
+	const maxPDFBytes = 10 << 20  // 10MB
+	r.Body = http.MaxBytesReader(w, r.Body, maxPDFBytes)
+	if err := r.ParseMultipartForm(maxPDFBytes); err != nil {
+		httphelper.BadRequest(w, "File too large or invalid multipart payload (max 10MB)")
 		return
 	}
 
 	file, header, err := r.FormFile("file")
 	if err != nil {
-		httphelper.BadRequest(w, "Missing image file field ('file')")
+		httphelper.BadRequest(w, "Missing file field ('file')")
 		return
 	}
 	defer file.Close()
 
-	fileBytes, err := io.ReadAll(io.LimitReader(file, maxUploadBytes+1))
+	fileBytes, err := io.ReadAll(io.LimitReader(file, maxPDFBytes+1))
 	if err != nil {
 		httphelper.BadRequest(w, "Unable to read uploaded file")
 		return
 	}
-	if int64(len(fileBytes)) > maxUploadBytes {
-		httphelper.BadRequest(w, "File too large (max 5MB)")
+	if int64(len(fileBytes)) > maxPDFBytes {
+		httphelper.BadRequest(w, "File too large (max 10MB)")
 		return
 	}
 
@@ -103,10 +103,19 @@ func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 		}
 		fileBytes = sanitized
 		mimeType = "image/svg+xml"
+	} else if strings.EqualFold(filepath.Ext(header.Filename), ".pdf") && bytes.HasPrefix(bytes.TrimSpace(fileBytes), []byte("%PDF-")) {
+		mimeType = "application/pdf"
 	}
 
-	if _, allowed := allowedImageMIMEs[mimeType]; !allowed {
-		httphelper.BadRequest(w, "Unsupported image format. Allowed: JPEG, PNG, WebP, GIF, SVG")
+	if mimeType == "application/pdf" {
+		// PDF allowed up to maxPDFBytes (10MB)
+	} else if _, allowed := allowedImageMIMEs[mimeType]; allowed {
+		if int64(len(fileBytes)) > maxImageBytes {
+			httphelper.BadRequest(w, "Image file too large (max 5MB)")
+			return
+		}
+	} else {
+		httphelper.BadRequest(w, "Unsupported file format. Allowed: JPEG, PNG, WebP, GIF, SVG, PDF")
 		return
 	}
 

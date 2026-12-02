@@ -17,4 +17,9 @@ export default defineConfig({
     port: 4321,
     host: true,
   },
+  vite: {
+    optimizeDeps: {
+      include: ['apexcharts'],
+    },
+  },
 });

@@ -2,14 +2,17 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import DataStateNotice from '../../components/DataStateNotice.astro';
-import { fetchProjectsSafe, fetchProjectBySlugSafe } from '../../services/api';
+import TechStackIcons from '../../components/TechStackIcons.astro';
+import { fetchProjectsSafe, fetchProjectBySlugSafe, fetchSkillsSafe } from '../../services/api';
 import { sanitizeHtml } from '../../utils/security';
 import { optimizeCoverUrl, buildCoverSrcSet } from '../../utils/image';
+import { buildSkillIconMap } from '../../utils/skillIcons';
 
 const { slug } = Astro.params;
-const [projectsRes, projectRes] = await Promise.all([
+const [projectsRes, projectRes, skillsRes] = await Promise.all([
   fetchProjectsSafe(),
   fetchProjectBySlugSafe(slug as string),
+  fetchSkillsSafe(),
 ]);
 
 if (!projectRes.error && !projectRes.data) {
@@ -19,6 +22,7 @@ if (!projectRes.error && !projectRes.data) {
 const project = projectRes.data;
 const projects = projectsRes.data;
 const safeDescription = project ? sanitizeHtml(project.full_description) : '';
+const skillIconMap = buildSkillIconMap(skillsRes.data || []);
 
 const currentIndex = project ? projects.findIndex((p) => p.slug === project.slug) : -1;
 const hasMultipleProjects = projects.length > 1 && currentIndex !== -1;
@@ -104,12 +108,8 @@ const nextProject = hasMultipleProjects && projects.length > 2
         <span class="text-slate-900 dark:text-white font-bold text-sm sm:text-base">{project.role || 'Lead Engineer'}</span>
       </div>
       <div>
-        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1">Tech Stack</span>
-        <div class="flex flex-wrap gap-1.5 mt-1">
-          {project.tech_stack.slice(0, 4).map((t) => (
-            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/50 dark:border-slate-700/50">{t}</span>
-          ))}
-        </div>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Tech Stack</span>
+        <TechStackIcons techStack={project.tech_stack} skillIconMap={skillIconMap} size="md" />
       </div>
       <div>
         <span class="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider block mb-1.5">Links & Deliverables</span>
@@ -158,6 +158,42 @@ const nextProject = hasMultipleProjects && projects.length > 2
           set:html={safeDescription}
         />
       </div>
+
+      {project.images && project.images.length > 0 && (
+        <section aria-labelledby="project-gallery-heading" class="space-y-6 gsap-reveal pt-4">
+          <div class="space-y-1.5 max-w-3xl mx-auto">
+            <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
+              Visual Showcase
+            </span>
+            <h2 id="project-gallery-heading" class="font-hero-serif italic text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              Project Gallery<span class="text-governor-bay-500 not-italic">.</span>
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {project.images.map((img) => (
+              <figure class="rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                <div class="aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <img
+                    src={optimizeCoverUrl(img.image_url, 960)}
+                    srcset={buildCoverSrcSet(img.image_url, [640, 960])}
+                    sizes="(max-width: 767px) 94vw, 480px"
+                    alt={img.caption || project.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                {img.caption && (
+                  <figcaption class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hero-sans border-t border-slate-100 dark:border-slate-800">
+                    {img.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
 
     <!-- Prev / Next Project Navigation Controller -->

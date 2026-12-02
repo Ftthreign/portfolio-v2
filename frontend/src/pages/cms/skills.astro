@@ -147,10 +147,16 @@ const categories = await fetchSkillCategories(token);
                   <div class="flex items-center gap-3 min-w-0">
                     {sk.icon_url && <img src={sk.icon_url} alt={sk.name} class="w-8 h-8 object-contain shrink-0" />}
                     <div class="min-w-0">
-                      <div class="flex items-center gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
                         <span class="font-semibold text-sm text-slate-900 dark:text-white">{sk.name}</span>
-                        {sk.tag && <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">{sk.tag}</span>}
-                        <span class="text-xs font-mono text-governor-bay-600 dark:text-governor-bay-400">{sk.proficiency}%</span>
+                        {sk.tag && (
+                          <>
+                            <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">{sk.tag}</span>
+                          </>
+                        )}
+                        <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                        <span class="text-xs font-mono tabular-nums text-governor-bay-600 dark:text-governor-bay-400">{sk.proficiency}%</span>
                       </div>
                       {sk.description && <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">{sk.description}</p>}
                     </div>
