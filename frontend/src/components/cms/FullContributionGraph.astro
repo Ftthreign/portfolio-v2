@@ -1,0 +1,211 @@
+---
+import type { YearlyContributionData } from '../../services/gitlabLive';
+import type { HeatLevel } from '../../data/social-snapshots';
+
+interface Props {
+  github: YearlyContributionData;
+  gitlab: YearlyContributionData;
+}
+
+const { github, gitlab } = Astro.props;
+
+const LEVEL_CLASS: Record<HeatLevel, string> = {
+  0: 'bg-slate-200/80 dark:bg-slate-800/80',
+  1: 'bg-governor-bay-200 dark:bg-governor-bay-950/90',
+  2: 'bg-governor-bay-400 dark:bg-governor-bay-700',
+  3: 'bg-governor-bay-500 dark:bg-governor-bay-500',
+  4: 'bg-governor-bay-700 dark:bg-governor-bay-300',
+};
+
+const providers = [
+  { key: 'github', label: 'GitHub', data: github },
+  { key: 'gitlab', label: 'GitLab (Private)', data: gitlab },
+] as const;
+---
+
+<section class="clay-pillar p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-5" data-contrib-root>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">
+        52-Week Activity
+      </span>
+      <h2 class="font-serif italic text-xl sm:text-2xl font-normal text-slate-900 dark:text-white mt-0.5">
+        Contribution Graph
+      </h2>
+    </div>
+
+    <div class="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 self-start sm:self-auto" role="tablist" aria-label="Contribution provider">
+      {providers.map((p, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-contrib-tab={p.key}
+          class={`min-h-[36px] px-4 py-1.5 rounded-full text-xs font-semibold font-sans transition-all cursor-pointer ${
+            idx === 0
+              ? 'bg-governor-bay-600 text-white shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+          }`}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {providers.map(({ key, data }, idx) => (
+    <div
+      data-contrib-panel={key}
+      class={idx === 0 ? 'space-y-4' : 'hidden space-y-4'}
+    >
+      {!data.configured ? (
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-sans">
+          Set <code class="font-mono text-governor-bay-600 dark:text-governor-bay-400">GITLAB_TOKEN</code> (scope <code class="font-mono">read_api</code>) and <code class="font-mono text-governor-bay-600 dark:text-governor-bay-400">GITLAB_USERNAME</code> in <code class="font-mono">.env</code> to load private GitLab contributions.
+        </div>
+      ) : data.error ? (
+        <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs sm:text-sm text-rose-700 dark:text-rose-300 font-sans">
+          Unable to load {key} contributions: {data.error}
+        </div>
+      ) : (
+        <>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
+            <span>
+              <strong class="text-slate-900 dark:text-white font-bold tabular-nums">{data.total.toLocaleString('en-US')}</strong> contributions in the last year
+              <span class="text-slate-400 dark:text-slate-500"> · @{data.username}</span>
+            </span>
+            <span class="text-slate-500 dark:text-slate-400 tabular-nums">
+              ~{Math.round((data.total / Math.max(1, data.weeks.length)) * 10) / 10} / week
+            </span>
+          </div>
+
+          <div class="overflow-x-auto pb-1">
+            <div class="inline-grid grid-flow-col gap-1 min-w-max">
+              {data.weeks.map((week) => (
+                <div class="grid grid-rows-7 gap-1">
+                  {week.map((day) => (
+                    <span
+                      data-contrib-cell
+                      data-date={day.date}
+                      data-count={String(day.count)}
+                      aria-label={`${day.date}: ${day.count} contribution${day.count === 1 ? '' : 's'}`}
+                      class={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-[3px] transition-transform hover:scale-125 hover:ring-2 hover:ring-governor-bay-500/60 cursor-default ${LEVEL_CLASS[day.level]}`}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            <span>Less</span>
+            {([0, 1, 2, 3, 4] as HeatLevel[]).map((lvl) => (
+              <span class={`w-2.5 h-2.5 rounded-[2px] ${LEVEL_CLASS[lvl]}`} />
+            ))}
+            <span>More</span>
+          </div>
+        </>
+      )}
+    </div>
+  ))}
+  <!-- Floating Custom Tooltip -->
+  <div
+    data-contrib-tooltip
+    role="tooltip"
+    class="fixed z-[140] hidden pointer-events-none px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 border border-slate-700/70 dark:border-slate-200 shadow-xl text-xs font-sans whitespace-nowrap -translate-x-1/2 transition-opacity duration-100"
+  >
+    <div data-tooltip-count class="font-bold font-mono"></div>
+    <div data-tooltip-date class="text-[11px] text-slate-300 dark:text-slate-600"></div>
+  </div>
+</section>
+
+<script>
+  function formatContribDate(iso: string): string {
+    if (!iso) return '';
+    const d = new Date(`${iso}T00:00:00Z`);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  }
+
+  function initContributionTabs() {
+    document.querySelectorAll<HTMLElement>('[data-contrib-root]').forEach((root) => {
+      const tabs = root.querySelectorAll<HTMLButtonElement>('[data-contrib-tab]');
+      const panels = root.querySelectorAll<HTMLElement>('[data-contrib-panel]');
+      const tooltip = root.querySelector<HTMLElement>('[data-contrib-tooltip]');
+      const tooltipCount = tooltip?.querySelector<HTMLElement>('[data-tooltip-count]');
+      const tooltipDate = tooltip?.querySelector<HTMLElement>('[data-tooltip-date]');
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const hideTooltip = () => tooltip?.classList.add('hidden');
+
+      const showTooltip = (cell: HTMLElement) => {
+        if (!tooltip || !tooltipCount || !tooltipDate) return;
+        const date = cell.dataset.date || '';
+        const count = Number(cell.dataset.count || '0');
+        tooltipCount.textContent = `${count} contribution${count === 1 ? '' : 's'}`;
+        tooltipDate.textContent = formatContribDate(date);
+
+        tooltip.classList.remove('hidden');
+        const rect = cell.getBoundingClientRect();
+        const tipW = tooltip.offsetWidth;
+        const tipH = tooltip.offsetHeight;
+        const margin = 10;
+        const gap = 14;
+        const clampedX = Math.max(
+          tipW / 2 + margin,
+          Math.min(window.innerWidth - tipW / 2 - margin, rect.left + rect.width / 2),
+        );
+        const topAbove = rect.top - tipH - gap;
+        const topPos = topAbove > margin ? topAbove : rect.bottom + gap;
+
+        tooltip.style.left = `${Math.round(clampedX)}px`;
+        tooltip.style.top = `${Math.round(topPos)}px`;
+      };
+
+      root.addEventListener('mouseover', (e) => {
+        const cell = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-contrib-cell]');
+        if (cell) showTooltip(cell);
+      });
+
+      root.addEventListener('mouseout', (e) => {
+        const fromCell = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-contrib-cell]');
+        const toCell = (e.relatedTarget as HTMLElement | null)?.closest<HTMLElement>('[data-contrib-cell]');
+        if (fromCell && !toCell) hideTooltip();
+      });
+
+      root.addEventListener('mouseleave', hideTooltip);
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          hideTooltip();
+          const target = tab.dataset.contribTab;
+          tabs.forEach((t) => {
+            const active = t.dataset.contribTab === target;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('bg-governor-bay-600', active);
+            t.classList.toggle('text-white', active);
+            t.classList.toggle('shadow-sm', active);
+            t.classList.toggle('text-slate-600', !active);
+            t.classList.toggle('dark:text-slate-300', !active);
+          });
+          panels.forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.contribPanel !== target);
+          });
+        });
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initContributionTabs, { once: true });
+  } else {
+    initContributionTabs();
+  }
+  document.addEventListener('astro:page-load', initContributionTabs);
+</script>

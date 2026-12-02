@@ -81,7 +81,7 @@ const socialLinks =
     {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
 
     {jsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
 
     {preloadImage && (

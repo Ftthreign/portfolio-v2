@@ -1,19 +1,33 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
+import FullContributionGraph from '../../components/cms/FullContributionGraph.astro';
 import {
   fetchAdminProjectsSafe,
   fetchAdminBlogPostsSafe,
   fetchContactMessagesSafe,
-  getPublicApiBase,
+  fetchSkillCategories,
+  fetchSocialLinks,
 } from '../../services/api';
+import {
+  fetchGitHubFullContributions,
+  fetchGitLabPrivateContributions,
+} from '../../services/gitlabLive';
+import { fetchWakaTimeDashboard } from '../../services/wakatimeLive';
+import {
+  extractMonthlySeries,
+  formatWakaDaily,
+  type CMSDashboardPayload,
+} from '../../utils/cmsDashboardCharts';
 
 const token = Astro.cookies.get('admin_token')?.value;
-const apiBase = getPublicApiBase();
 
-const [projectsRes, postsRes, messagesRes] = await Promise.all([
+const [projectsRes, postsRes, messagesRes, skillCategories, socialLinks, wakatimeData] = await Promise.all([
   fetchAdminProjectsSafe(token),
   fetchAdminBlogPostsSafe(token),
   fetchContactMessagesSafe(token),
+  fetchSkillCategories(token),
+  fetchSocialLinks(),
+  fetchWakaTimeDashboard(),
 ]);
 
 if (projectsRes.status === 401 || postsRes.status === 401 || messagesRes.status === 401) {
@@ -24,6 +38,76 @@ if (projectsRes.status === 401 || postsRes.status === 401 || messagesRes.status 
 const projects = projectsRes.data;
 const posts = postsRes.data;
 const messages = messagesRes.data;
+
+const extractUsername = (urlStr?: string): string | undefined => {
+  if (!urlStr) return undefined;
+  try {
+    const u = new URL(urlStr);
+    return u.pathname.split('/').filter(Boolean)[0];
+  } catch {
+    return undefined;
+  }
+};
+
+const githubLink = socialLinks.find((s) => s.url.toLowerCase().includes('github.com'));
+const gitlabLink = socialLinks.find((s) => s.url.toLowerCase().includes('gitlab'));
+const githubUsername = extractUsername(githubLink?.url) || 'Ftthreign';
+const gitlabFallbackUser = extractUsername(gitlabLink?.url);
+
+const [githubContrib, gitlabContrib] = await Promise.all([
+  fetchGitHubFullContributions(githubUsername),
+  fetchGitLabPrivateContributions(gitlabFallbackUser),
+]);
+
+const publishedProjects = projects.filter((p) => p.published !== false).length;
+const draftProjects = Math.max(0, projects.length - publishedProjects);
+const publishedPosts = posts.filter((p) => p.published).length;
+const draftPosts = Math.max(0, posts.length - publishedPosts);
+const unreadMessages = messages.filter((m) => !m.read).length;
+
+const totalSkills = skillCategories.reduce((acc, c) => acc + (c.skills?.length ?? 0), 0);
+
+const skillsByCategory = {
+  labels: skillCategories.map((c) => c.name),
+  counts: skillCategories.map((c) => c.skills?.length ?? 0),
+  avgProficiency: skillCategories.map((c) => {
+    const list = c.skills ?? [];
+    if (list.length === 0) return 0;
+    const sum = list.reduce((acc, s) => acc + (s.proficiency ?? 0), 0);
+    return Math.round(sum / list.length);
+  }),
+};
+
+const stackCounts = new Map<string, number>();
+for (const p of projects) {
+  for (const tech of p.tech_stack || []) {
+    const clean = tech.trim();
+    if (!clean) continue;
+    stackCounts.set(clean, (stackCounts.get(clean) ?? 0) + 1);
+  }
+}
+const sortedStack = Array.from(stackCounts.entries())
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 8);
+
+const dashboardPayload: CMSDashboardPayload = {
+  monthlyActivity: extractMonthlySeries(githubContrib.monthlyTotals, gitlabContrib.monthlyTotals),
+  wakatime: {
+    configured: wakatimeData.configured,
+    ...formatWakaDaily(wakatimeData.dailyHours),
+    languages: wakatimeData.topLanguages,
+    projects: wakatimeData.topProjects,
+  },
+  skillsByCategory,
+  contentStatus: {
+    labels: ['Published Projects', 'Draft Projects', 'Published Articles', 'Draft Articles', 'Unread Messages'],
+    values: [publishedProjects, draftProjects, publishedPosts, draftPosts, unreadMessages],
+  },
+  topTechStack: {
+    labels: sortedStack.map(([name]) => name),
+    counts: sortedStack.map(([, count]) => count),
+  },
+};
 ---
 
 <CMSLayout title="CMS Admin Dashboard - Ftthreign Portfolio" activeNav="dashboard">
@@ -41,30 +125,191 @@ const messages = messagesRes.data;
       </div>
     </div>
 
-    <!-- Metrics Stats Cards -->
+    <!-- 4 KPI Stats Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       <div class="clay-pillar p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">Total Projects</span>
-        <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white">{projects.length}</div>
-        <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">Published & Draft Entries</p>
+        <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white tabular-nums">{projects.length}</div>
+        <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">
+          {publishedProjects} Published · {draftProjects} Draft
+        </p>
       </div>
 
       <div class="clay-pillar p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">Journal Articles</span>
-        <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white">{posts.length}</div>
-        <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">Articles & Insights</p>
+        <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white tabular-nums">{posts.length}</div>
+        <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">
+          {publishedPosts} Published · {draftPosts} Draft
+        </p>
       </div>
 
       <div class="clay-pillar p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
         <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">Contact Inquiries</span>
-        <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white">{messages.length}</div>
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white tabular-nums">{messages.length}</span>
+          {unreadMessages > 0 && (
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60">
+              {unreadMessages} Unread
+            </span>
+          )}
+        </div>
         <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">Received Submissions</p>
+      </div>
+
+      <div class="clay-pillar p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-2">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">Skills &amp; Stack</span>
+        <div class="font-serif italic text-3xl font-bold text-slate-900 dark:text-white tabular-nums">{totalSkills}</div>
+        <p class="text-xs text-governor-bay-600 dark:text-governor-bay-400 font-medium">
+          Across {skillCategories.length} Categories
+        </p>
+      </div>
+    </div>
+
+    <!-- Full 52-Week Contribution Graph (GitHub & Private GitLab) -->
+    <FullContributionGraph github={githubContrib} gitlab={gitlabContrib} />
+
+    <!-- WakaTime Coding Telemetry (7 Days) -->
+    <section class="clay-pillar p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-6">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">
+          WakaTime Telemetry · Last 7 Days
+        </span>
+        <h2 class="font-serif italic text-xl sm:text-2xl font-normal text-slate-900 dark:text-white mt-0.5">
+          Coding Time &amp; Languages
+        </h2>
+      </div>
+
+      {!wakatimeData.configured ? (
+        <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-sans">
+          Set <code class="font-mono text-governor-bay-600 dark:text-governor-bay-400">WAKATIME_API_KEY</code> in <code class="font-mono">.env</code> to display your 7-day coding hours, top languages, and editors.
+        </div>
+      ) : wakatimeData.error ? (
+        <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs sm:text-sm text-rose-700 dark:text-rose-300 font-sans">
+          Unable to load WakaTime telemetry: {wakatimeData.error}
+        </div>
+      ) : (
+        <div class="space-y-6">
+          <!-- Editorial Stat Strip (No Rainbow Pills) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 py-4 border-y border-slate-200/70 dark:border-slate-800/80">
+            <div class="space-y-1">
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">7-Day Total</span>
+              <span class="block font-sans text-sm sm:text-base font-bold text-slate-900 dark:text-white tabular-nums">
+                {wakatimeData.totalHuman}
+              </span>
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Daily Average</span>
+              <span class="block font-sans text-sm sm:text-base font-bold text-slate-900 dark:text-white tabular-nums">
+                {wakatimeData.dailyAvgHuman}
+              </span>
+            </div>
+            {wakatimeData.bestDay && (
+              <div class="space-y-1">
+                <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Best Day · {wakatimeData.bestDay.date}
+                </span>
+                <span class="block font-sans text-sm sm:text-base font-bold text-slate-900 dark:text-white tabular-nums">
+                  {wakatimeData.bestDay.text}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7">
+              <div id="chart-wakatime-daily" class="min-h-[240px]"></div>
+            </div>
+            <div class="lg:col-span-5">
+              <div id="chart-wakatime-langs" class="min-h-[240px]"></div>
+            </div>
+          </div>
+
+          {wakatimeData.topProjects.length > 0 && (
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Top Projects (Last 7 Days)</span>
+              <div id="chart-wakatime-projects" class="min-h-[220px]"></div>
+            </div>
+          )}
+
+          {(wakatimeData.categories.length > 0 || wakatimeData.topEditors.length > 0) && (
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+              {wakatimeData.categories.length > 0 && (
+                <div class="space-y-2">
+                  <span class="block font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Categories</span>
+                  <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {wakatimeData.categories.map((cat) => (
+                      <div class="py-1.5 flex items-center justify-between font-sans">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">{cat.name}</span>
+                        <span class="font-mono text-slate-500 dark:text-slate-400 tabular-nums">{cat.percent}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {wakatimeData.topEditors.length > 0 && (
+                <div class="space-y-2">
+                  <span class="block font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Editors</span>
+                  <div class="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {wakatimeData.topEditors.map((ed) => (
+                      <div class="py-1.5 flex items-center justify-between font-sans">
+                        <span class="text-slate-700 dark:text-slate-200 font-medium">{ed.name}</span>
+                        <span class="font-mono text-slate-500 dark:text-slate-400 tabular-nums">{ed.percent}%</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+
+    <!-- Portfolio & Coding Analytics Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="clay-pillar p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">12-Month Trend</span>
+          <h2 class="font-serif italic text-xl font-normal text-slate-900 dark:text-white">Monthly Coding Activity</h2>
+        </div>
+        <div id="chart-monthly-activity" class="min-h-[270px]"></div>
+      </div>
+
+      <div class="clay-pillar p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">Technical Matrix</span>
+          <h2 class="font-serif italic text-xl font-normal text-slate-900 dark:text-white">Skills Proficiency by Category</h2>
+        </div>
+        {skillsByCategory.labels.length === 0 ? (
+          <p class="text-xs text-slate-500 dark:text-slate-400 py-12 text-center">No skill categories configured yet.</p>
+        ) : (
+          <div id="chart-skills-proficiency" class="min-h-[260px]"></div>
+        )}
+      </div>
+
+      <div class="clay-pillar p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">Publishing Pipeline</span>
+          <h2 class="font-serif italic text-xl font-normal text-slate-900 dark:text-white">Content &amp; Inbox Status</h2>
+        </div>
+        <div id="chart-content-status" class="min-h-[260px]"></div>
+      </div>
+
+      <div class="clay-pillar p-6 sm:p-7 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">Case Studies</span>
+          <h2 class="font-serif italic text-xl font-normal text-slate-900 dark:text-white">Top Tech Stack Usage</h2>
+        </div>
+        {sortedStack.length === 0 ? (
+          <p class="text-xs text-slate-500 dark:text-slate-400 py-12 text-center">No project tech stack tags found yet.</p>
+        ) : (
+          <div id="chart-tech-stack" class="min-h-[260px]"></div>
+        )}
       </div>
     </div>
 
     <!-- Management Quick Actions -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <!-- Projects Module -->
       <div class="clay-pillar p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Projects</h2>
@@ -78,10 +323,9 @@ const messages = messagesRes.data;
         </div>
       </div>
 
-      <!-- Blog Module -->
       <div class="clay-pillar p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Blog & Journal</h2>
+          <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Blog &amp; Journal</h2>
           <a href="/cms/blog" class="text-xs font-bold text-governor-bay-600 dark:text-governor-bay-400 hover:underline">Manage All →</a>
         </div>
         <p class="text-slate-600 dark:text-slate-400 text-sm">Write design articles, manage tags, and publish thought leadership posts.</p>
@@ -92,7 +336,6 @@ const messages = messagesRes.data;
         </div>
       </div>
 
-      <!-- Messages Module -->
       <div class="clay-pillar p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="font-serif italic font-normal text-xl text-slate-900 dark:text-governor-bay-300">Messages</h2>
@@ -108,3 +351,39 @@ const messages = messagesRes.data;
     </div>
   </div>
 </CMSLayout>
+
+<script is:inline id="cms-dashboard-data" type="application/json" set:html={JSON.stringify(dashboardPayload)} />
+
+<script>
+  import { mountCMSDashboardCharts, type CMSDashboardPayload } from '../../utils/cmsDashboardCharts';
+
+  let cleanupCharts: (() => void) | undefined;
+
+  const unmountCharts = () => {
+    if (cleanupCharts) {
+      cleanupCharts();
+      cleanupCharts = undefined;
+    }
+  };
+
+  const initDashboard = async () => {
+    unmountCharts();
+    const dataEl = document.getElementById('cms-dashboard-data');
+    if (!dataEl?.textContent) return;
+    try {
+      const payload = JSON.parse(dataEl.textContent) as CMSDashboardPayload;
+      cleanupCharts = await mountCMSDashboardCharts(payload);
+    } catch {
+      // ignore parse errors
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDashboard, { once: true });
+  } else {
+    void initDashboard();
+  }
+
+  document.addEventListener('astro:page-load', initDashboard);
+  document.addEventListener('astro:before-swap', unmountCharts);
+</script>

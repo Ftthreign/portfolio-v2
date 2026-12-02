@@ -92,6 +92,10 @@ services:
       - HOST=0.0.0.0
       - INTERNAL_API_URL=http://backend:8080
       - PUBLIC_API_URL=${PUBLIC_API_URL:-}
+      - GITLAB_USERNAME=${GITLAB_USERNAME:-}
+      - GITLAB_TOKEN=${GITLAB_TOKEN:-}
+      - GITLAB_BASE_URL=${GITLAB_BASE_URL:-https://gitlab.com}
+      - WAKATIME_API_KEY=${WAKATIME_API_KEY:-}
     healthcheck:
       test:
         [
