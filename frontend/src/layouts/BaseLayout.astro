@@ -38,11 +38,6 @@ const {
 const isCMS = Astro.url.pathname.startsWith('/cms');
 const siteOrigin = Astro.site ?? new URL('https://my-ftthreign.my.id');
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
-const resolvedOgImage = ogImage
-  ? new URL(ogImage, siteOrigin).href
-  : preloadImage
-    ? new URL(preloadImage, siteOrigin).href
-    : undefined;
 const shouldNoindex = noindex || isCMS;
 const shouldRenderNavbar = showNavbar !== undefined ? showNavbar : !isCMS;
 const shouldRenderFooter = showFooter !== undefined ? showFooter : !isCMS;
@@ -52,6 +47,10 @@ const socialLinks =
 const profileRes = !isCMS ? await fetchProfileSafe() : null;
 const resumeUrl = profileRes?.data?.resume_url?.trim() || '';
 const personName = profileRes?.data?.name || 'Fadhil Abdul Fattah';
+const fallbackOgImage = profileRes?.data?.avatar_url?.trim() || '/socials/github-avatar.jpg';
+const rawOgImage = ogImage || preloadImage || fallbackOgImage;
+const resolvedOgImage = rawOgImage ? new URL(rawOgImage, siteOrigin).href : undefined;
+const twitterCardType = ogImage ? 'summary_large_image' : 'summary';
 ---
 
 <!DOCTYPE html>
@@ -63,7 +62,15 @@ const personName = profileRes?.data?.name || 'Fadhil Abdul Fattah';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    {shouldNoindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta
+      name="robots"
+      content={shouldNoindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+    />
+    {import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION && (
+      <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION} />
+    )}
     <meta name="theme-color" content="#fcf8f8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
 
@@ -74,15 +81,19 @@ const personName = profileRes?.data?.name || 'Fadhil Abdul Fattah';
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {resolvedOgImage && <meta property="og:image" content={resolvedOgImage} />}
+    {resolvedOgImage && resolvedOgImage.startsWith('https://') && (
+      <meta property="og:image:secure_url" content={resolvedOgImage} />
+    )}
     {resolvedOgImage && <meta property="og:image:alt" content={title} />}
     {ogType === 'article' && publishedTime && (
       <meta property="article:published_time" content={publishedTime} />
     )}
 
-    <meta name="twitter:card" content={resolvedOgImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:card" content={twitterCardType} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {resolvedOgImage && <meta name="twitter:image" content={resolvedOgImage} />}
+    {resolvedOgImage && <meta name="twitter:image:alt" content={title} />}
 
     {jsonLd && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

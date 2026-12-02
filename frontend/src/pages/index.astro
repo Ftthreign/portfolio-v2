@@ -41,13 +41,21 @@ const personJsonLd = {
   sameAs: socialLinks.map((s) => s.url),
 };
 
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: profile.name || 'Fadhil Abdul Fattah',
+  alternateName: ['Ftthreign', 'Fadhil Abdul Fattah Portfolio', 'Fadhil Abdul Fattah', 'Fadhil Fattah', 'Fadhil Abdul', 'Fadhil', 'Fattah'],
+  url: 'https://my-ftthreign.my.id/',
+};
+
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
 ---
 
 <BaseLayout
   title={`${profile.name} — Software, Mobile & Web Developer`}
   description={metaDescription}
-  jsonLd={personJsonLd}
+  jsonLd={[personJsonLd, websiteJsonLd]}
 >
   <Hero name={profile.name} tagline={profile.tagline} />
   <AboutIntro socialLinks={socialLinks} socialSnapshots={socialSnapshots} />
