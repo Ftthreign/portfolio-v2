@@ -133,21 +133,23 @@ const currentYear = new Date().getFullYear();
   aria-label="Site Navigation"
   aria-hidden="true"
   inert
-  class="nav-fullscreen-overlay invisible opacity-0 fixed inset-0 h-[100dvh] z-[90] bg-slate-950 dark:bg-slate-50 text-slate-100 dark:text-slate-900 flex flex-col justify-between px-6 py-4 sm:px-10 sm:py-6 lg:px-16 lg:py-8 pointer-events-none select-none overflow-y-auto will-change-[transform,opacity]"
+  class="nav-fullscreen-overlay invisible opacity-0 fixed inset-0 h-[100dvh] z-[90] bg-slate-950 dark:bg-slate-50 text-slate-100 dark:text-slate-900 flex flex-col justify-between px-5 py-4 pb-6 sm:px-10 sm:py-6 lg:px-16 lg:py-8 pointer-events-none select-none overflow-y-auto overflow-x-hidden will-change-[transform,opacity]"
 >
   <!-- Ambient Radial Governor Bay Glow Backdrop (zero-cost gradient, no blur filter) -->
-  <div
-    class="absolute top-1/3 left-1/3 w-[650px] h-[650px] rounded-full pointer-events-none -z-10"
-    style="background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);"
-  ></div>
+  <div class="absolute inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
+    <div
+      class="absolute top-1/3 left-1/3 w-[min(120vw,650px)] aspect-square rounded-full"
+      style="background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);"
+    ></div>
+  </div>
 
   <!-- Overlay Header Spacer -->
-  <div class="h-12 sm:h-14 w-full shrink-0"></div>
+  <div class="h-14 sm:h-16 w-full shrink-0"></div>
 
   <!-- Overlay Content Layout -->
-  <div class="max-w-container mx-auto w-full flex-1 flex flex-col lg:flex-row justify-between items-center gap-8 lg:gap-12 py-2 sm:py-3 my-auto">
+  <div class="max-w-container mx-auto w-full flex-1 flex flex-col lg:flex-row justify-start lg:justify-between items-stretch lg:items-center gap-6 sm:gap-8 lg:gap-12 py-2 sm:py-3 lg:my-auto">
     <!-- Left Column: Borderless Interactive Editorial Menu Links -->
-    <div class="flex flex-col gap-1 sm:gap-1.5 lg:gap-2 w-full lg:w-3/5">
+    <div class="flex flex-col gap-0.5 sm:gap-1.5 lg:gap-2 w-full lg:w-3/5">
       <div class="flex items-center gap-3 mb-1 sm:mb-2">
         <p class="text-xs font-bold tracking-widest uppercase font-hero-sans opacity-90">
           Navigation
@@ -159,11 +161,11 @@ const currentYear = new Date().getFullYear();
         return (
           <a
             href={item.href}
-            class="nav-overlay-link group flex items-center justify-between py-1 sm:py-1.5 px-1 rounded-xl border-0 transition-all duration-300"
+            class="nav-overlay-link group flex items-center justify-between min-h-[44px] py-1.5 px-1 rounded-xl border-0 transition-all duration-300"
           >
-            <div class="flex items-baseline gap-4 sm:gap-6 font-hero-serif italic text-2xl sm:text-4xl md:text-[2.75rem] lg:text-5xl xl:text-[3.5rem] font-normal leading-[1.15]">
+            <div class="flex items-baseline gap-3.5 sm:gap-6 font-hero-serif italic text-2xl sm:text-4xl md:text-[2.75rem] lg:text-5xl xl:text-[3.25rem] font-normal leading-[1.15]">
               <!-- Index Number -->
-              <span class="text-xs sm:text-sm font-hero-sans not-italic font-bold opacity-80 group-hover:opacity-100 transition-opacity">
+              <span class="text-xs sm:text-sm font-hero-sans not-italic font-bold opacity-80 group-hover:opacity-100 transition-opacity w-5 shrink-0">
                 {item.num}
               </span>
 
@@ -171,7 +173,7 @@ const currentYear = new Date().getFullYear();
               <span class={`flex items-center gap-3 transition-all duration-300 ${
                 isActive
                   ? 'font-bold tracking-wide translate-x-2'
-                  : 'group-hover:translate-x-4 sm:group-hover:translate-x-6'
+                  : 'group-hover:translate-x-3 sm:group-hover:translate-x-6'
               }`}>
                 <span>{item.name}</span>
               </span>
@@ -180,8 +182,8 @@ const currentYear = new Date().getFullYear();
             <!-- Interactive Hover Arrow Indicator -->
             <span class={`font-hero-sans not-italic transition-all duration-300 ${
               isActive
-                ? 'opacity-100 text-governor-bay-500 text-xl sm:text-3xl translate-x-0'
-                : 'opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-xl sm:text-3xl'
+                ? 'opacity-100 text-governor-bay-500 text-lg sm:text-3xl translate-x-0'
+                : 'opacity-40 sm:opacity-0 sm:-translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-lg sm:text-3xl'
             }`}>
               →
             </span>
@@ -192,29 +194,29 @@ const currentYear = new Date().getFullYear();
       <button
         type="button"
         data-open-resume
-        class="nav-overlay-link group flex items-center justify-between py-1 sm:py-1.5 px-1 rounded-xl border-0 transition-all duration-300 text-left w-full cursor-pointer"
+        class="nav-overlay-link group flex items-center justify-between min-h-[44px] py-1.5 px-1 rounded-xl border-0 transition-all duration-300 text-left w-full cursor-pointer"
       >
-        <div class="flex items-baseline gap-4 sm:gap-6 font-hero-serif italic text-2xl sm:text-4xl md:text-[2.75rem] lg:text-5xl xl:text-[3.5rem] font-normal leading-[1.15]">
-          <span class="text-xs sm:text-sm font-hero-sans not-italic font-bold opacity-80 group-hover:opacity-100 transition-opacity">
+        <div class="flex items-baseline gap-3.5 sm:gap-6 font-hero-serif italic text-2xl sm:text-4xl md:text-[2.75rem] lg:text-5xl xl:text-[3.25rem] font-normal leading-[1.15]">
+          <span class="text-xs sm:text-sm font-hero-sans not-italic font-bold opacity-80 group-hover:opacity-100 transition-opacity w-5 shrink-0">
             08
           </span>
-          <span class="flex items-center gap-3 transition-all duration-300 group-hover:translate-x-4 sm:group-hover:translate-x-6">
+          <span class="flex items-center gap-3 transition-all duration-300 group-hover:translate-x-3 sm:group-hover:translate-x-6">
             <span>Resume</span>
           </span>
         </div>
-        <span class="font-hero-sans not-italic transition-all duration-300 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-xl sm:text-3xl">
+        <span class="font-hero-sans not-italic transition-all duration-300 opacity-40 sm:opacity-0 sm:-translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-lg sm:text-3xl">
           ↗
         </span>
       </button>
     </div>
 
-    <div class="hidden lg:flex flex-col gap-8 w-2/5 border-l border-slate-700/30 pl-16 shrink-0">
+    <div class="flex flex-col gap-5 sm:gap-6 lg:gap-8 w-full lg:w-2/5 border-t lg:border-t-0 lg:border-l border-slate-700/30 pt-5 lg:pt-0 lg:pl-16 shrink-0">
 
-      <div class="nav-overlay-info space-y-2">
+      <div class="nav-overlay-info space-y-1.5">
         <p class="text-xs font-bold tracking-widest opacity-85 uppercase font-hero-sans">
           Get in Touch
         </p>
-        <a href="mailto:fadhilfattah4393@gmail.com" class="block font-hero-sans text-lg sm:text-xl font-bold hover:text-governor-bay-500 transition-colors">
+        <a href="mailto:fadhilfattah4393@gmail.com" class="block font-hero-sans text-base sm:text-xl font-bold hover:text-governor-bay-500 transition-colors break-all">
           fadhilfattah4393@gmail.com
         </a>
         <p class="text-xs opacity-90 font-hero-sans">
@@ -223,11 +225,11 @@ const currentYear = new Date().getFullYear();
       </div>
 
       <!-- Social Links -->
-      <div class="nav-overlay-info space-y-3">
+      <div class="nav-overlay-info space-y-2.5">
         <p class="text-xs font-bold tracking-widest opacity-85 uppercase font-hero-sans">
           Social Connect
         </p>
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-2.5 sm:gap-3">
           {socialLinks.map((s) => (
             <SocialPresenceLink
               link={s}
@@ -242,9 +244,9 @@ const currentYear = new Date().getFullYear();
   </div>
 
   <!-- Overlay Footer -->
-  <div class="max-w-container mx-auto w-full flex flex-col sm:flex-row justify-between items-center border-t border-slate-800/40 pt-3 sm:pt-4 text-xs opacity-85 font-hero-sans shrink-0 gap-2">
+  <div class="max-w-container mx-auto w-full flex flex-col sm:flex-row justify-between items-center border-t border-slate-800/40 pt-3 sm:pt-4 mt-4 lg:mt-0 text-xs opacity-85 font-hero-sans shrink-0 gap-2">
     <span>© {currentYear} Fadhil Abdul Fattah. All rights reserved.</span>
-    <span>Press <kbd class="px-2 py-1 rounded bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px]">ESC</kbd> to exit menu</span>
+    <span class="hidden sm:inline">Press <kbd class="px-2 py-1 rounded bg-slate-900 dark:bg-slate-200 text-white dark:text-slate-900 text-[10px]">ESC</kbd> to exit menu</span>
   </div>
 </div>
 
