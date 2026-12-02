@@ -202,9 +202,20 @@ export async function request<T = unknown>(
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  const isMutating = ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+  let csrfHeader: Record<string, string> = {};
+  if (!isSSR && isMutating && typeof document !== "undefined") {
+    const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);
+    if (match?.[1]) {
+      csrfHeader = { "X-CSRF-Token": decodeURIComponent(match[1]) };
+    }
+  }
+
   const mergedHeaders: HeadersInit = {
     Accept: "application/json",
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
+    ...csrfHeader,
     ...headers,
   };
 

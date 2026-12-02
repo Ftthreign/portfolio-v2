@@ -1,6 +1,8 @@
 package api
 
 import (
+	"bytes"
+	"io"
 	"net/http"
 	"strings"
 
@@ -13,10 +15,68 @@ import (
 
 type Handler struct {
 	repo domain.Repository
+	r2   *service.R2StorageService
 }
 
-func NewHandler(repo domain.Repository) *Handler {
-	return &Handler{repo: repo}
+func NewHandler(repo domain.Repository, r2 ...*service.R2StorageService) *Handler {
+	var storage *service.R2StorageService
+	if len(r2) > 0 {
+		storage = r2[0]
+	}
+	return &Handler{repo: repo, r2: storage}
+}
+
+var allowedImageMIMEs = map[string]string{
+	"image/jpeg": ".jpg",
+	"image/png":  ".png",
+	"image/webp": ".webp",
+	"image/gif":  ".gif",
+}
+
+// UploadImage uploads a validated image file (max 5MB) to Cloudflare R2 and returns its public URL.
+func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
+	if h.r2 == nil {
+		httphelper.InternalError(w, nil, "Storage service is not initialized")
+		return
+	}
+
+	const maxUploadBytes = 5 << 20 // 5MB
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
+	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
+		httphelper.BadRequest(w, "File too large or invalid multipart payload (max 5MB)")
+		return
+	}
+
+	file, header, err := r.FormFile("file")
+	if err != nil {
+		httphelper.BadRequest(w, "Missing image file field ('file')")
+		return
+	}
+	defer file.Close()
+
+	head := make([]byte, 512)
+	n, err := file.Read(head)
+	if err != nil && err != io.EOF {
+		httphelper.BadRequest(w, "Unable to read uploaded file")
+		return
+	}
+	mimeType := http.DetectContentType(head[:n])
+	if _, allowed := allowedImageMIMEs[mimeType]; !allowed {
+		httphelper.BadRequest(w, "Unsupported image format. Allowed: JPEG, PNG, WebP, GIF")
+		return
+	}
+
+	reader := io.MultiReader(bytes.NewReader(head[:n]), file)
+	key, fileURL, err := h.r2.UploadFile(r.Context(), reader, header.Filename, mimeType)
+	if err != nil {
+		httphelper.InternalError(w, err, "Failed to upload image to storage")
+		return
+	}
+
+	httphelper.Created(w, map[string]string{
+		"key": key,
+		"url": fileURL,
+	})
 }
 
 func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {

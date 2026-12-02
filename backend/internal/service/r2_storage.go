@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"portfolio/backend/internal/config"
@@ -23,10 +24,13 @@ type R2StorageService struct {
 }
 
 func NewR2StorageService(cfg config.R2Config) (*R2StorageService, error) {
-	if cfg.AccountID == "" || cfg.AccessKeyID == "" || cfg.SecretAccessKey == "" {
+	publicURL := strings.TrimRight(strings.TrimSpace(cfg.PublicURL), "/")
+	bucketName := strings.TrimSpace(cfg.BucketName)
+
+	if cfg.AccountID == "" || cfg.AccessKeyID == "" || cfg.SecretAccessKey == "" || bucketName == "" || publicURL == "" {
 		return &R2StorageService{
-			bucketName: cfg.BucketName,
-			publicURL:  cfg.PublicURL,
+			bucketName: bucketName,
+			publicURL:  publicURL,
 		}, nil
 	}
 
@@ -49,9 +53,14 @@ func NewR2StorageService(cfg config.R2Config) (*R2StorageService, error) {
 
 	return &R2StorageService{
 		client:     client,
-		bucketName: cfg.BucketName,
-		publicURL:  cfg.PublicURL,
+		bucketName: bucketName,
+		publicURL:  publicURL,
 	}, nil
+}
+
+// IsConfigured reports whether Cloudflare R2 credentials and bucket settings are active.
+func (s *R2StorageService) IsConfigured() bool {
+	return s != nil && s.client != nil
 }
 
 func (s *R2StorageService) UploadFile(ctx context.Context, fileReader io.Reader, originalFilename string, mimeType string) (key string, fileURL string, err error) {

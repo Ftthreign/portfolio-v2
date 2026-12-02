@@ -73,12 +73,13 @@ func New(cfg *config.Config) (*Server, error) {
 	r2Service, err := service.NewR2StorageService(cfg.R2)
 	if err != nil {
 		slog.Warn("R2 Storage Service initialization error", "error", err)
-	} else {
-		_ = r2Service
+	} else if r2Service.IsConfigured() {
 		slog.Info("R2 Storage Service ready")
+	} else {
+		slog.Warn("R2 Storage Service running in local mock fallback mode (R2 credentials/bucket/public URL not fully configured)")
 	}
 
-	apiHandler := api.NewHandler(db)
+	apiHandler := api.NewHandler(db, r2Service)
 	cmsHandler := cms.NewHandler(db, authService, cfg.Environment == "production", cfg.FrontendURL, cfg.AllowedOrigins)
 
 	r := chi.NewRouter()
@@ -242,6 +243,7 @@ func New(cfg *config.Config) (*Server, error) {
 			admin.Get("/messages", apiHandler.GetContactMessages)
 			admin.Put("/messages/{id}/read", apiHandler.MarkMessageAsRead)
 			admin.Delete("/messages/{id}", apiHandler.DeleteContactMessage)
+			admin.Post("/upload", apiHandler.UploadImage)
 			admin.Post("/account/password", cmsHandler.ChangePassword)
 		})
 	})

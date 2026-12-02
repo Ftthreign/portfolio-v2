@@ -1,0 +1,96 @@
+---
+interface Props {
+  targetInputId: string;
+  label?: string;
+}
+
+const { targetInputId, label = 'Upload to R2' } = Astro.props;
+---
+
+<div class="inline-flex items-center gap-2 shrink-0" data-r2-upload-wrap>
+  <input
+    type="file"
+    accept="image/jpeg,image/png,image/webp,image/gif"
+    class="hidden"
+    data-upload-file
+    data-target-input={targetInputId}
+  />
+  <button
+    type="button"
+    data-upload-trigger
+    class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white hover:bg-governor-bay-600 dark:hover:bg-governor-bay-500 text-white dark:text-slate-900 dark:hover:text-white text-xs font-semibold font-sans transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+  >
+    {label}
+  </button>
+  <span data-upload-status class="text-xs font-sans text-rose-600 dark:text-rose-400 hidden"></span>
+</div>
+
+<script>
+  import { uploadAdminImage } from '../../services/api/upload';
+
+  function initImageUploadButtons() {
+    document.querySelectorAll<HTMLElement>('[data-r2-upload-wrap]').forEach((wrap) => {
+      const fileInput = wrap.querySelector<HTMLInputElement>('[data-upload-file]');
+      const triggerBtn = wrap.querySelector<HTMLButtonElement>('[data-upload-trigger]');
+      const statusEl = wrap.querySelector<HTMLElement>('[data-upload-status]');
+      if (!fileInput || !triggerBtn || triggerBtn.dataset.bound === 'true') return;
+      triggerBtn.dataset.bound = 'true';
+
+      const defaultLabel = triggerBtn.textContent?.trim() || 'Upload to R2';
+
+      triggerBtn.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+          if (statusEl) {
+            statusEl.textContent = 'Max 5MB';
+            statusEl.classList.remove('hidden');
+          }
+          fileInput.value = '';
+          return;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = '';
+          statusEl.classList.add('hidden');
+        }
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = 'Uploading...';
+
+        try {
+          const res = await uploadAdminImage(file);
+          const targetId = fileInput.dataset.targetInput;
+          const targetInput = targetId ? (document.getElementById(targetId) as HTMLInputElement | null) : null;
+          if (targetInput && res?.url) {
+            targetInput.value = res.url;
+            targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+            targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          triggerBtn.textContent = 'Uploaded ✓';
+          window.setTimeout(() => {
+            triggerBtn.textContent = defaultLabel;
+          }, 1500);
+        } catch (err: any) {
+          if (statusEl) {
+            statusEl.textContent = err?.friendlyMessage || err?.message || 'Upload failed';
+            statusEl.classList.remove('hidden');
+          }
+          triggerBtn.textContent = defaultLabel;
+        } finally {
+          triggerBtn.disabled = false;
+          fileInput.value = '';
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initImageUploadButtons, { once: true });
+  } else {
+    initImageUploadButtons();
+  }
+  document.addEventListener('astro:page-load', initImageUploadButtons);
+</script>

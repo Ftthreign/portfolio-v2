@@ -1,6 +1,7 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
 import CMSIcon from '../../components/cms/CMSIcon.astro';
+import ImageUploadButton from '../../components/cms/ImageUploadButton.astro';
 import { fetchAdminProfileSafe } from '../../services/api';
 import type { Profile } from '../../services/types';
 
@@ -276,14 +277,17 @@ const profile: Profile = profileRes.data;
               <label for="profile-avatar" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 font-sans">
                 Avatar Image URL (HTTPS)
               </label>
-              <input
-                type="url"
-                id="profile-avatar"
-                name="avatar_url"
-                value={profile.avatar_url || ''}
-                placeholder="https://images.unsplash.com/... atau CDN URL"
-                class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white transition-all clay-sunken font-mono"
-              />
+              <div class="flex items-center gap-2">
+                <input
+                  type="url"
+                  id="profile-avatar"
+                  name="avatar_url"
+                  value={profile.avatar_url || ''}
+                  placeholder="https://images.unsplash.com/... atau CDN URL"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white transition-all clay-sunken font-mono"
+                />
+                <ImageUploadButton targetInputId="profile-avatar" />
+              </div>
               <span class="block text-xs text-slate-500 dark:text-slate-400 mt-1 font-sans">
                 Biarkan kosong jika ingin menggunakan initial monogram 3D ("F") secara otomatis.
               </span>
