@@ -125,7 +125,6 @@ export async function fetchWakaTimeDashboard(): Promise<WakaTimeDashboardData> {
 
     let totalHuman = "0 hrs";
     let dailyAvgHuman = "0 mins";
-    let allTimeHuman = "";
     let bestDay: { date: string; text: string } | null = null;
     let topLanguages: WakaMetricSlice[] = [];
     let topEditors: WakaMetricSlice[] = [];
@@ -170,13 +169,6 @@ export async function fetchWakaTimeDashboard(): Promise<WakaTimeDashboardData> {
         topProjects = mapSlices(d.projects, 5);
         categories = mapSlices(d.categories, 4);
       }
-    }
-
-    if (allTimeRes.ok) {
-      const allTimeJson = (await allTimeRes.json()) as {
-        data?: { text?: string };
-      };
-      allTimeHuman = allTimeJson.data?.text || "";
     }
 
     let dailyHours: WakaDailyHours[] = [];
