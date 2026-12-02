@@ -1,10 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DataStateNotice from '../components/DataStateNotice.astro';
-import { fetchCertificatesPaginated } from '../services/api';
+import TechStackIcons from '../components/TechStackIcons.astro';
+import { fetchCertificatesPaginated, fetchSkillsSafe } from '../services/api';
+import { buildSkillIconMap } from '../utils/skillIcons';
 
 const initialLimit = 10;
-const { data: certificates, pagination, error: certificatesError } = await fetchCertificatesPaginated({ page: 1, limit: initialLimit });
+const [certsRes, skillsRes] = await Promise.all([
+  fetchCertificatesPaginated({ page: 1, limit: initialLimit }),
+  fetchSkillsSafe(),
+]);
+const { data: certificates, pagination, error: certificatesError } = certsRes;
+const skillIconMap = buildSkillIconMap(skillsRes.data || []);
+const skillIconRecord = Object.fromEntries(skillIconMap);
 
 const totalCerts = pagination.total || certificates.length;
 const uniqueIssuers = Array.from(new Set(certificates.map((c) => c.issuer).filter(Boolean)));
@@ -34,19 +42,6 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
       <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-all">
         <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-hero-sans">Total Credentials</span>
         <div class="font-hero-serif italic text-3xl sm:text-4xl font-bold tabular-nums text-slate-900 dark:text-white mt-1" id="metric-total-certs">{totalCerts} Awarded</div>
-        <p class="text-xs text-slate-600 dark:text-slate-300 font-medium mt-1 font-hero-sans">Published in portfolio archive</p>
-      </div>
-
-      <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-all">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-hero-sans">Issuing Organizations</span>
-        <div class="font-hero-serif italic text-3xl sm:text-4xl font-bold tabular-nums text-governor-bay-600 dark:text-governor-bay-400 mt-1">{issuersCount} Loaded</div>
-        <p class="text-xs text-slate-600 dark:text-slate-300 font-medium mt-1 font-hero-sans truncate">{issuersSummary}</p>
-      </div>
-
-      <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm hover:shadow-md transition-all">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-hero-sans">Technical Domains</span>
-        <div class="font-hero-serif italic text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-1">Cloud & Systems</div>
-        <p class="text-xs text-slate-600 dark:text-slate-300 font-medium mt-1 font-hero-sans">Backend, Frontend & Infrastructure</p>
       </div>
     </div>
 
@@ -112,7 +107,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
         description="Verified credentials and accreditations will appear here once added."
       />
     ) : (
-    <div id="cert-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div id="cert-grid" data-skill-icons={JSON.stringify(skillIconRecord)} class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {certificates.map((cert, index) => {
         // Derive broad categorization for client-side filtering
         const skillStr = (cert.skills || []).join(' ').toLowerCase();
@@ -175,12 +170,8 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
               </h3>
 
               {(cert.skills && cert.skills.length > 0) && (
-                <div class="mt-2.5 flex flex-wrap gap-1.5">
-                  {cert.skills.slice(0, 4).map((skill) => (
-                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
-                      {skill}
-                    </span>
-                  ))}
+                <div class="mt-3">
+                  <TechStackIcons techStack={cert.skills} skillIconMap={skillIconMap} limit={5} size="sm" />
                 </div>
               )}
 
@@ -206,7 +197,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
             {cert.image_url && (
               <button
                 type="button"
-                class={`preview-trigger mx-auto mt-auto -mb-9 block w-11/12 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 shadow-md transition duration-300 ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none hover:-translate-y-4 hover:rotate-0 focus-visible:-translate-y-4 focus-visible:rotate-0 cursor-pointer ${tiltClass}`}
+                class={`preview-trigger mx-auto mt-auto -mb-9 block w-11/12 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 shadow-md transition duration-300 ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none [@media(hover:hover)]:hover:-translate-y-4 [@media(hover:hover)]:hover:rotate-0 focus-visible:-translate-y-4 focus-visible:rotate-0 cursor-pointer ${tiltClass}`}
                 data-preview-url={cert.image_url}
                 data-title={cert.title}
                 data-issuer={cert.issuer}
@@ -549,7 +540,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
         }
       }
 
-      async function closeLightbox() {
+      async function closeLightbox(restoreFocus = false) {
         if (!lightbox || lightbox.classList.contains('hidden') || isClosingLightbox) return;
         isClosingLightbox = true;
         try {
@@ -561,6 +552,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
         } finally {
           if (activeOrigin) {
             activeOrigin.style.visibility = '';
+            if (!restoreFocus) activeOrigin.blur();
             activeOrigin = null;
           }
           for (const anim of runningAnimations) anim.cancel();
@@ -568,17 +560,19 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
           lightbox.classList.add('hidden');
           lightbox.classList.remove('flex');
           document.body.style.overflow = '';
-          lastFocusedTrigger?.focus();
+          if (restoreFocus) {
+            lastFocusedTrigger?.focus({ preventScroll: true });
+          }
           lastFocusedTrigger = null;
           isClosingLightbox = false;
         }
       }
 
-      if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+      if (closeBtn) closeBtn.addEventListener('click', () => void closeLightbox(false));
       if (lightbox) {
         lightbox.addEventListener('click', (e) => {
           if (e.target === lightbox || e.target === lightboxBackdrop || e.target === modalImage) {
-            closeLightbox();
+            void closeLightbox(false);
           }
         });
       }
@@ -586,7 +580,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
       document.addEventListener('keydown', (e) => {
         if (!lightbox || lightbox.classList.contains('hidden')) return;
         if (e.key === 'Escape') {
-          closeLightbox();
+          void closeLightbox(true);
           return;
         }
         if (e.key === 'Tab') {
@@ -695,12 +689,30 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
                     </h3>
 
                     ${skills.length > 0 ? `
-                      <div class="mt-2.5 flex flex-wrap gap-1.5">
-                        ${skills.slice(0, 4).map((skill: string) => `
-                          <span class="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-[11px] font-medium font-hero-sans">
-                            ${escapeHTML(skill)}
-                          </span>
-                        `).join('')}
+                      <div class="mt-3 flex flex-wrap items-center gap-3">
+                        ${skills.slice(0, 5).map((skill: string) => {
+                          let iconMap: Record<string, string> = {};
+                          try {
+                            iconMap = JSON.parse(grid?.dataset.skillIcons || '{}');
+                          } catch {
+                            iconMap = {};
+                          }
+                          const trimmed = skill.trim().toLowerCase();
+                          const norm = trimmed.replace(/[^a-z0-9]+/g, '');
+                          const iconUrl = iconMap[trimmed] || iconMap[norm];
+                          return iconUrl ? `
+                            <div class="group/tech relative inline-flex items-center justify-center" title="${escapeHTML(skill)}">
+                              <img src="${escapeHTML(iconUrl)}" alt="${escapeHTML(skill)}" width="28" height="28" decoding="async" loading="lazy" class="w-7 h-7 object-contain transition-transform duration-200 group-hover/tech:scale-115" />
+                              <span class="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold font-hero-sans whitespace-nowrap shadow-lg opacity-0 group-hover/tech:opacity-100 transition-opacity duration-150 z-20">
+                                ${escapeHTML(skill)}
+                              </span>
+                            </div>
+                          ` : `
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-hero-sans border border-slate-200/60 dark:border-slate-700/60">
+                              ${escapeHTML(skill)}
+                            </span>
+                          `;
+                        }).join('')}
                       </div>
                     ` : ''}
 
@@ -726,7 +738,7 @@ const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join
                   ${cert.image_url ? `
                     <button
                       type="button"
-                      class="preview-trigger mx-auto mt-auto -mb-9 block w-11/12 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 shadow-md transition duration-300 ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none hover:-translate-y-4 hover:rotate-0 focus-visible:-translate-y-4 focus-visible:rotate-0 cursor-pointer ${tiltClass}"
+                      class="preview-trigger mx-auto mt-auto -mb-9 block w-11/12 aspect-[16/10] overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 shadow-md transition duration-300 ease-[cubic-bezier(0.33,0,0.2,1)] motion-reduce:transition-none [@media(hover:hover)]:hover:-translate-y-4 [@media(hover:hover)]:hover:rotate-0 focus-visible:-translate-y-4 focus-visible:rotate-0 cursor-pointer ${tiltClass}"
                       data-preview-url="${escapeHTML(cert.image_url)}"
                       data-title="${escapeHTML(cert.title)}"
                       data-issuer="${escapeHTML(cert.issuer)}"

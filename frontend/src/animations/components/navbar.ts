@@ -66,6 +66,10 @@ export function initFullScreenNavbar(): (() => void) | undefined {
     menuOverlay.setAttribute('aria-hidden', 'false');
     menuOverlay.classList.remove('invisible');
 
+    if (mainNav) {
+      mainNav.classList.add('!bg-transparent', '!border-transparent', '!shadow-none');
+    }
+
     if (navBrandText) {
       if (document.documentElement.classList.contains('dark')) {
         navBrandText.classList.add('!text-slate-900');
@@ -132,6 +136,7 @@ export function initFullScreenNavbar(): (() => void) | undefined {
     menuBtn.setAttribute('aria-expanded', 'false');
     menuOverlay.setAttribute('inert', '');
     menuOverlay.setAttribute('aria-hidden', 'true');
+    mainNav?.classList.remove('!bg-transparent', '!border-transparent', '!shadow-none');
     navBrandText?.classList.remove('!text-white', '!text-slate-900');
 
     gsap.killTweensOf([menuOverlay, menuLinks, menuInfoItems]);

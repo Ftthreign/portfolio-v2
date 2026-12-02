@@ -24,7 +24,7 @@ const pxSize = size === 'md' ? 32 : 28;
   {items.map((tech) => {
     const iconUrl = getSkillIconUrl(skillIconMap, tech);
     return iconUrl ? (
-      <div class="group relative inline-flex items-center justify-center" title={tech}>
+      <div class="group/tech relative inline-flex items-center justify-center" title={tech}>
         <img
           src={iconUrl}
           alt={tech}
@@ -32,9 +32,9 @@ const pxSize = size === 'md' ? 32 : 28;
           height={pxSize}
           decoding="async"
           loading="lazy"
-          class={`${imgSizeClass} object-contain transition-transform duration-200 group-hover:scale-115`}
+          class={`${imgSizeClass} object-contain transition-transform duration-200 group-hover/tech:scale-115`}
         />
-        <span class="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold font-hero-sans whitespace-nowrap shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-20">
+        <span class="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[11px] font-bold font-hero-sans whitespace-nowrap shadow-lg opacity-0 group-hover/tech:opacity-100 transition-opacity duration-150 z-20">
           {tech}
         </span>
       </div>

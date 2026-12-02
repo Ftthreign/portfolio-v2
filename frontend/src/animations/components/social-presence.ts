@@ -24,17 +24,24 @@ export function initSocialPresence(): (() => void) | undefined {
       popover.style.setProperty('--shift', '0px');
       popover.dataset.placement = 'top';
 
-      // Measure in hidden-opacity visible layout frame
       const triggerRect = trigger.getBoundingClientRect();
-      const popRect = popover.getBoundingClientRect();
+      const centerX = triggerRect.left + triggerRect.width / 2;
+      popover.style.left = `${Math.round(centerX)}px`;
+      popover.style.top = '0px';
+      popover.style.bottom = 'auto';
 
+      const popRect = popover.getBoundingClientRect();
       const spaceAbove = triggerRect.top - VIEWPORT_GUTTER;
       const spaceBelow = window.innerHeight - triggerRect.bottom - VIEWPORT_GUTTER;
 
       if (popRect.height > spaceAbove && spaceBelow > spaceAbove) {
         popover.dataset.placement = 'bottom';
+        popover.style.top = `${Math.round(triggerRect.bottom)}px`;
+        popover.style.bottom = 'auto';
       } else {
         popover.dataset.placement = 'top';
+        popover.style.top = `${Math.round(triggerRect.top - popRect.height)}px`;
+        popover.style.bottom = 'auto';
       }
 
       let shift = 0;
@@ -50,6 +57,9 @@ export function initSocialPresence(): (() => void) | undefined {
       window.clearTimeout(closeTimer);
       if (isOpen) return;
       isOpen = true;
+      if (popover.parentElement !== document.body) {
+        document.body.appendChild(popover);
+      }
       popover.classList.remove('hidden');
       clampToViewport();
       requestAnimationFrame(() => {
@@ -66,6 +76,9 @@ export function initSocialPresence(): (() => void) | undefined {
       isOpen = false;
       popover.removeAttribute('data-open');
       popover.classList.add('hidden');
+      if (popover.parentElement === document.body && item.isConnected) {
+        item.appendChild(popover);
+      }
     };
 
     const onPointerEnter = (e: PointerEvent) => {
@@ -99,6 +112,8 @@ export function initSocialPresence(): (() => void) | undefined {
 
     item.addEventListener('pointerenter', onPointerEnter);
     item.addEventListener('pointerleave', onPointerLeave);
+    popover.addEventListener('pointerenter', onPointerEnter);
+    popover.addEventListener('pointerleave', onPointerLeave);
     trigger.addEventListener('focusin', onFocusIn);
     trigger.addEventListener('focusout', onFocusOut);
     trigger.addEventListener('keydown', onKeyDown);
@@ -107,8 +122,13 @@ export function initSocialPresence(): (() => void) | undefined {
       window.clearTimeout(openTimer);
       window.clearTimeout(closeTimer);
       delete item.dataset.presenceBound;
+      if (popover.parentElement === document.body) {
+        popover.remove();
+      }
       item.removeEventListener('pointerenter', onPointerEnter);
       item.removeEventListener('pointerleave', onPointerLeave);
+      popover.removeEventListener('pointerenter', onPointerEnter);
+      popover.removeEventListener('pointerleave', onPointerLeave);
       trigger.removeEventListener('focusin', onFocusIn);
       trigger.removeEventListener('focusout', onFocusOut);
       trigger.removeEventListener('keydown', onKeyDown);

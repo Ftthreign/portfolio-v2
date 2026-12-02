@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LocalClock from '../components/LocalClock.astro';
+import SocialPresenceLink from '../components/social/SocialPresenceLink.astro';
 import { fetchProfileSafe, fetchSocialLinks } from '../services/api';
+import { resolveSocialSnapshots } from '../services/socialLive';
 
 const [profileRes, socialLinks] = await Promise.all([
   fetchProfileSafe(),
   fetchSocialLinks(),
 ]);
+const socialSnapshots = await resolveSocialSnapshots(socialLinks);
 const profile = profileRes.data;
 const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
 ---
@@ -30,32 +33,30 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
           </p>
         </div>
 
-        <div class="space-y-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card">
+        <div class="pt-6 border-t border-slate-200/80 dark:border-slate-800/80 space-y-6">
           <div>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-1 font-hero-sans">Direct Email</span>
-            <a href={`mailto:${directEmail}`} class="text-slate-900 dark:text-white font-bold text-lg hover:text-governor-bay-600 dark:hover:text-governor-bay-400 transition-colors font-hero-sans break-all">
+            <span class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest block mb-1">Direct Email</span>
+            <a href={`mailto:${directEmail}`} class="text-slate-900 dark:text-white font-semibold text-base sm:text-lg hover:text-governor-bay-600 dark:hover:text-governor-bay-400 transition-colors font-hero-sans break-all">
               {directEmail}
             </a>
           </div>
 
-          <div>
-            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2 font-hero-sans">Location & Local Time</span>
+          <div class="pt-5 border-t border-slate-200/70 dark:border-slate-800/70">
+            <span class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest block mb-2">Location &amp; Local Time</span>
             <LocalClock location={profile.location || 'Indonesia'} />
           </div>
 
           {socialLinks.length > 0 && (
-            <div>
-              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2 font-hero-sans">Social Profiles</span>
-              <div class="flex flex-wrap gap-2">
+            <div class="pt-5 border-t border-slate-200/70 dark:border-slate-800/70">
+              <span class="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest block mb-2.5">Social Profiles</span>
+              <div class="flex flex-wrap items-center gap-2.5">
                 {socialLinks.map((s) => (
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-governor-bay-50 dark:hover:bg-governor-bay-950/70 hover:text-governor-bay-700 dark:hover:text-governor-bay-300 text-xs font-semibold transition-colors font-hero-sans"
-                  >
-                    {s.platform} ↗
-                  </a>
+                  <SocialPresenceLink
+                    link={s}
+                    snapshot={socialSnapshots.get(s.url)}
+                    variant="pill"
+                    idPrefix="contact-presence"
+                  />
                 ))}
               </div>
             </div>
@@ -64,7 +65,7 @@ const directEmail = profile.email || 'fadhilfattah4393@gmail.com';
       </div>
 
       <!-- Right Form Column -->
-      <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-8 sm:p-12 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card gsap-reveal">
+      <div class="lg:col-span-7 bg-white/90 dark:bg-slate-900/80 p-6 sm:p-10 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 gsap-reveal">
         <h2 class="font-hero-serif italic text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mb-6">Send a Message</h2>
 
         <form id="contact-form" novalidate class="space-y-6">

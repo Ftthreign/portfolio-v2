@@ -5,7 +5,6 @@ import DataStateNotice from './DataStateNotice.astro';
 interface Skill {
   name: string;
   level: number;
-  tag: string;
   iconUrl: string;
   desc: string;
 }
@@ -25,7 +24,6 @@ const skillCategories: SkillCategory[] = apiCategories.map((c) => ({
   skills: (c.skills || []).map((s) => ({
     name: s.name,
     level: s.proficiency || 85,
-    tag: s.tag || (s.proficiency >= 90 ? 'Expert' : s.proficiency >= 80 ? 'Advanced' : 'Proficient'),
     iconUrl: s.icon_url,
     desc: s.description || '',
   })),
@@ -36,7 +34,7 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
 
 <section
   id="skills"
-  class="skills-section max-w-container mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-20 relative select-none overflow-hidden lg:overflow-visible"
+  class="skills-section max-w-container mx-auto px-4 sm:px-6 lg:px-12 py-12 sm:py-20 relative select-none overflow-x-clip lg:overflow-visible"
   aria-label="Skills and Technical Proficiency Showcase"
   role="region"
 >
@@ -87,51 +85,49 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
   ) : (
   <div>
   <div id="variant-orbital" class="skills-variant relative">
-    <nav class="flex items-center justify-start lg:justify-center mb-6 sm:mb-8 overflow-x-auto no-scrollbar pb-1.5 -mx-4 px-4 lg:mx-0 lg:px-0" aria-label="Skill Category Filters">
-      <div class="inline-flex items-center gap-1.5 p-1.5 rounded-full bg-white/60 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-md max-w-full overflow-x-auto no-scrollbar">
+    <!-- Expandable, Scroll-Aware & Orbit-Aware Filter Dock -->
+    <div id="solar-filter-dock" class="sticky top-24 z-30 flex justify-end pointer-events-none mb-3 lg:mb-0 transition-transform duration-300 ease-out">
+      <div id="solar-filter-wrap" class="pointer-events-auto relative inline-block">
         <button
-          data-solar-filter="all"
-          aria-pressed="true"
-          class="solar-filter-btn active-solar-filter whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 bg-governor-bay-600 text-white shadow-md cursor-pointer shrink-0"
+          id="solar-filter-toggle"
           type="button"
-        >All Categories</button>
-        {skillCategories.map((cat) => (
+          aria-expanded="false"
+          aria-controls="solar-filter-menu"
+          class="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 shadow-md hover:border-governor-bay-500/60 text-xs font-semibold font-hero-sans text-slate-800 dark:text-slate-100 transition-all cursor-pointer"
+        >
+          <span id="solar-filter-active-label" class="truncate max-w-[150px] sm:max-w-none">All Categories</span>
+          <svg id="solar-filter-chevron" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <nav
+          id="solar-filter-menu"
+          aria-label="Skill Category Filters"
+          class="hidden absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-2rem)] p-2 rounded-[20px] bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800/80 shadow-xl flex-col gap-1 z-40"
+        >
           <button
-            data-solar-filter={cat.id}
-            aria-pressed="false"
-            class="solar-filter-btn whitespace-nowrap min-h-[44px] px-4 py-2 rounded-full text-xs font-bold font-hero-sans transition-all duration-300 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 cursor-pointer shrink-0 flex items-center gap-1.5"
+            data-solar-filter="all"
+            aria-pressed="true"
+            class="solar-filter-btn active-solar-filter w-full text-left whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold font-hero-sans transition-all duration-200 bg-governor-bay-600 text-white shadow-sm cursor-pointer"
             type="button"
-          >
-            <span>{cat.label}</span>
-          </button>
-        ))}
+          >All Categories</button>
+          {skillCategories.map((cat) => (
+            <button
+              data-solar-filter={cat.id}
+              aria-pressed="false"
+              class="solar-filter-btn w-full text-left whitespace-nowrap min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold font-hero-sans transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 cursor-pointer"
+              type="button"
+            >
+              <span>{cat.label}</span>
+            </button>
+          ))}
+        </nav>
       </div>
-    </nav>
+    </div>
 
-    <!-- Canvas Container (Responsive Height: 460px on Mobile, 580px Tablet, 800px Desktop) -->
-    <div class="relative w-full h-[460px] sm:h-[580px] lg:h-[800px] flex items-center justify-center overflow-hidden lg:overflow-visible">
-
-      <aside
-        id="solar-side-detail-wrap"
-        class="hidden opacity-0 fixed inset-x-3 bottom-3 sm:bottom-6 sm:inset-x-8 max-w-xl mx-auto lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:bottom-auto lg:left-auto lg:right-4 xl:right-8 lg:w-[42%] lg:max-w-md lg:inset-auto w-full z-40 pointer-events-none"
-        aria-live="polite"
-      >
-        <article id="solar-side-detail" class="pointer-events-auto w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden space-y-4">
-          <!-- Mobile Pull Handle -->
-          <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto -mt-2 mb-2 lg:hidden"></div>
-
-          <div class="flex items-center gap-4 min-w-0">
-              <img id="solar-detail-icon" alt="" width="36" height="36" decoding="async" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
-            <div class="min-w-0">
-              <span id="solar-detail-category" class="block font-mono text-[11px] uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 truncate"></span>
-              <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight truncate"></h3>
-            </div>
-          </div>
-
-          <!-- Description -->
-          <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-hero-sans"></p>
-        </article>
-      </aside>
+    <!-- Canvas Container (Responsive Height: 350px on Mobile, 520px Tablet, 780px Desktop) -->
+    <div class="relative w-full h-[350px] sm:h-[520px] lg:h-[780px] flex items-center justify-center overflow-hidden lg:overflow-visible">
 
       <div
         id="solar-orbit-stage-col"
@@ -184,7 +180,6 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
                       data-icon={planet.iconUrl}
                       data-desc={planet.desc}
                       data-level={planet.level}
-                      data-tag={planet.tag}
                       data-angle={angle}
                       style={`transform: translate(-50%, -50%) rotate(${angle}deg) translateY(var(--orbit-r)) rotate(-${angle}deg);`}
                       role="button"
@@ -213,6 +208,24 @@ const hasSkillData = !skillsRes.error && skillCategories.length > 0;
         })}
       </div>
     </div><!-- end canvas -->
+
+    <aside
+      id="solar-side-detail-wrap"
+      class="hidden opacity-0 relative mt-3 mb-2 w-full max-w-xl mx-auto lg:my-0 lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:right-4 xl:right-8 lg:w-[42%] lg:max-w-md z-40 pointer-events-none"
+      aria-live="polite"
+    >
+      <article id="solar-side-detail" class="pointer-events-auto w-full bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-8 shadow-md relative overflow-hidden space-y-3 sm:space-y-4">
+        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+          <img id="solar-detail-icon" alt="" width="36" height="36" decoding="async" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
+          <div class="min-w-0">
+            <span id="solar-detail-category" class="block font-mono text-[11px] uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 truncate"></span>
+            <h3 id="solar-detail-name" class="font-hero-serif italic font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white leading-tight truncate"></h3>
+          </div>
+        </div>
+
+        <p id="solar-detail-desc" class="text-slate-600 dark:text-slate-300 text-sm sm:text-[15px] leading-relaxed font-hero-sans"></p>
+      </article>
+    </aside>
   </div>
 
   <div id="variant-grid" class="skills-variant hidden relative z-10 transition-all duration-300">

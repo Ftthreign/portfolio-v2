@@ -1,15 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DataStateNotice from '../components/DataStateNotice.astro';
-import { fetchProfileSafe, fetchExperiencesSafe } from '../services/api';
+import TechStackIcons from '../components/TechStackIcons.astro';
+import { fetchProfileSafe, fetchExperiencesSafe, fetchSkillsSafe } from '../services/api';
+import { buildSkillIconMap } from '../utils/skillIcons';
 
-const [profileRes, experiencesRes] = await Promise.all([
+const [profileRes, experiencesRes, skillsRes] = await Promise.all([
   fetchProfileSafe(),
   fetchExperiencesSafe(),
+  fetchSkillsSafe(),
 ]);
 
 const profile = profileRes.data;
 const experiences = experiencesRes.data;
+const skillIconMap = buildSkillIconMap(skillsRes.data || []);
 
 function formatPeriod(startDateStr: string, endDateStr?: string | null): string {
   if (!startDateStr) return 'Present';
@@ -30,7 +34,6 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
 >
   <section class="max-w-container mx-auto px-6 lg:px-12 pt-12 pb-24">
     <div class="max-w-4xl mx-auto">
-      <!-- Header -->
       <div class="text-center max-w-xl mx-auto mb-16 gsap-reveal">
         <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-mono">
           Career History
@@ -43,8 +46,7 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
         </p>
       </div>
 
-      <!-- Experience Timeline -->
-      <div class="space-y-6 gsap-stagger-parent">
+      <div class="relative gsap-stagger-parent">
         {experiencesRes.error ? (
           <DataStateNotice
             variant="error"
@@ -57,9 +59,25 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
             title="No Career Entries Yet"
             description="Work experience entries will appear here once published."
           />
-        ) : experiences.map((exp, idx) => (
-          <article class="gsap-stagger-child bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-governor-bay-500/40 transition-all duration-300 group">
-            <div class="md:w-5/12 flex items-start gap-4">
+        ) : (
+          <div class="relative pl-8 sm:pl-10 space-y-6">
+            <div
+              class="absolute left-3 top-9 bottom-9 w-px bg-slate-200 dark:bg-slate-800"
+              aria-hidden="true"
+            ></div>
+            {experiences.map((exp, idx) => {
+              const isCurrent = !exp.end_date;
+              return (
+                <article class="gsap-stagger-child relative bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-card flex flex-col md:flex-row md:items-start justify-between gap-6 hover:border-governor-bay-500/40 transition-all duration-300 group">
+                  <span
+                    aria-hidden="true"
+                    class={`absolute -left-[26px] sm:-left-[34px] top-8 w-3 h-3 rounded-full transition-colors ${
+                      isCurrent
+                        ? 'bg-governor-bay-600 dark:bg-governor-bay-400 ring-4 ring-governor-bay-500/20'
+                        : 'bg-white dark:bg-slate-950 border-2 border-slate-300 dark:border-slate-700 group-hover:border-governor-bay-500'
+                    }`}
+                  ></span>
+                  <div class="md:w-5/12 flex items-start gap-4">
               {exp.logo_url && (
                 <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 p-2.5 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                   <img src={exp.logo_url} alt={exp.company} width="24" height="24" decoding="async" class="w-6 h-6 object-contain" />
@@ -121,17 +139,16 @@ function formatPeriod(startDateStr: string, endDateStr?: string | null): string 
                 </div>
               )}
               {exp.tech_stack && exp.tech_stack.length > 0 && (
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                  {exp.tech_stack.map((tech) => (
-                    <span class="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">
-                      {tech}
-                    </span>
-                  ))}
+                <div class="pt-1">
+                  <TechStackIcons techStack={exp.tech_stack} skillIconMap={skillIconMap} size="sm" />
                 </div>
               )}
             </div>
           </article>
-        ))}
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <!-- Next Step CTA -->

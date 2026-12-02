@@ -159,41 +159,54 @@ const nextProject = hasMultipleProjects && projects.length > 2
         />
       </div>
 
-      {project.images && project.images.length > 0 && (
-        <section aria-labelledby="project-gallery-heading" class="space-y-6 gsap-reveal pt-4">
-          <div class="space-y-1.5 max-w-3xl mx-auto">
-            <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
-              Visual Showcase
-            </span>
-            <h2 id="project-gallery-heading" class="font-hero-serif italic text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              Project Gallery<span class="text-governor-bay-500 not-italic">.</span>
-            </h2>
-          </div>
+      {project.images && project.images.length > 0 && (() => {
+        const isMobileProject = /mobile|android|ios|flutter|react\s*native/i.test(project.category || '');
+        const gridClass = isMobileProject
+          ? 'grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6'
+          : 'grid grid-cols-1 md:grid-cols-2 gap-6';
+        const imgClass = isMobileProject
+          ? 'w-auto max-h-[520px] max-w-full rounded-xl object-contain mx-auto'
+          : 'w-full max-h-[420px] rounded-xl object-contain mx-auto';
+        const imgSizes = isMobileProject
+          ? '(max-width: 639px) 46vw, 320px'
+          : '(max-width: 767px) 94vw, 480px';
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {project.images.map((img) => (
-              <figure class="rounded-3xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-                <div class="aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <img
-                    src={optimizeCoverUrl(img.image_url, 960)}
-                    srcset={buildCoverSrcSet(img.image_url, [640, 960])}
-                    sizes="(max-width: 767px) 94vw, 480px"
-                    alt={img.caption || project.title}
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover"
-                  />
-                </div>
-                {img.caption && (
-                  <figcaption class="px-5 py-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hero-sans border-t border-slate-100 dark:border-slate-800">
-                    {img.caption}
-                  </figcaption>
-                )}
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+        return (
+          <section aria-labelledby="project-gallery-heading" class="space-y-6 gsap-reveal pt-4">
+            <div class="space-y-1.5 max-w-3xl mx-auto">
+              <span class="text-xs font-bold uppercase tracking-widest text-governor-bay-600 dark:text-governor-bay-400 font-hero-sans">
+                Visual Showcase
+              </span>
+              <h2 id="project-gallery-heading" class="font-hero-serif italic text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                Project Gallery<span class="text-governor-bay-500 not-italic">.</span>
+              </h2>
+            </div>
+
+            <div class={gridClass}>
+              {project.images.map((img) => (
+                <figure class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 flex flex-col">
+                  <div class="flex-1 bg-slate-100/80 dark:bg-slate-800/50 p-2.5 sm:p-3 flex items-center justify-center overflow-hidden">
+                    <img
+                      src={optimizeCoverUrl(img.image_url, 960)}
+                      srcset={buildCoverSrcSet(img.image_url, [640, 960])}
+                      sizes={imgSizes}
+                      alt={img.caption || project.title}
+                      loading="lazy"
+                      decoding="async"
+                      class={imgClass}
+                    />
+                  </div>
+                  {img.caption && (
+                    <figcaption class="px-4 py-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-hero-sans border-t border-slate-100 dark:border-slate-800">
+                      {img.caption}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
 
     <!-- Prev / Next Project Navigation Controller -->

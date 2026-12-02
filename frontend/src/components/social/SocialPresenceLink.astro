@@ -63,7 +63,7 @@ const customIconUrl = link.icon && /^(https?:\/\/|\/)/i.test(link.icon.trim()) ?
     data-presence-popover
     data-placement="top"
     style="--shift: 0px;"
-    class="social-presence-popover hidden pointer-events-none select-text absolute left-1/2 z-50 w-max transition-all duration-200 motion-reduce:transition-none opacity-0"
+    class="social-presence-popover hidden pointer-events-none select-text fixed z-[140] w-max transition-[opacity,transform] duration-200 motion-reduce:transition-none opacity-0"
   >
     <SocialPreviewCard snapshot={snapshot} />
   </div>
@@ -75,12 +75,10 @@ const customIconUrl = link.icon && /^(https?:\/\/|\/)/i.test(link.icon.trim()) ?
   }
 
   .social-presence-popover[data-placement='top'] {
-    bottom: 100%;
     padding-bottom: 0.65rem;
   }
 
   .social-presence-popover[data-placement='bottom'] {
-    top: 100%;
     padding-top: 0.65rem;
   }
 

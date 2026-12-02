@@ -59,17 +59,25 @@ const articleJsonLd = post
 
     <!-- Header -->
     <header class="max-w-3xl mx-auto space-y-4 mb-12 gsap-reveal font-hero-sans">
-      <div class="flex items-center gap-3">
-        <div class="flex flex-wrap gap-1.5">
-          {post.tags.map((tag) => (
-            <span class="text-xs font-bold px-3.5 py-1 rounded-full bg-governor-bay-50 dark:bg-governor-bay-950/80 text-governor-bay-600 dark:text-governor-bay-300 border border-governor-bay-200/80 dark:border-governor-bay-800/80 font-hero-sans shadow-sm">
-              {tag}
-            </span>
-          ))}
-        </div>
-        <span class="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
+        <span class="tabular-nums text-slate-500 dark:text-slate-400">
           {post.reading_time_minutes} min read
         </span>
+        {post.tags.length > 0 && (
+          <>
+            <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              {post.tags.map((tag, idx) => (
+                <>
+                  {idx > 0 && <span class="text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>}
+                  <span class="uppercase tracking-wider font-semibold text-governor-bay-600 dark:text-governor-bay-400">
+                    #{tag}
+                  </span>
+                </>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       <h1 class="font-hero-serif italic text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight text-balance">

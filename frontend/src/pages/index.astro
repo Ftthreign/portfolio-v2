@@ -5,15 +5,18 @@ import AboutIntro from '../components/AboutIntro.astro';
 import FeaturedProjects from '../components/FeaturedProjects.astro';
 import LatestBlog from '../components/LatestBlog.astro';
 import SkillsSection from '../components/SkillsSection.astro';
-import { fetchProjectsSafe, fetchProfileSafe, fetchBlogPostsSafe, fetchSocialLinks } from '../services/api';
+import { fetchProjectsSafe, fetchProfileSafe, fetchBlogPostsSafe, fetchSocialLinks, fetchSkillsSafe } from '../services/api';
 import { resolveSocialSnapshots } from '../services/socialLive';
+import { buildSkillIconMap } from '../utils/skillIcons';
 
-const [profileRes, projectsRes, blogPostsRes, socialLinks] = await Promise.all([
+const [profileRes, projectsRes, blogPostsRes, socialLinks, skillsRes] = await Promise.all([
   fetchProfileSafe(),
   fetchProjectsSafe(),
   fetchBlogPostsSafe(),
   fetchSocialLinks(),
+  fetchSkillsSafe(),
 ]);
+const skillIconMap = buildSkillIconMap(skillsRes.data || []);
 const socialSnapshots = await resolveSocialSnapshots(socialLinks);
 const profile = profileRes.data;
 const featuredProjects = projectsRes.data.slice(0, 4);
@@ -59,7 +62,7 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-re
 >
   <Hero name={profile.name} tagline={profile.tagline} />
   <AboutIntro socialLinks={socialLinks} socialSnapshots={socialSnapshots} />
-  <FeaturedProjects projects={featuredProjects} error={projectsRes.error} />
+  <FeaturedProjects projects={featuredProjects} error={projectsRes.error} skillIconMap={skillIconMap} />
   <SkillsSection />
   <LatestBlog posts={latestBlogPosts} error={blogPostsRes.error} />
 </BaseLayout>

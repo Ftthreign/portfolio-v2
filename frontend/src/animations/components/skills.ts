@@ -8,6 +8,11 @@ interface SolarDOM {
   viewBtns: NodeListOf<HTMLElement>;
   variantOrbital: HTMLElement | null;
   variantGrid: HTMLElement | null;
+  filterDock: HTMLElement | null;
+  filterToggle: HTMLButtonElement | null;
+  filterMenu: HTMLElement | null;
+  filterActiveLabel: HTMLElement | null;
+  filterChevron: HTMLElement | null;
   filterBtns: NodeListOf<HTMLElement>;
   planets: NodeListOf<HTMLElement>;
   rings: NodeListOf<HTMLElement>;
@@ -139,25 +144,28 @@ export class SkillsOrbitController {
     const categoryLabel = planet.dataset.categoryLabel || "Technology";
     const iconUrl = planet.dataset.icon;
     const desc = planet.dataset.desc || "";
-    const tag = planet.dataset.tag || "Expert";
 
     if (this.dom.sunTitle) this.dom.sunTitle.textContent = name;
-    if (this.dom.sunCount) this.dom.sunCount.textContent = tag;
-
-    const stageContainer = this.dom.stageCol?.parentElement;
-    if (stageContainer) {
-      stageContainer.scrollIntoView({
-        behavior: motionConfig.shouldAnimate({ essential: true })
-          ? "smooth"
-          : "auto",
-        block: "center",
-      });
-    }
 
     this.shiftStageForDetail();
     this.openSideDetail();
     this.highlightActivePlanet(planet);
-    this.populateDetailContent(name, categoryLabel, iconUrl!, tag, desc);
+    this.populateDetailContent(name, categoryLabel, iconUrl!, desc);
+
+    const behavior: ScrollBehavior = motionConfig.shouldAnimate({ essential: true })
+      ? "smooth"
+      : "auto";
+    if (window.innerWidth >= 1024) {
+      this.dom.stageCol?.parentElement?.scrollIntoView({
+        behavior,
+        block: "center",
+      });
+    } else {
+      this.dom.sideDetailWrap?.scrollIntoView({
+        behavior,
+        block: "nearest",
+      });
+    }
   }
 
   public filterCategory(filter: string, filterLabel?: string): void {
@@ -286,6 +294,11 @@ export class SkillsOrbitController {
       viewBtns: document.querySelectorAll<HTMLElement>(".skills-view-btn"),
       variantOrbital: document.getElementById("variant-orbital"),
       variantGrid: document.getElementById("variant-grid"),
+      filterDock: document.getElementById("solar-filter-dock"),
+      filterToggle: document.getElementById("solar-filter-toggle") as HTMLButtonElement | null,
+      filterMenu: document.getElementById("solar-filter-menu"),
+      filterActiveLabel: document.getElementById("solar-filter-active-label"),
+      filterChevron: document.getElementById("solar-filter-chevron"),
       filterBtns: document.querySelectorAll<HTMLElement>(".solar-filter-btn"),
       planets: document.querySelectorAll<HTMLElement>(".solar-planet-node"),
       rings: document.querySelectorAll<HTMLElement>(".solar-orbit-ring"),
@@ -310,6 +323,17 @@ export class SkillsOrbitController {
   private shiftStageForDetail(): void {
     if (this.state.isShifted || !this.dom.stageCol) return;
     this.state.isShifted = true;
+
+    // Orbit-aware filter dock: move to left on desktop so it doesn't collide with side detail card
+    if (this.dom.filterDock) {
+      this.dom.filterDock.classList.remove("justify-end");
+      this.dom.filterDock.classList.add("justify-end", "lg:justify-start");
+    }
+    if (this.dom.filterMenu) {
+      this.dom.filterMenu.classList.remove("right-0");
+      this.dom.filterMenu.classList.add("right-0", "lg:left-0", "lg:right-auto");
+    }
+
     const isDesktop = window.innerWidth >= 1024;
     if (isDesktop) {
       const containerWidth =
@@ -324,18 +348,19 @@ export class SkillsOrbitController {
         ease: EASE_PRESETS.smoothOut,
         force3D: true,
       });
-    } else {
-      this.gsap.to(this.dom.stageCol, {
-        x: 0,
-        y: -35,
-        duration: 0.5,
-        ease: EASE_PRESETS.smoothOut,
-        force3D: true,
-      });
     }
   }
 
   private resetStagePosition(): void {
+    if (this.dom.filterDock) {
+      this.dom.filterDock.classList.remove("lg:justify-start");
+      this.dom.filterDock.classList.add("justify-end");
+    }
+    if (this.dom.filterMenu) {
+      this.dom.filterMenu.classList.remove("lg:left-0", "lg:right-auto");
+      this.dom.filterMenu.classList.add("right-0");
+    }
+
     if (this.dom.stageCol) {
       this.gsap.to(this.dom.stageCol, {
         x: 0,
@@ -361,7 +386,7 @@ export class SkillsOrbitController {
       target,
       isDesktop
         ? { opacity: 0, x: 56, y: 0, scale: 0.95 }
-        : { opacity: 0, x: 0, y: 72, scale: 0.96 },
+        : { opacity: 0, x: 0, y: 24, scale: 0.97 },
       {
         opacity: 1,
         x: 0,
@@ -417,11 +442,10 @@ export class SkillsOrbitController {
     name: string,
     categoryLabel: string,
     iconUrl: string,
-    tag: string,
     desc: string,
   ): void {
     if (this.dom.detailCategory) {
-      this.dom.detailCategory.textContent = `${categoryLabel} · ${tag}`;
+      this.dom.detailCategory.textContent = categoryLabel;
     }
     if (this.dom.detailName) this.dom.detailName.textContent = name;
     if (this.dom.detailIcon) this.dom.detailIcon.src = iconUrl;
@@ -477,6 +501,69 @@ export class SkillsOrbitController {
   }
 
   private bindCategoryFilters(): void {
+    const toggleBtn = this.dom.filterToggle;
+    const menu = this.dom.filterMenu;
+    const chevron = this.dom.filterChevron;
+    const activeLabel = this.dom.filterActiveLabel;
+    let isMenuOpen = false;
+
+    const closeFilterMenu = () => {
+      if (!isMenuOpen || !menu || !toggleBtn) return;
+      isMenuOpen = false;
+      menu.classList.add("hidden");
+      menu.classList.remove("flex");
+      toggleBtn.setAttribute("aria-expanded", "false");
+      chevron?.classList.remove("rotate-180");
+    };
+
+    const openFilterMenu = () => {
+      if (!menu || !toggleBtn) return;
+      isMenuOpen = true;
+      // Auto dropup vs dropdown based on viewport space
+      const rect = toggleBtn.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      if (spaceBelow < 240 && rect.top > spaceBelow) {
+        menu.classList.remove("top-full", "mt-2");
+        menu.classList.add("bottom-full", "mb-2");
+      } else {
+        menu.classList.remove("bottom-full", "mb-2");
+        menu.classList.add("top-full", "mt-2");
+      }
+      menu.classList.remove("hidden");
+      menu.classList.add("flex");
+      toggleBtn.setAttribute("aria-expanded", "true");
+      chevron?.classList.add("rotate-180");
+    };
+
+    if (toggleBtn && menu) {
+      const onToggleClick = (e: Event) => {
+        e.stopPropagation();
+        if (isMenuOpen) closeFilterMenu();
+        else openFilterMenu();
+      };
+      const onOutsideClick = (e: MouseEvent) => {
+        const target = e.target as Node | null;
+        if (isMenuOpen && target && !this.dom.filterDock?.contains(target)) {
+          closeFilterMenu();
+        }
+      };
+      const onEsc = (e: KeyboardEvent) => {
+        if (e.key === "Escape" && isMenuOpen) {
+          closeFilterMenu();
+          toggleBtn.focus();
+        }
+      };
+
+      toggleBtn.addEventListener("click", onToggleClick);
+      document.addEventListener("click", onOutsideClick);
+      document.addEventListener("keydown", onEsc);
+      this.cleanups.push(() => {
+        toggleBtn.removeEventListener("click", onToggleClick);
+        document.removeEventListener("click", onOutsideClick);
+        document.removeEventListener("keydown", onEsc);
+      });
+    }
+
     this.dom.filterBtns.forEach((btn) => {
       const onClick = () => {
         const filter = btn.dataset.solarFilter || "all";
@@ -486,6 +573,7 @@ export class SkillsOrbitController {
           b.classList.remove(
             "bg-governor-bay-600",
             "text-white",
+            "shadow-sm",
             "shadow-md",
             "active-solar-filter",
           );
@@ -503,7 +591,7 @@ export class SkillsOrbitController {
         btn.classList.add(
           "bg-governor-bay-600",
           "text-white",
-          "shadow-md",
+          "shadow-sm",
           "active-solar-filter",
         );
         btn.classList.remove(
@@ -515,7 +603,11 @@ export class SkillsOrbitController {
           "dark:hover:bg-slate-800/60",
         );
 
-        this.filterCategory(filter, btn.textContent || undefined);
+        const labelText = (btn.textContent || "All Categories").trim();
+        if (activeLabel) activeLabel.textContent = labelText;
+
+        this.filterCategory(filter, labelText);
+        closeFilterMenu();
       };
 
       btn.addEventListener("click", onClick);
@@ -559,7 +651,7 @@ export class SkillsOrbitController {
         if (
           target.closest("#solar-side-detail") ||
           target.closest(".solar-planet-node") ||
-          target.closest(".solar-filter-btn")
+          target.closest("#solar-filter-dock")
         ) {
           return;
         }

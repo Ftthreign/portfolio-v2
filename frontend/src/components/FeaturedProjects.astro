@@ -1,14 +1,19 @@
 ---
-import type { Project } from '../services/api';
+import { fetchSkillsSafe, type Project } from '../services/api';
 import DataStateNotice from './DataStateNotice.astro';
+import TechStackIcons from './TechStackIcons.astro';
 import { optimizeCoverUrl, buildCoverSrcSet } from '../utils/image';
+import { buildSkillIconMap } from '../utils/skillIcons';
 
 interface Props {
   projects: Project[];
   error?: string | null;
+  skillIconMap?: Map<string, string>;
 }
 
-const { projects, error = null } = Astro.props;
+const { projects, error = null, skillIconMap: providedSkillIconMap } = Astro.props;
+const skillIconMap =
+  providedSkillIconMap ?? buildSkillIconMap((await fetchSkillsSafe()).data || []);
 ---
 
 <section class="featured-projects-section max-w-container mx-auto px-6 lg:px-12 py-20 relative select-none">
@@ -99,13 +104,7 @@ const { projects, error = null } = Astro.props;
             </div>
 
             <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
-              <div class="flex flex-wrap gap-1.5">
-                {project.tech_stack.slice(0, isWide ? 5 : 3).map((tech) => (
-                  <span class="text-[11px] font-medium px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-hero-sans border border-slate-200/60 dark:border-slate-700/60">
-                    {tech}
-                  </span>
-                ))}
-              </div>
+              <TechStackIcons techStack={project.tech_stack} skillIconMap={skillIconMap} limit={isWide ? 6 : 4} size="sm" />
 
               <a
                 href={`/projects/${project.slug}`}
