@@ -7,8 +7,11 @@ import (
 )
 
 type UserRepository interface {
+	CountUsers(ctx context.Context) (int, error)
+	GetUserByID(ctx context.Context, id uuid.UUID) (*User, error)
 	GetUserByEmail(ctx context.Context, email string) (*User, error)
 	CreateUser(ctx context.Context, email, passwordHash string) (*User, error)
+	UpdateUserPassword(ctx context.Context, id uuid.UUID, passwordHash string) error
 }
 
 type ProfileRepository interface {

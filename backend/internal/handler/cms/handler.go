@@ -1,12 +1,14 @@
 package cms
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
 
 	"portfolio/backend/internal/domain"
+	"portfolio/backend/internal/middleware"
 	"portfolio/backend/internal/pkg/httphelper"
 	"portfolio/backend/internal/service"
 
@@ -138,6 +140,75 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1,
 	})
 	http.Redirect(w, r, h.resolveCMSOriginRedirect(r, "/cms/login"), http.StatusSeeOther)
+}
+
+// ChangePassword updates the authenticated admin's password after verifying current_password and strength rules.
+func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
+	claims, ok := r.Context().Value(middleware.UserContextKey).(*service.Claims)
+	if !ok || claims == nil {
+		httphelper.Unauthorized(w, "Unauthorized")
+		return
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+	var currentPassword, newPassword string
+	if strings.Contains(r.Header.Get("Content-Type"), "application/json") {
+		var payload struct {
+			CurrentPassword string `json:"current_password"`
+			NewPassword     string `json:"new_password"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			httphelper.BadRequest(w, "Invalid JSON payload")
+			return
+		}
+		currentPassword = payload.CurrentPassword
+		newPassword = payload.NewPassword
+	} else {
+		if err := r.ParseForm(); err != nil {
+			httphelper.BadRequest(w, "Bad request")
+			return
+		}
+		currentPassword = r.FormValue("current_password")
+		newPassword = r.FormValue("new_password")
+	}
+
+	user, err := h.repo.GetUserByID(r.Context(), claims.UserID)
+	if err != nil || user == nil || !h.authService.CheckPasswordHash(currentPassword, user.PasswordHash) {
+		httphelper.Unauthorized(w, "Current password is incorrect")
+		return
+	}
+
+	if err := h.authService.ValidatePasswordStrength(newPassword); err != nil {
+		httphelper.BadRequest(w, err.Error())
+		return
+	}
+
+	newHash, err := h.authService.HashPassword(newPassword)
+	if err != nil {
+		httphelper.InternalError(w, err, "Failed to hash new password")
+		return
+	}
+
+	if err := h.repo.UpdateUserPassword(r.Context(), user.ID, newHash); err != nil {
+		httphelper.InternalError(w, err, "Failed to update password")
+		return
+	}
+
+	if token, err := h.authService.GenerateToken(user.ID, user.Email); err == nil {
+		http.SetCookie(w, &http.Cookie{
+			Name:     "admin_token",
+			Value:    token,
+			Path:     "/",
+			HttpOnly: true,
+			Secure:   h.isProduction,
+			SameSite: http.SameSiteLaxMode,
+			MaxAge:   86400 * 3,
+		})
+	}
+
+	httphelper.RenderJSON(w, http.StatusOK, map[string]string{
+		"message": "Admin password updated successfully",
+	})
 }
 
 func (h *Handler) SaveProject(w http.ResponseWriter, r *http.Request) {

@@ -80,7 +80,11 @@ func CSRFMiddleware(isProduction bool, allowedOrigins []string, defaultFrontendU
 			}
 
 			cleanPath := strings.TrimRight(r.URL.Path, "/")
-			if strings.HasPrefix(cleanPath, "/cms") && cleanPath != "/cms/login" {
+			isCMSMutation := strings.HasPrefix(cleanPath, "/cms")
+			isCookieAdminAPI := strings.HasPrefix(cleanPath, "/api/v1/admin") &&
+				!strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ")
+
+			if isCMSMutation || isCookieAdminAPI {
 				var clientOrigin string
 				if origin := r.Header.Get("Origin"); origin != "" {
 					clientOrigin = origin
@@ -92,6 +96,17 @@ func CSRFMiddleware(isProduction bool, allowedOrigins []string, defaultFrontendU
 
 				isTrusted := isOriginTrusted(clientOrigin, allowedOrigins)
 
+				// Astro's cross-origin login form posts directly without Go's template CSRF field:
+				// enforce trusted Origin/Referer in production to mitigate Login CSRF.
+				if cleanPath == "/cms/login" {
+					if !isProduction || isTrusted {
+						next.ServeHTTP(w, r)
+						return
+					}
+					http.Error(w, "Forbidden: Untrusted login origin", http.StatusForbidden)
+					return
+				}
+
 				clientToken := r.Header.Get(CSRFHeaderName)
 				if clientToken == "" {
 					clientToken = r.FormValue(CSRFFormField)
@@ -101,6 +116,13 @@ func CSRFMiddleware(isProduction bool, allowedOrigins []string, defaultFrontendU
 
 				if (!isProduction && isTrusted) || tokenMatches {
 					next.ServeHTTP(w, r)
+					return
+				}
+
+				if isCookieAdminAPI {
+					w.Header().Set("Content-Type", "application/json")
+					w.WriteHeader(http.StatusForbidden)
+					_, _ = w.Write([]byte(`{"error":"forbidden: invalid or missing CSRF token"}`))
 					return
 				}
 

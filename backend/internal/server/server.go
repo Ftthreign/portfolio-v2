@@ -41,17 +41,35 @@ func New(cfg *config.Config) (*Server, error) {
 		slog.Warn("Database connection failed", "error", err)
 	}
 
-	if cfg.AutoMigrate && db != nil && db.Pool != nil {
-		db.RunMigrations()
+	if cfg.AutoMigrate {
+		if cfg.MigrationDatabaseURL != "" && cfg.MigrationDatabaseURL != cfg.DatabaseURL {
+			migDB, migErr := postgres.NewDB(cfg.MigrationDatabaseURL, 2, 1)
+			if migErr != nil {
+				slog.Warn("Migration database connection failed", "error", migErr)
+			} else if migDB != nil && migDB.Pool != nil {
+				migDB.RunMigrations()
+				migDB.Pool.Close()
+			}
+		} else if db != nil && db.Pool != nil {
+			db.RunMigrations()
+		}
 	}
+
+	authService := service.NewAuthService(cfg.JWTSecret)
 
 	if cfg.AutoSeed && db != nil && db.Pool != nil {
 		seedCtx, seedCancel := context.WithTimeout(context.Background(), 30*time.Second)
 		db.RunSeeds(seedCtx)
+		db.EnsureInitialAdmin(
+			seedCtx,
+			authService.HashPassword,
+			authService.ValidatePasswordStrength,
+			cfg.AdminEmail,
+			cfg.AdminPassword,
+			cfg.Environment == "production",
+		)
 		seedCancel()
 	}
-
-	authService := service.NewAuthService(cfg.JWTSecret)
 	r2Service, err := service.NewR2StorageService(cfg.R2)
 	if err != nil {
 		slog.Warn("R2 Storage Service initialization error", "error", err)
@@ -224,6 +242,7 @@ func New(cfg *config.Config) (*Server, error) {
 			admin.Get("/messages", apiHandler.GetContactMessages)
 			admin.Put("/messages/{id}/read", apiHandler.MarkMessageAsRead)
 			admin.Delete("/messages/{id}", apiHandler.DeleteContactMessage)
+			admin.Post("/account/password", cmsHandler.ChangePassword)
 		})
 	})
 
@@ -249,6 +268,7 @@ func New(cfg *config.Config) (*Server, error) {
 			r.Post("/blog/save", cmsHandler.SaveBlog)
 			r.Post("/blog/delete", cmsHandler.DeleteBlog)
 			r.Get("/messages", cmsHandler.Messages)
+			r.Post("/account/password", cmsHandler.ChangePassword)
 		})
 	})
 

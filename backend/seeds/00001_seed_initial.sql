@@ -1,7 +1,5 @@
--- Seed Default Admin User (Password: admin123)
-INSERT INTO users (email, password_hash)
-VALUES ('admin@example.com', '$2a$10$BV.3WAFEKBifEuN3qUsSTenKbJQGhfVVyx4TRo4PgfTq6RHev9KwS')
-ON CONFLICT (email) DO NOTHING;
+-- Note: Initial admin user is now seeded conditionally in Go (EnsureInitialAdmin)
+-- only when the users table is empty, preventing hardcoded default credentials in production.
 
 -- Seed Profile Singleton for Fadhil Abdul Fattah
 INSERT INTO profile (id, name, tagline, bio, email, location, updated_at)
@@ -10,7 +8,7 @@ VALUES (
     'Fadhil Abdul Fattah',
     'Product Designer & Fullstack Engineer',
     'Passionate about creating intuitive digital experiences that connect users with value.',
-    'fadhil@example.com',
+    'fadhilfattah4393@gmail.com',
     'Indonesia / Remote',
     NOW()
 )

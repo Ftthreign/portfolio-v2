@@ -11,14 +11,17 @@ import (
 const DefaultInsecureJWTSecret = "super-secret-jwt-key-change-in-production-123456789"
 
 type Config struct {
-	Environment    string
-	Port           string
-	DatabaseURL    string
-	JWTSecret      string
+	Environment          string
+	Port                 string
+	DatabaseURL          string
+	MigrationDatabaseURL string
+	JWTSecret            string
 	DBMaxConns     int
 	DBMinConns     int
 	AutoMigrate    bool
 	AutoSeed       bool
+	AdminEmail     string
+	AdminPassword  string
 	FrontendURL    string
 	AllowedOrigins []string
 	R2             R2Config
@@ -142,14 +145,17 @@ func Load() *Config {
 	env := getEnv("ENVIRONMENT", "development")
 
 	return &Config{
-		Environment:    env,
-		Port:           getEnv("PORT", "8080"),
-		DatabaseURL:    buildDatabaseURL(),
-		JWTSecret:      getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
+		Environment:          env,
+		Port:                 getEnv("PORT", "8080"),
+		DatabaseURL:          buildDatabaseURL(),
+		MigrationDatabaseURL: strings.TrimSpace(os.Getenv("MIGRATION_DATABASE_URL")),
+		JWTSecret:            getEnv("JWT_SECRET", DefaultInsecureJWTSecret),
 		DBMaxConns:     getEnvInt("DB_MAX_CONNS", 25),
 		DBMinConns:     getEnvInt("DB_MIN_CONNS", 5),
 		AutoMigrate:    getEnvBool("AUTO_MIGRATE", true),
 		AutoSeed:       getEnvBool("AUTO_SEED", true),
+		AdminEmail:     strings.TrimSpace(os.Getenv("ADMIN_EMAIL")),
+		AdminPassword:  os.Getenv("ADMIN_PASSWORD"),
 		FrontendURL:    resolveFrontendURL(env),
 		AllowedOrigins: resolveAllowedOrigins(env),
 		R2: R2Config{
