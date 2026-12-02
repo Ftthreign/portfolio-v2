@@ -54,20 +54,23 @@ func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	head := make([]byte, 512)
-	n, err := file.Read(head)
-	if err != nil && err != io.EOF {
+	fileBytes, err := io.ReadAll(io.LimitReader(file, maxUploadBytes+1))
+	if err != nil {
 		httphelper.BadRequest(w, "Unable to read uploaded file")
 		return
 	}
-	mimeType := http.DetectContentType(head[:n])
+	if int64(len(fileBytes)) > maxUploadBytes {
+		httphelper.BadRequest(w, "File too large (max 5MB)")
+		return
+	}
+
+	mimeType := http.DetectContentType(fileBytes)
 	if _, allowed := allowedImageMIMEs[mimeType]; !allowed {
 		httphelper.BadRequest(w, "Unsupported image format. Allowed: JPEG, PNG, WebP, GIF")
 		return
 	}
 
-	reader := io.MultiReader(bytes.NewReader(head[:n]), file)
-	key, fileURL, err := h.r2.UploadFile(r.Context(), reader, header.Filename, mimeType)
+	key, fileURL, err := h.r2.UploadFile(r.Context(), bytes.NewReader(fileBytes), header.Filename, mimeType)
 	if err != nil {
 		httphelper.InternalError(w, err, "Failed to upload image to storage")
 		return

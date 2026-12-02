@@ -286,6 +286,12 @@ export async function request<T = unknown>(
   }
 }
 
+function serializeBody(data: unknown): BodyInit | undefined {
+  if (data === undefined) return undefined;
+  if (typeof FormData !== "undefined" && data instanceof FormData) return data;
+  return JSON.stringify(data);
+}
+
 export const http = {
   get<T = unknown>(endpoint: string, options?: RequestOptions): Promise<T> {
     return request<T>(endpoint, { ...options, method: "GET" });
@@ -299,7 +305,7 @@ export const http = {
     return request<T>(endpoint, {
       ...options,
       method: "POST",
-      body: data !== undefined ? JSON.stringify(data) : undefined,
+      body: serializeBody(data),
     });
   },
 
@@ -311,7 +317,7 @@ export const http = {
     return request<T>(endpoint, {
       ...options,
       method: "PUT",
-      body: data !== undefined ? JSON.stringify(data) : undefined,
+      body: serializeBody(data),
     });
   },
 
@@ -323,7 +329,7 @@ export const http = {
     return request<T>(endpoint, {
       ...options,
       method: "PATCH",
-      body: data !== undefined ? JSON.stringify(data) : undefined,
+      body: serializeBody(data),
     });
   },
 

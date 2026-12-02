@@ -44,6 +44,8 @@ func NewR2StorageService(cfg config.R2Config) (*R2StorageService, error) {
 		awsconfig.WithEndpointResolverWithOptions(r2Resolver),
 		awsconfig.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(cfg.AccessKeyID, cfg.SecretAccessKey, "")),
 		awsconfig.WithRegion("auto"),
+		awsconfig.WithRequestChecksumCalculation(aws.RequestChecksumCalculationWhenRequired),
+		awsconfig.WithResponseChecksumValidation(aws.ResponseChecksumValidationWhenRequired),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load R2 AWS config: %w", err)
@@ -58,7 +60,6 @@ func NewR2StorageService(cfg config.R2Config) (*R2StorageService, error) {
 	}, nil
 }
 
-// IsConfigured reports whether Cloudflare R2 credentials and bucket settings are active.
 func (s *R2StorageService) IsConfigured() bool {
 	return s != nil && s.client != nil
 }

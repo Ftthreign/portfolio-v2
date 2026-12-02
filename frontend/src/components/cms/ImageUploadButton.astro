@@ -7,7 +7,7 @@ interface Props {
 const { targetInputId, label = 'Upload to R2' } = Astro.props;
 ---
 
-<div class="inline-flex items-center gap-2 shrink-0" data-r2-upload-wrap>
+<div class="relative inline-flex items-center shrink-0" data-r2-upload-wrap>
   <input
     type="file"
     accept="image/jpeg,image/png,image/webp,image/gif"
@@ -22,7 +22,11 @@ const { targetInputId, label = 'Upload to R2' } = Astro.props;
   >
     {label}
   </button>
-  <span data-upload-status class="text-xs font-sans text-rose-600 dark:text-rose-400 hidden"></span>
+  <span
+    data-upload-status
+    role="alert"
+    class="hidden absolute top-full right-0 mt-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/95 border border-rose-200 dark:border-rose-800 text-[11px] font-medium font-sans text-rose-600 dark:text-rose-400 shadow-sm whitespace-nowrap z-20"
+  ></span>
 </div>
 
 <script>
@@ -63,7 +67,9 @@ const { targetInputId, label = 'Upload to R2' } = Astro.props;
         try {
           const res = await uploadAdminImage(file);
           const targetId = fileInput.dataset.targetInput;
-          const targetInput = targetId ? (document.getElementById(targetId) as HTMLInputElement | null) : null;
+          const targetInput = targetId
+            ? (document.getElementById(targetId) as HTMLInputElement | HTMLTextAreaElement | null)
+            : null;
           if (targetInput && res?.url) {
             targetInput.value = res.url;
             targetInput.dispatchEvent(new Event('input', { bubbles: true }));
