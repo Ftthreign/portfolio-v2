@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -156,8 +157,16 @@ func (h *Handler) GetProjects(w http.ResponseWriter, r *http.Request) {
 	httphelper.RenderPaginated(w, r, projects, total, page, limit)
 }
 
-func (h *Handler) GetProjectBySlug(w http.ResponseWriter, r *http.Request) {
+func unescapeSlugParam(r *http.Request) string {
 	slug := chi.URLParam(r, "slug")
+	if unescaped, err := url.PathUnescape(slug); err == nil {
+		return unescaped
+	}
+	return slug
+}
+
+func (h *Handler) GetProjectBySlug(w http.ResponseWriter, r *http.Request) {
+	slug := unescapeSlugParam(r)
 	project, err := h.repo.GetProjectBySlug(r.Context(), slug)
 	if err != nil || project == nil {
 		httphelper.NotFound(w, "project not found")
@@ -177,7 +186,7 @@ func (h *Handler) GetBlogPosts(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetBlogPostBySlug(w http.ResponseWriter, r *http.Request) {
-	slug := chi.URLParam(r, "slug")
+	slug := unescapeSlugParam(r)
 	post, err := h.repo.GetBlogPostBySlug(r.Context(), slug)
 	if err != nil || post == nil {
 		httphelper.NotFound(w, "blog post not found")

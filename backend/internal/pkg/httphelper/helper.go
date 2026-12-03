@@ -3,8 +3,11 @@ package httphelper
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
 	"strings"
 )
+
+var nonAlnumSlugRe = regexp.MustCompile(`[^a-z0-9]+`)
 
 func ParseJSON(w http.ResponseWriter, r *http.Request, v interface{}) error {
 	return ParseJSONWithLimit(w, r, v, 1048576) 
@@ -22,9 +25,9 @@ func RenderJSON(w http.ResponseWriter, status int, v interface{}) {
 }
 
 func Slugify(text string) string {
-	slug := strings.ToLower(text)
-	slug = strings.ReplaceAll(slug, " ", "-")
-	return slug
+	slug := strings.ToLower(strings.TrimSpace(text))
+	slug = nonAlnumSlugRe.ReplaceAllString(slug, "-")
+	return strings.Trim(slug, "-")
 }
 
 func SplitComma(input string) []string {
