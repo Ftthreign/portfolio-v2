@@ -4,7 +4,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import DataStateNotice from '../../components/DataStateNotice.astro';
 import TechStackIcons from '../../components/TechStackIcons.astro';
 import { fetchProjectsSafe, fetchProjectBySlugSafe, fetchSkillsSafe } from '../../services/api';
-import { sanitizeHtml } from '../../utils/security';
+import { renderSafeMarkdown } from '../../utils/markdown';
 import { optimizeCoverUrl, buildCoverSrcSet } from '../../utils/image';
 import { buildSkillIconMap } from '../../utils/skillIcons';
 
@@ -21,7 +21,7 @@ if (!projectRes.error && !projectRes.data) {
 
 const project = projectRes.data;
 const projects = projectsRes.data;
-const safeDescription = project ? sanitizeHtml(project.full_description) : '';
+const safeDescription = project ? renderSafeMarkdown(project.full_description) : '';
 const skillIconMap = buildSkillIconMap(skillsRes.data || []);
 
 const currentIndex = project ? projects.findIndex((p) => p.slug === project.slug) : -1;
@@ -216,7 +216,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
         </div>
 
         <div
-          class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-base sm:text-lg leading-relaxed font-hero-sans font-normal space-y-6 [&>p]:leading-relaxed [&>h3]:font-hero-serif [&>h3]:italic [&>h3]:text-2xl [&>h3]:font-bold [&>h3]:text-slate-900 dark:[&>h3]:text-white [&>h3]:mt-8 [&>h3]:mb-4"
+          class="editorial-prose max-w-none text-base sm:text-lg font-hero-sans font-normal"
           set:html={safeDescription}
         />
       </div>
