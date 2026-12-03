@@ -230,14 +230,21 @@ const skillCategories = skillsRes.data || [];
       });
     });
 
+    const normalizeDateForApi = (raw: string): string => {
+      const val = raw.trim();
+      if (!val) return '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(val) ? `${val}T00:00:00Z` : val;
+    };
+
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = idInput?.value.trim() || '';
+      const rawEnd = endInput?.value.trim() || '';
       const payload: Partial<Experience> = {
         company: companyInput?.value.trim() || '',
         role: roleInput?.value.trim() || '',
-        start_date: startInput?.value.trim() || '',
-        end_date: endInput?.value.trim() ? endInput.value.trim() : null,
+        start_date: normalizeDateForApi(startInput?.value || ''),
+        end_date: rawEnd ? normalizeDateForApi(rawEnd) : null,
         order_index: Number(orderInput?.value || 0),
         description: descInput?.value.trim() || '',
         tech_stack: stackPicker.getSelected(),
