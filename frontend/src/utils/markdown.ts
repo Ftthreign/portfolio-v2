@@ -14,5 +14,8 @@ export function renderSafeMarkdown(raw: string): string {
   if (!trimmed) return "";
 
   const html = marked.parse(trimmed, { async: false });
-  return sanitizeHtml(typeof html === "string" ? html : "");
+  const safeHtml = sanitizeHtml(typeof html === "string" ? html : "");
+  return safeHtml.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
+    return `<div class="editorial-table-wrap">${tableHtml}</div>`;
+  });
 }

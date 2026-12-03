@@ -48,8 +48,8 @@ const SANITIZE_OPTIONS: sanitize.IOptions = {
     h2: ["id", "class"],
     h3: ["id", "class"],
     h4: ["id", "class"],
-    th: ["colspan", "rowspan", "scope", "class"],
-    td: ["colspan", "rowspan", "class"],
+    th: ["colspan", "rowspan", "scope", "align", "class"],
+    td: ["colspan", "rowspan", "align", "class"],
   },
   allowedSchemes: ["http", "https", "mailto"],
   allowedSchemesByTag: {
