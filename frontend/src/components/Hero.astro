@@ -58,10 +58,24 @@ const {
 
   let cleanupHero: (() => void) | undefined;
   let cleanupAscii: (() => void) | undefined;
+  let idleHandle: number | undefined;
+  let timerHandle: number | undefined;
   let hasRunHero = false;
+
+  const cancelScheduledBackdrop = () => {
+    if (idleHandle !== undefined && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(idleHandle);
+      idleHandle = undefined;
+    }
+    if (timerHandle !== undefined) {
+      globalThis.clearTimeout(timerHandle);
+      timerHandle = undefined;
+    }
+  };
 
   const cleanup = () => {
     hasRunHero = false;
+    cancelScheduledBackdrop();
     if (cleanupHero) {
       cleanupHero();
       cleanupHero = undefined;
@@ -73,14 +87,17 @@ const {
   };
 
   const loadAsciiBackdrop = async () => {
-    if (!hasRunHero || !document.getElementById('hero-ascii-canvas')) return;
-    if (window.innerWidth < 768) return;
+    if (!hasRunHero || cleanupAscii || !document.getElementById('hero-ascii-canvas')) return;
     const conn = (navigator as { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
 
-    const { initHeroAsciiBackdrop } = await import('../animations/webgl/init-hero-ascii');
-    if (hasRunHero && document.getElementById('hero-ascii-canvas')) {
-      cleanupAscii = initHeroAsciiBackdrop();
+    try {
+      const { initHeroAsciiBackdrop } = await import('../animations/webgl/init-hero-ascii');
+      if (hasRunHero && !cleanupAscii && document.getElementById('hero-ascii-canvas')) {
+        cleanupAscii = initHeroAsciiBackdrop();
+      }
+    } catch {
+      // Non-critical decorative backdrop; fail silently if chunk cannot be loaded
     }
   };
 
@@ -91,19 +108,17 @@ const {
       cleanupHero = initHeroInteractiveAnimations();
     });
 
-    if (window.innerWidth < 768) return;
-
-    const scheduleBackdrop = () => {
-      if (typeof window.requestIdleCallback === 'function') {
-        window.requestIdleCallback(() => void loadAsciiBackdrop(), { timeout: 1200 });
-      } else {
-        globalThis.setTimeout(() => void loadAsciiBackdrop(), 250);
-      }
-    };
-    if (document.readyState === 'complete') {
-      scheduleBackdrop();
+    cancelScheduledBackdrop();
+    if (typeof window.requestIdleCallback === 'function') {
+      idleHandle = window.requestIdleCallback(() => {
+        idleHandle = undefined;
+        void loadAsciiBackdrop();
+      }, { timeout: 1200 });
     } else {
-      window.addEventListener('load', scheduleBackdrop, { once: true });
+      timerHandle = globalThis.setTimeout(() => {
+        timerHandle = undefined;
+        void loadAsciiBackdrop();
+      }, 150);
     }
   };
 

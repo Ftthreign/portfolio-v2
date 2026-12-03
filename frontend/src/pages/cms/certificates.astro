@@ -1,9 +1,14 @@
 ---
 import CMSLayout from '../../layouts/CMSLayout.astro';
 import ImageUploadButton from '../../components/cms/ImageUploadButton.astro';
-import { fetchCertificates } from '../../services/api';
+import TechStackPicker from '../../components/cms/TechStackPicker.astro';
+import { fetchCertificates, fetchSkillsSafe } from '../../services/api';
 
-const certificates = await fetchCertificates({ page: 1, limit: 50 });
+const [certificates, skillsRes] = await Promise.all([
+  fetchCertificates({ page: 1, limit: 50 }),
+  fetchSkillsSafe(),
+]);
+const skillCategories = skillsRes.data || [];
 ---
 
 <CMSLayout title="Manage Certificates - CMS Admin Portal" activeNav="certificates">
@@ -77,10 +82,12 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
           </div>
         </div>
 
-        <div>
-          <label for="cert-skills" class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 mb-1 font-sans">Verified Skills (comma separated)</label>
-          <input id="cert-skills" type="text" placeholder="AWS, Cloud Architecture, Kubernetes" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:border-governor-bay-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500/30 dark:text-white" />
-        </div>
+        <TechStackPicker
+          skillCategories={skillCategories}
+          prefix="cert"
+          title="Verified Skills (from Skills)"
+          subtitle="Centang skill yang terverifikasi pada sertifikat ini."
+        />
 
         <button id="cert-submit-btn" type="submit" class="min-h-[44px] px-6 py-3 rounded-full bg-governor-bay-600 hover:bg-governor-bay-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer">
           Add Certificate
@@ -135,6 +142,7 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
   import type { Certificate } from '../../services/types';
   import { attachUnsavedGuard } from '../../utils/unsavedGuard';
   import { confirmAction } from '../../utils/cmsConfirm';
+  import { createTechStackPicker } from '../../utils/techStackPicker';
 
   function initCertsCMS() {
     const root = document.getElementById('certs-cms-root');
@@ -156,7 +164,11 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
     const credIdInput = document.getElementById('cert-cred-id') as HTMLInputElement | null;
     const credUrlInput = document.getElementById('cert-cred-url') as HTMLInputElement | null;
     const imageUrlInput = document.getElementById('cert-image-url') as HTMLTextAreaElement | null;
-    const skillsInput = document.getElementById('cert-skills') as HTMLInputElement | null;
+    const skillsPicker = createTechStackPicker(
+      Array.from(document.querySelectorAll<HTMLInputElement>('.cert-skill-checkbox')),
+      document.getElementById('cert-stack-custom') as HTMLInputElement | null,
+      document.getElementById('cert-stack-count')
+    );
 
     const toast = document.getElementById('cert-toast');
     const toastMsg = document.getElementById('cert-toast-msg');
@@ -178,6 +190,7 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
     cancelBtn?.addEventListener('click', () => {
       form?.reset();
       if (idInput) idInput.value = '';
+      skillsPicker.reset();
       if (heading) heading.textContent = 'Add New Certificate';
       if (submitBtn) submitBtn.textContent = 'Add Certificate';
       cancelBtn.classList.add('hidden');
@@ -197,7 +210,7 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
         if (credIdInput) credIdInput.value = c.credential_id || '';
         if (credUrlInput) credUrlInput.value = c.credential_url || '';
         if (imageUrlInput) imageUrlInput.value = c.image_url || '';
-        if (skillsInput) skillsInput.value = Array.isArray(c.skills) ? c.skills.join(', ') : '';
+        skillsPicker.setSelection(Array.isArray(c.skills) ? c.skills : []);
 
         if (heading) heading.textContent = `Edit Certificate: ${c.title}`;
         if (submitBtn) submitBtn.textContent = 'Save Changes';
@@ -206,19 +219,26 @@ const certificates = await fetchCertificates({ page: 1, limit: 50 });
       });
     });
 
+    const normalizeDateForApi = (raw: string): string => {
+      const val = raw.trim();
+      if (!val) return '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(val) ? `${val}T00:00:00Z` : val;
+    };
+
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = idInput?.value.trim() || '';
+      const rawExpiry = expiryDateInput?.value.trim() || '';
       const payload: Partial<Certificate> = {
         title: titleInput?.value.trim() || '',
         issuer: issuerInput?.value.trim() || '',
-        issue_date: issueDateInput?.value.trim() || '',
-        expiry_date: expiryDateInput?.value.trim() ? expiryDateInput.value.trim() : null,
+        issue_date: normalizeDateForApi(issueDateInput?.value || ''),
+        expiry_date: rawExpiry ? normalizeDateForApi(rawExpiry) : null,
         order_index: Number(orderInput?.value || 0),
         credential_id: credIdInput?.value.trim() || '',
         credential_url: credUrlInput?.value.trim() || '',
         image_url: imageUrlInput?.value.trim() || '',
-        skills: (skillsInput?.value || '').split(',').map((s) => s.trim()).filter(Boolean),
+        skills: skillsPicker.getSelected(),
       };
 
       if (submitBtn) {
