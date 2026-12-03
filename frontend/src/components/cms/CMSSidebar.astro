@@ -1,5 +1,6 @@
 ---
 import CMSIcon from './CMSIcon.astro';
+import ThemeToggle from '../ThemeToggle.astro';
 
 interface Props {
   active?: string;
@@ -99,24 +100,7 @@ const navModules = [
       <!-- Theme Switcher Row -->
       <div class="flex items-center justify-between px-1.5 pt-0.5">
         <span class="font-mono text-xs text-slate-600 dark:text-slate-400 uppercase tracking-wider font-semibold">Theme Mode</span>
-        <div class="inline-flex items-center bg-card-surface rounded-full p-1 clay-badge gap-2">
-          <button
-            type="button"
-            id="cms-theme-light"
-            aria-label="Light Mode"
-            class="w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-all text-xs"
-          >
-            <CMSIcon name="light_mode" class="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            id="cms-theme-dark"
-            aria-label="Dark Mode"
-            class="w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-all text-xs"
-          >
-            <CMSIcon name="dark_mode" class="w-4 h-4" />
-          </button>
-        </div>
+        <ThemeToggle />
       </div>
 
       <!-- User Profile & Sign Out Row -->
@@ -142,57 +126,3 @@ const navModules = [
     </div>
   </div>
 </aside>
-
-<script>
-  function setupCMSThemeSwitcher() {
-    const lightBtn = document.getElementById('cms-theme-light');
-    const darkBtn = document.getElementById('cms-theme-dark');
-    if (!lightBtn || !darkBtn) return;
-
-    const updateActiveState = () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      if (isDark) {
-        darkBtn.classList.add('bg-governor-bay-600', 'text-white', 'shadow-sm');
-        darkBtn.classList.remove('text-slate-400', 'hover:text-slate-700', 'dark:text-slate-500', 'dark:hover:text-slate-300');
-        lightBtn.classList.remove('bg-governor-bay-600', 'text-white', 'shadow-sm');
-        lightBtn.classList.add('text-slate-400', 'hover:text-slate-700', 'dark:text-slate-500', 'dark:hover:text-slate-300');
-      } else {
-        lightBtn.classList.add('bg-governor-bay-600', 'text-white', 'shadow-sm');
-        lightBtn.classList.remove('text-slate-400', 'hover:text-slate-700', 'dark:text-slate-500', 'dark:hover:text-slate-300');
-        darkBtn.classList.remove('bg-governor-bay-600', 'text-white', 'shadow-sm');
-        darkBtn.classList.add('text-slate-400', 'hover:text-slate-700', 'dark:text-slate-500', 'dark:hover:text-slate-300');
-      }
-    };
-
-    updateActiveState();
-
-    if (lightBtn.dataset.bound === 'true') return;
-    lightBtn.dataset.bound = 'true';
-
-    lightBtn.addEventListener('click', () => {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-      updateActiveState();
-    });
-
-    darkBtn.addEventListener('click', () => {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-      updateActiveState();
-    });
-
-    const w = window as unknown as { __cmsSidebarObserver?: MutationObserver };
-    w.__cmsSidebarObserver?.disconnect();
-    const observer = new MutationObserver(() => updateActiveState());
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    w.__cmsSidebarObserver = observer;
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupCMSThemeSwitcher, { once: true });
-  } else {
-    setupCMSThemeSwitcher();
-  }
-
-  document.addEventListener('astro:page-load', setupCMSThemeSwitcher);
-</script>

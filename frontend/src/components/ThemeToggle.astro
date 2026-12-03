@@ -1,0 +1,79 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[
+    'theme-toggle-btn alpine-theme-switch relative isolate inline-flex items-center w-[70px] h-10 p-1 rounded-full overflow-hidden border border-slate-300/80 dark:border-slate-700/80 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-governor-bay-500 cursor-pointer shrink-0',
+    className,
+  ]}
+  aria-label="Theme: Light. Switch to dark."
+  aria-pressed="false"
+  title="Toggle Dark / Light Mode"
+>
+  <svg class="alpine-sky-art absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 72 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="72" height="40" class="alpine-sky-day" />
+    <rect width="72" height="40" class="alpine-sky-night" />
+
+    <!-- Day Clouds -->
+    <g class="alpine-clouds">
+      <circle cx="48" cy="10" r="2.4" />
+      <circle cx="51.5" cy="8.4" r="3" />
+      <circle cx="55" cy="10.2" r="2.2" />
+      <rect x="46" y="10" width="11" height="2.6" rx="1.3" />
+      <circle cx="62" cy="15" r="1.7" />
+      <circle cx="64.5" cy="13.8" r="2.2" />
+      <rect x="60.4" y="14.8" width="6.5" height="1.8" rx="0.9" />
+    </g>
+
+    <!-- Night Stars -->
+    <g class="alpine-stars">
+      <circle cx="9" cy="8" r="0.85" />
+      <circle cx="16" cy="14" r="0.65" opacity="0.75" />
+      <circle cx="27" cy="6.5" r="0.75" />
+      <circle cx="33" cy="13" r="0.55" opacity="0.65" />
+      <path d="M21 8.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z" />
+    </g>
+
+    <!-- Mini Twin Mountains & Observatory Ridge -->
+    <g class="alpine-landscape">
+      <!-- Distant left twin peaks -->
+      <path d="M0 32 L11 20 L20 28 L27 23 L38 33 L38 40 L0 40 Z" class="alpine-peak-far" />
+      <!-- Right observatory ridge + mini dome -->
+      <path d="M36 40 L36 33 C45 31 52 27 60 26 L72 25 L72 40 Z" class="alpine-ridge-near" />
+      <!-- Mini Observatory Dome -->
+      <path d="M53 26.5 A4.5 4.5 0 0 1 62 26.5 Z" class="alpine-dome" />
+      <rect x="53" y="26.5" width="9" height="3.5" class="alpine-dome-wall" />
+      <!-- Mini Pines -->
+      <path d="M46 29 L48.5 23 L51 29 Z M65 26 L67.5 19 L70 26 Z" class="alpine-pine" />
+      <!-- Lake strip -->
+      <rect x="0" y="34" width="72" height="6" class="alpine-lake" />
+    </g>
+  </svg>
+
+  <span class="alpine-thumb relative z-10 w-7 h-7 rounded-full flex items-center justify-center pointer-events-none" aria-hidden="true">
+    <svg class="alpine-sun-rays absolute -inset-1.5 w-10 h-10" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="20" y1="2.5" x2="20" y2="5.5" />
+      <line x1="20" y1="34.5" x2="20" y2="37.5" />
+      <line x1="2.5" y1="20" x2="5.5" y2="20" />
+      <line x1="34.5" y1="20" x2="37.5" y2="20" />
+      <line x1="7.6" y1="7.6" x2="9.8" y2="9.8" />
+      <line x1="30.2" y1="30.2" x2="32.4" y2="32.4" />
+      <line x1="32.4" y1="7.6" x2="30.2" y2="9.8" />
+      <line x1="9.8" y1="30.2" x2="7.6" y2="32.4" />
+    </svg>
+
+    <span class="alpine-disc relative block w-full h-full rounded-full overflow-hidden">
+      <svg class="alpine-moon-craters absolute inset-0 w-full h-full" viewBox="0 0 28 28">
+        <circle cx="10" cy="10" r="2.6" opacity="0.35" />
+        <circle cx="18" cy="15" r="2.1" opacity="0.3" />
+        <circle cx="12" cy="19" r="1.4" opacity="0.35" />
+      </svg>
+    </span>
+  </span>
+</button>
