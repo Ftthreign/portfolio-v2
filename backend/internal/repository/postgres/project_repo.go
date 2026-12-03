@@ -113,7 +113,7 @@ func (db *DB) GetProjects(ctx context.Context, publishedOnly bool, limit, offset
 		return nil, 0, err
 	}
 
-	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects`
+	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(category, ''), COALESCE(client, ''), COALESCE(role, ''), COALESCE(year, ''), COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects`
 	if publishedOnly {
 		query += ` WHERE published = true`
 	}
@@ -134,7 +134,7 @@ func (db *DB) GetProjects(ctx context.Context, publishedOnly bool, limit, offset
 	var projects []domain.Project
 	for rows.Next() {
 		var p domain.Project
-		err := rows.Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
+		err := rows.Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.Category, &p.Client, &p.Role, &p.Year, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -154,8 +154,8 @@ func (db *DB) GetProjectBySlug(ctx context.Context, slug string) (*domain.Projec
 		return nil, ErrDatabaseUnavailable
 	}
 	p := &domain.Project{}
-	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects WHERE slug = $1`
-	err := db.Pool.QueryRow(ctx, query, slug).Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
+	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(category, ''), COALESCE(client, ''), COALESCE(role, ''), COALESCE(year, ''), COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects WHERE slug = $1`
+	err := db.Pool.QueryRow(ctx, query, slug).Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.Category, &p.Client, &p.Role, &p.Year, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -172,8 +172,8 @@ func (db *DB) GetProjectByID(ctx context.Context, id uuid.UUID) (*domain.Project
 		return nil, ErrDatabaseUnavailable
 	}
 	p := &domain.Project{}
-	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects WHERE id = $1`
-	err := db.Pool.QueryRow(ctx, query, id).Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
+	query := `SELECT id, title, slug, COALESCE(short_description, ''), COALESCE(full_description, ''), COALESCE(cover_image_url, ''), tech_stack, COALESCE(category, ''), COALESCE(client, ''), COALESCE(role, ''), COALESCE(year, ''), COALESCE(repo_url, ''), COALESCE(live_url, ''), featured, published, order_index, created_at, updated_at FROM projects WHERE id = $1`
+	err := db.Pool.QueryRow(ctx, query, id).Scan(&p.ID, &p.Title, &p.Slug, &p.ShortDescription, &p.FullDescription, &p.CoverImageURL, &p.TechStack, &p.Category, &p.Client, &p.Role, &p.Year, &p.RepoURL, &p.LiveURL, &p.Featured, &p.Published, &p.OrderIndex, &p.CreatedAt, &p.UpdatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -196,11 +196,11 @@ func (db *DB) CreateProject(ctx context.Context, p *domain.Project) error {
 	defer tx.Rollback(ctx)
 
 	query := `
-		INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, repo_url, live_url, featured, published, order_index) 
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+		INSERT INTO projects (title, slug, short_description, full_description, cover_image_url, tech_stack, category, client, role, year, repo_url, live_url, featured, published, order_index) 
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 		RETURNING id, created_at, updated_at
 	`
-	if err := tx.QueryRow(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt); err != nil {
+	if err := tx.QueryRow(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.Category, p.Client, p.Role, p.Year, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex).Scan(&p.ID, &p.CreatedAt, &p.UpdatedAt); err != nil {
 		return err
 	}
 
@@ -231,15 +231,19 @@ func (db *DB) UpdateProject(ctx context.Context, p *domain.Project) error {
 			full_description = $4,
 			cover_image_url = $5,
 			tech_stack = $6,
-			repo_url = $7,
-			live_url = $8,
-			featured = $9,
-			published = $10,
-			order_index = $11,
+			category = $7,
+			client = $8,
+			role = $9,
+			year = $10,
+			repo_url = $11,
+			live_url = $12,
+			featured = $13,
+			published = $14,
+			order_index = $15,
 			updated_at = NOW()
-		WHERE id = $12
+		WHERE id = $16
 	`
-	tag, err := tx.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex, p.ID)
+	tag, err := tx.Exec(ctx, query, p.Title, p.Slug, p.ShortDescription, p.FullDescription, p.CoverImageURL, p.TechStack, p.Category, p.Client, p.Role, p.Year, p.RepoURL, p.LiveURL, p.Featured, p.Published, p.OrderIndex, p.ID)
 	if err != nil {
 		return err
 	}

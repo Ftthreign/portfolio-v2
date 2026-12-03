@@ -42,8 +42,12 @@ func sanitizeProjectPayload(p *domain.Project) bool {
 	}
 
 	p.ShortDescription = service.SanitizePlainText(p.ShortDescription)
-	p.FullDescription = service.SanitizeHTML(p.FullDescription)
+	p.FullDescription = service.SanitizeMarkdown(p.FullDescription)
 	p.CoverImageURL = service.SanitizePlainText(p.CoverImageURL)
+	p.Category = service.SanitizePlainText(strings.TrimSpace(p.Category))
+	p.Client = service.SanitizePlainText(strings.TrimSpace(p.Client))
+	p.Role = service.SanitizePlainText(strings.TrimSpace(p.Role))
+	p.Year = service.SanitizePlainText(strings.TrimSpace(p.Year))
 	p.RepoURL = service.SanitizePlainText(p.RepoURL)
 	p.LiveURL = service.SanitizePlainText(p.LiveURL)
 

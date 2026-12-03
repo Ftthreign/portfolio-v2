@@ -59,6 +59,10 @@ type Project struct {
 	FullDescription  string         `json:"full_description"`
 	CoverImageURL    string         `json:"cover_image_url"`
 	TechStack        []string       `json:"tech_stack"`
+	Category         string         `json:"category"`
+	Client           string         `json:"client"`
+	Role             string         `json:"role"`
+	Year             string         `json:"year"`
 	RepoURL          string         `json:"repo_url"`
 	LiveURL          string         `json:"live_url"`
 	Featured         bool           `json:"featured"`
