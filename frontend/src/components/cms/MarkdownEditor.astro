@@ -6,6 +6,7 @@ interface Props {
   placeholder?: string;
   required?: boolean;
   minRows?: number;
+  uploadFolder?: string;
 }
 
 const {
@@ -15,10 +16,11 @@ const {
   placeholder = 'Write in Markdown (# Heading, **bold**, - bullet, 1. numbered, > quote)...',
   required = false,
   minRows = 10,
+  uploadFolder = 'general',
 } = Astro.props;
 ---
 
-<div class="space-y-2" data-md-editor>
+<div class="space-y-2" data-md-editor data-upload-folder={uploadFolder}>
   <div class="flex flex-wrap items-center justify-between gap-2">
     <label for={id} class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 font-sans">
       {label}
@@ -70,7 +72,55 @@ const {
       <button type="button" data-md-action="quote" title="Blockquote" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">“ Quote</button>
       <button type="button" data-md-action="code" title="Code" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">&lt;/&gt;</button>
       <button type="button" data-md-action="link" title="Link" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">Link</button>
-      <span class="ml-auto font-mono text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">Markdown supported</span>
+      <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg"
+        data-md-image-file
+        class="hidden"
+      />
+      <button
+        type="button"
+        data-md-image-trigger
+        title="Upload & Insert Image to R2"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans font-semibold bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 hover:bg-governor-bay-100 dark:hover:bg-governor-bay-900/70 cursor-pointer transition-colors"
+      >
+        <span>+ Image</span>
+      </button>
+      <span data-md-upload-status class="hidden text-[11px] font-mono text-rose-600 dark:text-rose-400 ml-1"></span>
+      <span class="ml-auto font-mono text-[10px] text-slate-400 dark:text-slate-500 hidden lg:inline">Paste / Drop image supported</span>
+    </div>
+
+    <!-- Inline Image & Source Attribution Panel -->
+    <div
+      data-md-image-panel
+      class="hidden p-3.5 border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/95 space-y-3"
+    >
+      <div class="flex items-start gap-3">
+        <img data-md-img-thumb alt="Uploaded preview" class="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800" />
+        <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Alt / Caption (opsional)</label>
+            <input type="text" data-md-img-alt placeholder="Diagram Arsitektur" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nama Sumber (opsional)</label>
+            <input type="text" data-md-img-source-name placeholder="Cloudflare Docs" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">URL Sumber (opsional)</label>
+            <input type="url" data-md-img-source-url placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" data-md-img-cancel class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" data-md-img-confirm class="px-3.5 py-1.5 rounded-lg bg-governor-bay-600 hover:bg-governor-bay-500 text-white text-xs font-semibold cursor-pointer">
+          Insert Image
+        </button>
+      </div>
     </div>
 
     <!-- Editor / Preview Body -->
@@ -98,12 +148,15 @@ const {
 
 <script>
   import { renderSafeMarkdown } from '../../utils/markdown';
+  import { uploadAdminImage } from '../../services/api/upload';
+  import { prepareImageForUpload } from '../../utils/imageCompress';
 
   function initMarkdownEditors() {
     document.querySelectorAll<HTMLElement>('[data-md-editor]').forEach((root) => {
       if (root.dataset.mdBound === 'true') return;
       root.dataset.mdBound = 'true';
 
+      const uploadFolder = root.dataset.uploadFolder || 'general';
       const textarea = root.querySelector<HTMLTextAreaElement>('textarea');
       const writePane = root.querySelector<HTMLElement>('[data-md-write-pane]');
       const previewPane = root.querySelector<HTMLElement>('[data-md-preview-pane]');
@@ -111,9 +164,24 @@ const {
       const body = root.querySelector<HTMLElement>('[data-md-body]');
       const toolbar = root.querySelector<HTMLElement>('[data-md-toolbar]');
       const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-md-mode]'));
+
+      const imgTrigger = root.querySelector<HTMLButtonElement>('[data-md-image-trigger]');
+      const imgFileInput = root.querySelector<HTMLInputElement>('[data-md-image-file]');
+      const imgStatus = root.querySelector<HTMLElement>('[data-md-upload-status]');
+      const imgPanel = root.querySelector<HTMLElement>('[data-md-image-panel]');
+      const imgThumb = root.querySelector<HTMLImageElement>('[data-md-img-thumb]');
+      const imgAltInput = root.querySelector<HTMLInputElement>('[data-md-img-alt]');
+      const imgSourceNameInput = root.querySelector<HTMLInputElement>('[data-md-img-source-name]');
+      const imgSourceUrlInput = root.querySelector<HTMLInputElement>('[data-md-img-source-url]');
+      const imgConfirmBtn = root.querySelector<HTMLButtonElement>('[data-md-img-confirm]');
+      const imgCancelBtn = root.querySelector<HTMLButtonElement>('[data-md-img-cancel]');
+
       if (!textarea || !writePane || !previewPane || !previewContent || !body) return;
 
       let currentMode: 'write' | 'preview' | 'split' = 'write';
+      let pendingImgUrl = '';
+      let savedCursorStart = 0;
+      let savedCursorEnd = 0;
 
       const autoResize = () => {
         textarea.style.height = 'auto';
@@ -154,6 +222,7 @@ const {
           writePane.classList.add('hidden');
           previewPane.classList.remove('hidden');
           toolbar?.classList.add('hidden');
+          imgPanel?.classList.add('hidden');
           renderPreview();
         } else {
           body.classList.add('md:grid-cols-2');
@@ -170,6 +239,141 @@ const {
           const mode = (btn.dataset.mdMode || 'write') as 'write' | 'preview' | 'split';
           setMode(mode);
         });
+      });
+
+      const closeImagePanel = () => {
+        pendingImgUrl = '';
+        imgPanel?.classList.add('hidden');
+        if (imgAltInput) imgAltInput.value = '';
+        if (imgSourceNameInput) imgSourceNameInput.value = '';
+        if (imgSourceUrlInput) imgSourceUrlInput.value = '';
+      };
+
+      const insertUploadedImage = () => {
+        if (!pendingImgUrl) return;
+        const alt = (imgAltInput?.value || '').trim() || 'image';
+        const srcName = (imgSourceNameInput?.value || '').trim();
+        const srcUrl = (imgSourceUrlInput?.value || '').trim();
+
+        let md = `![${alt}](${pendingImgUrl})`;
+        if (srcName && srcUrl) {
+          md += `\n*Sumber: [${srcName}](${srcUrl})*`;
+        } else if (srcName) {
+          md += `\n*Sumber: ${srcName}*`;
+        } else if (srcUrl) {
+          md += `\n*Sumber: [${srcUrl}](${srcUrl})*`;
+        }
+
+        const before = textarea.value.slice(0, savedCursorStart);
+        const after = textarea.value.slice(savedCursorEnd);
+        const prefixNewline = before.length > 0 && !before.endsWith('\n') ? '\n\n' : '';
+        const suffixNewline = after.length > 0 && !after.startsWith('\n') ? '\n\n' : '\n';
+        const insertion = `${prefixNewline}${md}${suffixNewline}`;
+
+        textarea.setRangeText(insertion, savedCursorStart, savedCursorEnd, 'end');
+        textarea.focus();
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        closeImagePanel();
+      };
+
+      const handleImageFileUpload = async (file: File) => {
+        if (!imgTrigger) return;
+        savedCursorStart = textarea.selectionStart ?? textarea.value.length;
+        savedCursorEnd = textarea.selectionEnd ?? savedCursorStart;
+
+        if (imgStatus) {
+          imgStatus.textContent = '';
+          imgStatus.classList.add('hidden');
+        }
+        const defaultText = '+ Image';
+        imgTrigger.disabled = true;
+        imgTrigger.textContent = 'Uploading...';
+
+        try {
+          const prepared = await prepareImageForUpload(file, 1600);
+          if (prepared.size > 5 * 1024 * 1024) {
+            throw new Error('Image exceeds 5MB limit');
+          }
+          const res = await uploadAdminImage(prepared, uploadFolder);
+          if (!res?.url) throw new Error('No URL returned');
+
+          pendingImgUrl = res.url;
+          if (imgThumb) imgThumb.src = res.url;
+          if (imgAltInput) {
+            const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+            imgAltInput.value = baseName && baseName !== 'image' ? baseName : '';
+          }
+          imgPanel?.classList.remove('hidden');
+          imgAltInput?.focus();
+        } catch (err: any) {
+          if (imgStatus) {
+            imgStatus.textContent = err?.friendlyMessage || err?.message || 'Upload failed';
+            imgStatus.classList.remove('hidden');
+          }
+        } finally {
+          imgTrigger.disabled = false;
+          imgTrigger.textContent = defaultText;
+          if (imgFileInput) imgFileInput.value = '';
+        }
+      };
+
+      imgTrigger?.addEventListener('click', () => {
+        savedCursorStart = textarea.selectionStart ?? textarea.value.length;
+        savedCursorEnd = textarea.selectionEnd ?? savedCursorStart;
+        imgFileInput?.click();
+      });
+
+      imgFileInput?.addEventListener('change', () => {
+        const file = imgFileInput.files?.[0];
+        if (file) void handleImageFileUpload(file);
+      });
+
+      imgConfirmBtn?.addEventListener('click', insertUploadedImage);
+      imgCancelBtn?.addEventListener('click', () => {
+        closeImagePanel();
+        textarea.focus();
+      });
+
+      [imgAltInput, imgSourceNameInput, imgSourceUrlInput].forEach((input) => {
+        input?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            insertUploadedImage();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            closeImagePanel();
+            textarea.focus();
+          }
+        });
+      });
+
+      textarea.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of Array.from(items)) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              void handleImageFileUpload(file);
+              return;
+            }
+          }
+        }
+      });
+
+      textarea.addEventListener('dragover', (e) => {
+        if (e.dataTransfer?.types.includes('Files')) {
+          e.preventDefault();
+        }
+      });
+
+      textarea.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          e.preventDefault();
+          void handleImageFileUpload(file);
+        }
       });
 
       const applyAction = (action: string) => {

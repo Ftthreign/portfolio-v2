@@ -64,6 +64,7 @@ const posts = postsRes.data;
           name="content"
           label="Article Content (Markdown)"
           required={true}
+          uploadFolder="blog"
           placeholder="## Introduction&#10;Write your article in Markdown..."
         />
 
@@ -164,7 +165,7 @@ const posts = postsRes.data;
 </CMSLayout>
 
 <script>
-  import { createAdminBlogPost, updateAdminBlogPost, deleteAdminBlogPost } from '../../services/api';
+  import { fetchAdminBlogPostByID, createAdminBlogPost, updateAdminBlogPost, deleteAdminBlogPost } from '../../services/api';
   import type { BlogPost } from '../../services/types';
   import { attachUnsavedGuard } from '../../utils/unsavedGuard';
   import { confirmAction } from '../../utils/cmsConfirm';
@@ -237,18 +238,15 @@ const posts = postsRes.data;
     cancelBtn?.addEventListener('click', resetFormMode);
 
     document.querySelectorAll('.btn-edit-post').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const raw = (btn as HTMLElement).dataset.post;
+      btn.addEventListener('click', async () => {
+        const editBtn = btn as HTMLButtonElement;
+        const raw = editBtn.dataset.post;
         if (!raw) return;
         try {
           const post = JSON.parse(raw) as BlogPost;
           if (idInput) idInput.value = post.id || '';
           if (titleInput) titleInput.value = post.title || '';
           if (excerptInput) excerptInput.value = post.excerpt || '';
-          if (contentInput) {
-            contentInput.value = post.content || '';
-            contentInput.dispatchEvent(new Event('change'));
-          }
           if (coverInput) coverInput.value = post.cover_image_url || '';
           if (tagsInput) tagsInput.value = Array.isArray(post.tags) ? post.tags.join(', ') : '';
           if (publishedInput) publishedInput.checked = Boolean(post.published);
@@ -258,8 +256,31 @@ const posts = postsRes.data;
           cancelBtn?.classList.remove('hidden');
           form?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           titleInput?.focus();
-        } catch {
-          showToast('Failed to load article data for editing.', true);
+
+          if (contentInput) {
+            if (post.content) {
+              contentInput.value = post.content;
+              contentInput.dispatchEvent(new Event('change'));
+            } else if (post.id) {
+              const originalPlaceholder = contentInput.placeholder;
+              const originalText = editBtn.textContent || 'Edit';
+              contentInput.value = '';
+              contentInput.placeholder = 'Loading article content...';
+              editBtn.disabled = true;
+              editBtn.textContent = 'Loading...';
+              try {
+                const fullPost = await fetchAdminBlogPostByID(post.id);
+                contentInput.value = fullPost.content || '';
+                contentInput.dispatchEvent(new Event('change'));
+              } finally {
+                contentInput.placeholder = originalPlaceholder;
+                editBtn.disabled = false;
+                editBtn.textContent = originalText;
+              }
+            }
+          }
+        } catch (err: any) {
+          showToast(err?.friendlyMessage || err?.message || 'Failed to load article data for editing.', true);
         }
       });
     });

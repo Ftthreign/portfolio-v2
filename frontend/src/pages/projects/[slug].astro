@@ -145,7 +145,6 @@ const nextProject = hasMultipleProjects && projects.length > 2
       <aside class="hidden lg:block lg:col-span-4 lg:sticky lg:top-28">
         <div
           id="project-sticky-preview"
-          class="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-card p-3.5 space-y-3 will-change-transform opacity-0"
         >
           {project.cover_image_url && (
             <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-[16/10]">
@@ -168,7 +167,7 @@ const nextProject = hasMultipleProjects && projects.length > 2
                 </span>
               )}
               {project.category && <span aria-hidden="true">·</span>}
-              <span>{project.year || '2025'}</span>
+              <span class="text-slate-900 dark:text-slate-100 my-1">{project.year}</span>
             </div>
             <h3 class="font-hero-serif italic text-xl font-bold text-slate-900 dark:text-white leading-snug">
               {project.title}

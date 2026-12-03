@@ -59,9 +59,20 @@ const SANITIZE_OPTIONS: sanitize.IOptions = {
   transformTags: {
     a: (tagName, attribs) => {
       const nextAttribs = { ...attribs };
-      if (nextAttribs.target === "_blank") {
+      if (nextAttribs.href && /^https?:\/\//i.test(nextAttribs.href)) {
+        nextAttribs.target = "_blank";
+        nextAttribs.rel = "noopener noreferrer";
+      } else if (nextAttribs.target === "_blank") {
         nextAttribs.rel = "noopener noreferrer";
       }
+      return { tagName, attribs: nextAttribs };
+    },
+    img: (tagName, attribs) => {
+      const nextAttribs = {
+        ...attribs,
+        loading: attribs.loading || "lazy",
+        decoding: attribs.decoding || "async",
+      };
       return { tagName, attribs: nextAttribs };
     },
   },
