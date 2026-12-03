@@ -15,9 +15,6 @@ const skillIconMap = buildSkillIconMap(skillsRes.data || []);
 const skillIconRecord = Object.fromEntries(skillIconMap);
 
 const totalCerts = pagination.total || certificates.length;
-const uniqueIssuers = Array.from(new Set(certificates.map((c) => c.issuer).filter(Boolean)));
-const issuersCount = uniqueIssuers.length;
-const issuersSummary = uniqueIssuers.length > 0 ? uniqueIssuers.slice(0, 3).join(', ') : 'No issuers loaded yet';
 ---
 
 <BaseLayout

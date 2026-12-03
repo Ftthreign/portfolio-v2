@@ -68,7 +68,7 @@ const {
       idleHandle = undefined;
     }
     if (timerHandle !== undefined) {
-      globalThis.clearTimeout(timerHandle);
+      window.clearTimeout(timerHandle);
       timerHandle = undefined;
     }
   };
@@ -115,7 +115,7 @@ const {
         void loadAsciiBackdrop();
       }, { timeout: 1200 });
     } else {
-      timerHandle = globalThis.setTimeout(() => {
+      timerHandle = window.setTimeout(() => {
         timerHandle = undefined;
         void loadAsciiBackdrop();
       }, 150);

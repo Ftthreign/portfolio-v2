@@ -72,7 +72,7 @@ export async function fetchWakaTimeDashboard(): Promise<WakaTimeDashboardData> {
     const { start, end } = getLast7DaysRange();
     const encodedKey = encodeURIComponent(token);
 
-    const [statsRes, summariesRes, allTimeRes] = await Promise.all([
+    const [statsRes, summariesRes] = await Promise.all([
       fetch(
         `https://api.wakatime.com/api/v1/users/current/stats/last_7_days?api_key=${encodedKey}`,
         {
