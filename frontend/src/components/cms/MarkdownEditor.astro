@@ -1,0 +1,273 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  minRows?: number;
+}
+
+const {
+  id,
+  name,
+  label,
+  placeholder = 'Write in Markdown (# Heading, **bold**, - bullet, 1. numbered, > quote)...',
+  required = false,
+  minRows = 10,
+} = Astro.props;
+---
+
+<div class="space-y-2" data-md-editor>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <label for={id} class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 font-sans">
+      {label}
+      {required && <span class="text-rose-500 ml-0.5" aria-hidden="true">*</span>}
+    </label>
+
+    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-mono">
+      <button
+        type="button"
+        data-md-mode="write"
+        aria-pressed="true"
+        class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-sm transition-colors cursor-pointer"
+      >
+        Write
+      </button>
+      <button
+        type="button"
+        data-md-mode="preview"
+        aria-pressed="false"
+        class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors cursor-pointer"
+      >
+        Preview
+      </button>
+      <button
+        type="button"
+        data-md-mode="split"
+        aria-pressed="false"
+        class="hidden md:inline-block px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors cursor-pointer"
+      >
+        Split
+      </button>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 overflow-hidden focus-within:border-governor-bay-500 focus-within:ring-2 focus-within:ring-governor-bay-500/20 transition-all">
+    <!-- Formatting Toolbar -->
+    <div
+      data-md-toolbar
+      class="flex flex-wrap items-center gap-1 px-2.5 py-2 border-b border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-900/70"
+    >
+      <button type="button" data-md-action="h2" title="Heading 2" class="px-2 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">H2</button>
+      <button type="button" data-md-action="h3" title="Heading 3" class="px-2 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">H3</button>
+      <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
+      <button type="button" data-md-action="bold" title="Bold (Ctrl+B)" class="px-2 py-1 rounded-lg text-xs font-sans font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">B</button>
+      <button type="button" data-md-action="italic" title="Italic (Ctrl+I)" class="px-2 py-1 rounded-lg text-xs font-serif italic font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">I</button>
+      <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
+      <button type="button" data-md-action="ul" title="Bullet List" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">• List</button>
+      <button type="button" data-md-action="ol" title="Numbered List" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">1. List</button>
+      <button type="button" data-md-action="quote" title="Blockquote" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">“ Quote</button>
+      <button type="button" data-md-action="code" title="Code" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">&lt;/&gt;</button>
+      <button type="button" data-md-action="link" title="Link" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">Link</button>
+      <span class="ml-auto font-mono text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">Markdown supported</span>
+    </div>
+
+    <!-- Editor / Preview Body -->
+    <div data-md-body class="grid grid-cols-1">
+      <div data-md-write-pane class="min-w-0">
+        <textarea
+          id={id}
+          name={name}
+          rows={minRows}
+          required={required}
+          placeholder={placeholder}
+          class="w-full min-h-[260px] px-4 py-3 bg-transparent text-sm leading-relaxed text-slate-900 dark:text-white font-mono focus:outline-none resize-y overflow-hidden"
+        ></textarea>
+      </div>
+
+      <div
+        data-md-preview-pane
+        class="hidden min-w-0 min-h-[260px] px-5 py-4 bg-white dark:bg-slate-900/90 border-t md:border-t-0 md:border-l border-slate-200/80 dark:border-slate-700/80"
+      >
+        <div data-md-preview-content class="editorial-prose text-sm sm:text-base font-sans"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { renderSafeMarkdown } from '../../utils/markdown';
+
+  function initMarkdownEditors() {
+    document.querySelectorAll<HTMLElement>('[data-md-editor]').forEach((root) => {
+      if (root.dataset.mdBound === 'true') return;
+      root.dataset.mdBound = 'true';
+
+      const textarea = root.querySelector<HTMLTextAreaElement>('textarea');
+      const writePane = root.querySelector<HTMLElement>('[data-md-write-pane]');
+      const previewPane = root.querySelector<HTMLElement>('[data-md-preview-pane]');
+      const previewContent = root.querySelector<HTMLElement>('[data-md-preview-content]');
+      const body = root.querySelector<HTMLElement>('[data-md-body]');
+      const toolbar = root.querySelector<HTMLElement>('[data-md-toolbar]');
+      const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-md-mode]'));
+      if (!textarea || !writePane || !previewPane || !previewContent || !body) return;
+
+      let currentMode: 'write' | 'preview' | 'split' = 'write';
+
+      const autoResize = () => {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${Math.max(260, textarea.scrollHeight)}px`;
+      };
+
+      const renderPreview = () => {
+        const raw = textarea.value;
+        if (!raw.trim()) {
+          previewContent.innerHTML = '<p class="text-slate-400 dark:text-slate-500 italic text-xs">Nothing to preview yet.</p>';
+          return;
+        }
+        previewContent.innerHTML = renderSafeMarkdown(raw);
+      };
+
+      const setMode = (mode: 'write' | 'preview' | 'split') => {
+        currentMode = mode;
+        modeBtns.forEach((btn) => {
+          const isActive = btn.dataset.mdMode === mode;
+          btn.setAttribute('aria-pressed', String(isActive));
+          btn.classList.toggle('bg-white', isActive);
+          btn.classList.toggle('dark:bg-slate-900', isActive);
+          btn.classList.toggle('text-slate-900', isActive);
+          btn.classList.toggle('dark:text-white', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
+          btn.classList.toggle('text-slate-600', !isActive);
+          btn.classList.toggle('dark:text-slate-400', !isActive);
+        });
+
+        if (mode === 'write') {
+          body.classList.remove('md:grid-cols-2');
+          writePane.classList.remove('hidden');
+          previewPane.classList.add('hidden');
+          toolbar?.classList.remove('hidden');
+          autoResize();
+        } else if (mode === 'preview') {
+          body.classList.remove('md:grid-cols-2');
+          writePane.classList.add('hidden');
+          previewPane.classList.remove('hidden');
+          toolbar?.classList.add('hidden');
+          renderPreview();
+        } else {
+          body.classList.add('md:grid-cols-2');
+          writePane.classList.remove('hidden');
+          previewPane.classList.remove('hidden');
+          toolbar?.classList.remove('hidden');
+          autoResize();
+          renderPreview();
+        }
+      };
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = (btn.dataset.mdMode || 'write') as 'write' | 'preview' | 'split';
+          setMode(mode);
+        });
+      });
+
+      const applyAction = (action: string) => {
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const val = textarea.value;
+        const selected = val.slice(start, end);
+
+        let replacement = '';
+        let cursorOffsetStart = 0;
+        let cursorOffsetEnd = 0;
+
+        if (action === 'bold') {
+          const inner = selected || 'bold text';
+          replacement = `**${inner}**`;
+          cursorOffsetStart = 2;
+          cursorOffsetEnd = 2 + inner.length;
+        } else if (action === 'italic') {
+          const inner = selected || 'italic text';
+          replacement = `*${inner}*`;
+          cursorOffsetStart = 1;
+          cursorOffsetEnd = 1 + inner.length;
+        } else if (action === 'code') {
+          if (selected.includes('\n')) {
+            replacement = `\`\`\`\n${selected}\n\`\`\``;
+            cursorOffsetStart = 4;
+            cursorOffsetEnd = 4 + selected.length;
+          } else {
+            const inner = selected || 'code';
+            replacement = `\`${inner}\``;
+            cursorOffsetStart = 1;
+            cursorOffsetEnd = 1 + inner.length;
+          }
+        } else if (action === 'link') {
+          const labelText = selected || 'link text';
+          replacement = `[${labelText}](https://)`;
+          cursorOffsetStart = labelText.length + 3;
+          cursorOffsetEnd = labelText.length + 11;
+        } else {
+          const prefixMap: Record<string, string> = {
+            h2: '## ',
+            h3: '### ',
+            ul: '- ',
+            ol: '1. ',
+            quote: '> ',
+          };
+          const prefix = prefixMap[action] || '';
+          const lines = (selected || 'Text').split('\n');
+          replacement = lines
+            .map((line, i) => (action === 'ol' ? `${i + 1}. ${line}` : `${prefix}${line}`))
+            .join('\n');
+          cursorOffsetStart = prefix.length;
+          cursorOffsetEnd = replacement.length;
+        }
+
+        textarea.setRangeText(replacement, start, end, 'select');
+        textarea.focus();
+        textarea.setSelectionRange(start + cursorOffsetStart, start + cursorOffsetEnd);
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+
+      root.querySelectorAll<HTMLButtonElement>('[data-md-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.mdAction;
+          if (action) applyAction(action);
+        });
+      });
+
+      textarea.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+          if (e.key.toLowerCase() === 'b') {
+            e.preventDefault();
+            applyAction('bold');
+          } else if (e.key.toLowerCase() === 'i') {
+            e.preventDefault();
+            applyAction('italic');
+          }
+        }
+      });
+
+      textarea.addEventListener('input', () => {
+        autoResize();
+        if (currentMode !== 'write') renderPreview();
+      });
+
+      textarea.addEventListener('change', () => {
+        autoResize();
+        if (currentMode !== 'write') renderPreview();
+      });
+
+      autoResize();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMarkdownEditors, { once: true });
+  } else {
+    initMarkdownEditors();
+  }
+  document.addEventListener('astro:page-load', initMarkdownEditors);
+</script>

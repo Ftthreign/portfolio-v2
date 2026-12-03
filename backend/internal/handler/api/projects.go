@@ -51,7 +51,7 @@ func sanitizeProjectPayload(p *domain.Project) bool {
 	p.RepoURL = service.SanitizePlainText(p.RepoURL)
 	p.LiveURL = service.SanitizePlainText(p.LiveURL)
 
-	var sanitizedTech []string
+	sanitizedTech := []string{}
 	for _, t := range p.TechStack {
 		if s := service.SanitizePlainText(strings.TrimSpace(t)); s != "" {
 			sanitizedTech = append(sanitizedTech, s)

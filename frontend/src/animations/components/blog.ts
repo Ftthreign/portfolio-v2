@@ -80,23 +80,32 @@ export function initBlogRowAnimations(): (() => void) | undefined {
       cleanups.push(() => window.removeEventListener("mousemove", onMouseMove));
 
       rows.forEach((row) => {
-        const coverUrl = row.dataset.coverUrl;
+        const coverUrl = (row.dataset.coverUrl || "").trim();
         const titleText = row.querySelector<HTMLElement>(".blog-row-title");
         const arrow = row.querySelector<HTMLElement>(".blog-row-arrow");
 
         const onEnter = (e: MouseEvent) => {
-          if (coverUrl && previewImg.src !== coverUrl) {
-            previewImg.src = coverUrl;
-          }
-          xTo(e.clientX);
-          yTo(e.clientY + 20);
+          if (coverUrl) {
+            if (previewImg.src !== coverUrl) {
+              previewImg.src = coverUrl;
+            }
+            xTo(e.clientX);
+            yTo(e.clientY + 20);
 
-          gsap.to(previewModal, {
-            opacity: 1,
-            scale: 1,
-            duration: DURATIONS.fast,
-            ease: EASE_PRESETS.springGentle,
-          });
+            gsap.to(previewModal, {
+              opacity: 1,
+              scale: 1,
+              duration: DURATIONS.fast,
+              ease: EASE_PRESETS.springGentle,
+            });
+          } else {
+            gsap.to(previewModal, {
+              opacity: 0,
+              scale: 0.85,
+              duration: DURATIONS.fast,
+              ease: EASE_PRESETS.powerOut,
+            });
+          }
 
           if (titleText) {
             gsap.to(titleText, {

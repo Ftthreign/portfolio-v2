@@ -49,7 +49,7 @@ func (h *Handler) CreateBlogPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	b.Excerpt = service.SanitizePlainText(b.Excerpt)
-	b.Content = service.SanitizeHTML(b.Content)
+	b.Content = service.SanitizeMarkdown(b.Content)
 	b.CoverImageURL = service.SanitizePlainText(b.CoverImageURL)
 	b.SEOTitle = service.SanitizePlainText(b.SEOTitle)
 	b.SEODescription = service.SanitizePlainText(b.SEODescription)
@@ -58,7 +58,7 @@ func (h *Handler) CreateBlogPost(w http.ResponseWriter, r *http.Request) {
 		b.ReadingTimeMinutes = httphelper.CalculateReadingTime(b.Content)
 	}
 
-	var sanitizedTags []string
+	sanitizedTags := []string{}
 	for _, t := range b.Tags {
 		if s := service.SanitizePlainText(strings.TrimSpace(t)); s != "" {
 			sanitizedTags = append(sanitizedTags, s)
@@ -106,7 +106,7 @@ func (h *Handler) UpdateBlogPost(w http.ResponseWriter, r *http.Request) {
 	}
 
 	b.Excerpt = service.SanitizePlainText(b.Excerpt)
-	b.Content = service.SanitizeHTML(b.Content)
+	b.Content = service.SanitizeMarkdown(b.Content)
 	b.CoverImageURL = service.SanitizePlainText(b.CoverImageURL)
 	b.SEOTitle = service.SanitizePlainText(b.SEOTitle)
 	b.SEODescription = service.SanitizePlainText(b.SEODescription)
@@ -116,7 +116,7 @@ func (h *Handler) UpdateBlogPost(w http.ResponseWriter, r *http.Request) {
 		b.ReadingTimeMinutes = httphelper.CalculateReadingTime(b.Content)
 	}
 
-	var sanitizedTags []string
+	sanitizedTags := []string{}
 	for _, t := range b.Tags {
 		if s := service.SanitizePlainText(strings.TrimSpace(t)); s != "" {
 			sanitizedTags = append(sanitizedTags, s)
