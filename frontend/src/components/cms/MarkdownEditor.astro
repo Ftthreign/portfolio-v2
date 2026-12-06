@@ -21,111 +21,147 @@ const {
 ---
 
 <div class="space-y-2" data-md-editor data-upload-folder={uploadFolder}>
-  <div class="flex flex-wrap items-center justify-between gap-2">
+  <div class="flex items-center justify-between gap-2">
     <label for={id} class="block text-xs font-bold uppercase text-slate-700 dark:text-slate-300 font-sans">
       {label}
       {required && <span class="text-rose-500 ml-0.5" aria-hidden="true">*</span>}
     </label>
-
-    <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-mono">
-      <button
-        type="button"
-        data-md-mode="write"
-        aria-pressed="true"
-        class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-sm transition-colors cursor-pointer"
-      >
-        Write
-      </button>
-      <button
-        type="button"
-        data-md-mode="preview"
-        aria-pressed="false"
-        class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors cursor-pointer"
-      >
-        Preview
-      </button>
-      <button
-        type="button"
-        data-md-mode="split"
-        aria-pressed="false"
-        class="hidden md:inline-block px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors cursor-pointer"
-      >
-        Split
-      </button>
-    </div>
+    <span class="font-mono text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">
+      Ctrl+B · Ctrl+I · Ctrl+K · Paste / Drop image
+    </span>
   </div>
 
-  <div class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 overflow-hidden focus-within:border-governor-bay-500 focus-within:ring-2 focus-within:ring-governor-bay-500/20 transition-all">
-    <!-- Formatting Toolbar -->
-    <div
-      data-md-toolbar
-      class="flex flex-wrap items-center gap-1 px-2.5 py-2 border-b border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-slate-900/70"
-    >
-      <button type="button" data-md-action="h2" title="Heading 2" class="px-2 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">H2</button>
-      <button type="button" data-md-action="h3" title="Heading 3" class="px-2 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">H3</button>
-      <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
-      <button type="button" data-md-action="bold" title="Bold (Ctrl+B)" class="px-2 py-1 rounded-lg text-xs font-sans font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">B</button>
-      <button type="button" data-md-action="italic" title="Italic (Ctrl+I)" class="px-2 py-1 rounded-lg text-xs font-serif italic font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">I</button>
-      <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
-      <button type="button" data-md-action="ul" title="Bullet List" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">• List</button>
-      <button type="button" data-md-action="ol" title="Numbered List" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">1. List</button>
-      <button type="button" data-md-action="quote" title="Blockquote" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">“ Quote</button>
-      <button type="button" data-md-action="code" title="Code" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">&lt;/&gt;</button>
-      <button type="button" data-md-action="link" title="Link" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">Link</button>
-      <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg"
-        data-md-image-file
-        class="hidden"
-      />
-      <button
-        type="button"
-        data-md-image-trigger
-        title="Upload & Insert Image to R2"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans font-semibold bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 hover:bg-governor-bay-100 dark:hover:bg-governor-bay-900/70 cursor-pointer transition-colors"
-      >
-        <span>+ Image</span>
-      </button>
-      <span data-md-upload-status class="hidden text-[11px] font-mono text-rose-600 dark:text-rose-400 ml-1"></span>
-      <span class="ml-auto font-mono text-[10px] text-slate-400 dark:text-slate-500 hidden lg:inline">Paste / Drop image supported</span>
-    </div>
+  <div
+    data-md-backdrop
+    class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm"
+    aria-hidden="true"
+  ></div>
 
-    <!-- Inline Image & Source Attribution Panel -->
+  <div
+    data-md-card
+    class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 focus-within:border-governor-bay-500 focus-within:ring-2 focus-within:ring-governor-bay-500/20 transition-colors"
+  >
     <div
-      data-md-image-panel
-      class="hidden p-3.5 border-b border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/95 space-y-3"
+      data-md-header
+      class="sticky top-[68px] md:top-0 z-20 rounded-t-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-700/80"
     >
-      <div class="flex items-start gap-3">
-        <img data-md-img-thumb alt="Uploaded preview" class="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800" />
-        <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Alt / Caption (opsional)</label>
-            <input type="text" data-md-img-alt placeholder="Diagram Arsitektur" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+      <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2">
+        <div data-md-toolbar class="flex flex-wrap items-center gap-1">
+          <button type="button" data-md-action="h2" title="Heading 2" class="px-2 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">H2</button>
+          <button type="button" data-md-action="h3" title="Heading 3" class="px-2 py-1 rounded-lg text-xs font-mono font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">H3</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
+          <button type="button" data-md-action="bold" title="Bold (Ctrl+B)" class="px-2 py-1 rounded-lg text-xs font-sans font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">B</button>
+          <button type="button" data-md-action="italic" title="Italic (Ctrl+I)" class="px-2 py-1 rounded-lg text-xs font-serif italic font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">I</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
+          <button type="button" data-md-action="ul" title="Bullet List" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">• List</button>
+          <button type="button" data-md-action="ol" title="Numbered List" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">1. List</button>
+          <button type="button" data-md-action="quote" title="Blockquote" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">“ Quote</button>
+          <button type="button" data-md-action="code" title="Code (Ctrl+E)" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">&lt;/&gt;</button>
+          <button type="button" data-md-action="link" title="Link (Ctrl+K)" class="px-2 py-1 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer">Link</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700 mx-0.5" aria-hidden="true"></span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.svg"
+            data-md-image-file
+            class="hidden"
+          />
+          <button
+            type="button"
+            data-md-image-trigger
+            title="Upload & Insert Image to R2"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans font-semibold bg-governor-bay-50 dark:bg-governor-bay-950/70 text-governor-bay-700 dark:text-governor-bay-300 hover:bg-governor-bay-100 dark:hover:bg-governor-bay-900/70 cursor-pointer transition-colors"
+          >
+            <span>+ Image</span>
+          </button>
+          <span data-md-upload-status class="hidden text-[11px] font-mono text-rose-600 dark:text-rose-400 ml-1"></span>
+        </div>
+
+        <div class="flex items-center gap-1.5 ml-auto">
+          <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-mono">
+            <button
+              type="button"
+              data-md-mode="write"
+              aria-pressed="true"
+              class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold shadow-sm transition-colors cursor-pointer"
+            >
+              Write
+            </button>
+            <button
+              type="button"
+              data-md-mode="preview"
+              aria-pressed="false"
+              class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors cursor-pointer"
+            >
+              Preview
+            </button>
+            <button
+              type="button"
+              data-md-mode="split"
+              aria-pressed="false"
+              class="hidden md:inline-block px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold transition-colors cursor-pointer"
+            >
+              Split
+            </button>
           </div>
-          <div>
-            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nama Sumber (opsional)</label>
-            <input type="text" data-md-img-source-name placeholder="Cloudflare Docs" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs dark:text-white focus:border-governor-bay-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">URL Sumber (opsional)</label>
-            <input type="url" data-md-img-source-url placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono dark:text-white focus:border-governor-bay-500 focus:outline-none" />
-          </div>
+
+          <button
+            type="button"
+            data-md-fullscreen
+            aria-pressed="false"
+            title="Toggle Fullscreen Editor (Esc to exit)"
+            class="px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+          >
+            Expand
+          </button>
         </div>
       </div>
-      <div class="flex items-center justify-end gap-2">
-        <button type="button" data-md-img-cancel class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
-          Cancel
-        </button>
-        <button type="button" data-md-img-confirm class="px-3.5 py-1.5 rounded-lg bg-governor-bay-600 hover:bg-governor-bay-500 text-white text-xs font-semibold cursor-pointer">
-          Insert Image
-        </button>
+
+      <div
+        data-md-image-panel
+        class="hidden p-3.5 border-t border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900/95 space-y-3"
+      >
+        <div class="flex items-start gap-3">
+          <img data-md-img-thumb alt="Uploaded preview" class="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800" />
+          <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Alt / Caption (opsional)</label>
+              <input type="text" data-md-img-alt placeholder="Diagram Arsitektur" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Nama Sumber (opsional)</label>
+              <input type="text" data-md-img-source-name placeholder="Cloudflare Docs" class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">URL Sumber (opsional)</label>
+              <input type="url" data-md-img-source-url placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono dark:text-white focus:border-governor-bay-500 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-md-img-cancel class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+            Cancel
+          </button>
+          <button type="button" data-md-img-confirm class="px-3.5 py-1.5 rounded-lg bg-governor-bay-600 hover:bg-governor-bay-500 text-white text-xs font-semibold cursor-pointer">
+            Insert Image
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Editor / Preview Body -->
-    <div data-md-body class="grid grid-cols-1">
-      <div data-md-write-pane class="min-w-0">
+    <div data-md-body class="grid grid-cols-1 rounded-b-2xl">
+      <div data-md-write-pane class="relative min-w-0 min-h-0">
+        <!-- Lightweight Floating Selection Pill (appears only when text is selected) -->
+        <div
+          data-md-selection-pill
+          class="hidden absolute z-30 items-center gap-0.5 px-1.5 py-1 rounded-xl bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 shadow-lg border border-slate-700/60 dark:border-slate-300/80 text-[11px] font-mono select-none"
+        >
+          <button type="button" data-md-pill-action="bold" title="Bold (Ctrl+B)" class="px-2 py-0.5 rounded-lg font-sans font-bold hover:bg-white/15 dark:hover:bg-black/10 cursor-pointer">B</button>
+          <button type="button" data-md-pill-action="italic" title="Italic (Ctrl+I)" class="px-2 py-0.5 rounded-lg font-serif italic font-semibold hover:bg-white/15 dark:hover:bg-black/10 cursor-pointer">I</button>
+          <button type="button" data-md-pill-action="code" title="Code (Ctrl+E)" class="px-2 py-0.5 rounded-lg hover:bg-white/15 dark:hover:bg-black/10 cursor-pointer">&lt;/&gt;</button>
+          <button type="button" data-md-pill-action="link" title="Link (Ctrl+K)" class="px-2 py-0.5 rounded-lg hover:bg-white/15 dark:hover:bg-black/10 cursor-pointer">Link</button>
+        </div>
+
         <textarea
           id={id}
           name={name}
@@ -138,7 +174,7 @@ const {
 
       <div
         data-md-preview-pane
-        class="hidden min-w-0 min-h-[260px] px-5 py-4 bg-white dark:bg-slate-900/90 border-t md:border-t-0 md:border-l border-slate-200/80 dark:border-slate-700/80"
+        class="hidden min-w-0 min-h-[260px] px-5 py-4 bg-white dark:bg-slate-900/90 rounded-b-2xl md:rounded-bl-none border-t md:border-t-0 md:border-l border-slate-200/80 dark:border-slate-700/80"
       >
         <div data-md-preview-content class="editorial-prose text-sm sm:text-base font-sans"></div>
       </div>
@@ -157,6 +193,9 @@ const {
       root.dataset.mdBound = 'true';
 
       const uploadFolder = root.dataset.uploadFolder || 'general';
+      const card = root.querySelector<HTMLElement>('[data-md-card]');
+      const backdrop = root.querySelector<HTMLElement>('[data-md-backdrop]');
+      const header = root.querySelector<HTMLElement>('[data-md-header]');
       const textarea = root.querySelector<HTMLTextAreaElement>('textarea');
       const writePane = root.querySelector<HTMLElement>('[data-md-write-pane]');
       const previewPane = root.querySelector<HTMLElement>('[data-md-preview-pane]');
@@ -164,6 +203,8 @@ const {
       const body = root.querySelector<HTMLElement>('[data-md-body]');
       const toolbar = root.querySelector<HTMLElement>('[data-md-toolbar]');
       const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-md-mode]'));
+      const fullscreenBtn = root.querySelector<HTMLButtonElement>('[data-md-fullscreen]');
+      const selectionPill = root.querySelector<HTMLElement>('[data-md-selection-pill]');
 
       const imgTrigger = root.querySelector<HTMLButtonElement>('[data-md-image-trigger]');
       const imgFileInput = root.querySelector<HTMLInputElement>('[data-md-image-file]');
@@ -176,16 +217,44 @@ const {
       const imgConfirmBtn = root.querySelector<HTMLButtonElement>('[data-md-img-confirm]');
       const imgCancelBtn = root.querySelector<HTMLButtonElement>('[data-md-img-cancel]');
 
-      if (!textarea || !writePane || !previewPane || !previewContent || !body) return;
+      if (!card || !header || !textarea || !writePane || !previewPane || !previewContent || !body) return;
 
       let currentMode: 'write' | 'preview' | 'split' = 'write';
+      let isFullscreen = false;
       let pendingImgUrl = '';
       let savedCursorStart = 0;
       let savedCursorEnd = 0;
+      let previewDebounceTimer: number | undefined;
+      let resizeRafId: number | undefined;
+      let syncRafId: number | undefined;
+      let activeScrollSource: 'write' | 'preview' | null = null;
+      let scrollReleaseTimer: number | undefined;
+
+      const isBoundedLayout = () => currentMode === 'split' || isFullscreen;
+
+      const hideSelectionPill = () => {
+        if (!selectionPill) return;
+        selectionPill.classList.add('hidden');
+        selectionPill.classList.remove('inline-flex');
+      };
 
       const autoResize = () => {
+        if (isBoundedLayout()) return;
+        const prevScrollY = window.scrollY;
         textarea.style.height = 'auto';
         textarea.style.height = `${Math.max(260, textarea.scrollHeight)}px`;
+        if (window.scrollY !== prevScrollY) {
+          window.scrollTo(window.scrollX, prevScrollY);
+        }
+      };
+
+      const scheduleAutoResize = () => {
+        if (isBoundedLayout()) return;
+        if (resizeRafId !== undefined) cancelAnimationFrame(resizeRafId);
+        resizeRafId = requestAnimationFrame(() => {
+          resizeRafId = undefined;
+          autoResize();
+        });
       };
 
       const renderPreview = () => {
@@ -197,8 +266,114 @@ const {
         previewContent.innerHTML = renderSafeMarkdown(raw);
       };
 
+      const schedulePreviewRender = () => {
+        if (currentMode === 'write') return;
+        if (previewDebounceTimer !== undefined) window.clearTimeout(previewDebounceTimer);
+        previewDebounceTimer = window.setTimeout(() => {
+          previewDebounceTimer = undefined;
+          renderPreview();
+        }, 90);
+      };
+
+      const syncScrollPosition = (source: 'write' | 'preview') => {
+        if (currentMode !== 'split') return;
+        if (activeScrollSource && activeScrollSource !== source) return;
+        activeScrollSource = source;
+
+        if (scrollReleaseTimer !== undefined) window.clearTimeout(scrollReleaseTimer);
+        scrollReleaseTimer = window.setTimeout(() => {
+          activeScrollSource = null;
+        }, 120);
+
+        if (syncRafId !== undefined) cancelAnimationFrame(syncRafId);
+        syncRafId = requestAnimationFrame(() => {
+          syncRafId = undefined;
+          const fromEl = source === 'write' ? textarea : previewPane;
+          const toEl = source === 'write' ? previewPane : textarea;
+          const fromMax = fromEl.scrollHeight - fromEl.clientHeight;
+          const toMax = toEl.scrollHeight - toEl.clientHeight;
+          if (fromMax <= 0 || toMax <= 0) return;
+          const ratio = fromEl.scrollTop / fromMax;
+          toEl.scrollTop = ratio * toMax;
+        });
+      };
+
+      textarea.addEventListener('scroll', () => {
+        hideSelectionPill();
+        syncScrollPosition('write');
+      }, { passive: true });
+
+      previewPane.addEventListener('scroll', () => {
+        syncScrollPosition('preview');
+      }, { passive: true });
+
+      const applyLayoutClasses = () => {
+        const bounded = isBoundedLayout();
+
+        // Fullscreen container classes
+        card.classList.toggle('fixed', isFullscreen);
+        card.classList.toggle('inset-3', isFullscreen);
+        card.classList.toggle('md:inset-6', isFullscreen);
+        card.classList.toggle('z-50', isFullscreen);
+        card.classList.toggle('flex', isFullscreen);
+        card.classList.toggle('flex-col', isFullscreen);
+        card.classList.toggle('shadow-2xl', isFullscreen);
+        backdrop?.classList.toggle('hidden', !isFullscreen);
+        document.body.classList.toggle('overflow-hidden', isFullscreen);
+
+        // Sticky header applies only when page-scrolling in non-fullscreen Write/Preview mode
+        header.classList.toggle('sticky', !isFullscreen && !bounded);
+        header.classList.toggle('top-[68px]', !isFullscreen && !bounded);
+        header.classList.toggle('md:top-0', !isFullscreen && !bounded);
+
+        if (fullscreenBtn) {
+          fullscreenBtn.setAttribute('aria-pressed', String(isFullscreen));
+          fullscreenBtn.textContent = isFullscreen ? 'Exit' : 'Expand';
+        }
+
+        // Body & panes sizing
+        body.classList.toggle('md:grid-cols-2', currentMode === 'split');
+        body.classList.toggle('md:h-[74vh]', !isFullscreen && currentMode === 'split');
+        body.classList.toggle('flex-1', isFullscreen);
+        body.classList.toggle('min-h-0', bounded);
+        body.classList.toggle('overflow-hidden', bounded);
+
+        writePane.classList.toggle('hidden', currentMode === 'preview');
+        writePane.classList.toggle('h-full', bounded);
+
+        previewPane.classList.toggle('hidden', currentMode === 'write');
+        previewPane.classList.toggle('h-full', bounded);
+        previewPane.classList.toggle('overflow-y-auto', bounded);
+
+        textarea.classList.toggle('h-full', bounded);
+        textarea.classList.toggle('overflow-y-auto', bounded);
+        textarea.classList.toggle('resize-none', bounded);
+        textarea.classList.toggle('overflow-hidden', !bounded);
+        textarea.classList.toggle('resize-y', !bounded);
+
+        toolbar?.classList.toggle('invisible', currentMode === 'preview');
+        toolbar?.classList.toggle('pointer-events-none', currentMode === 'preview');
+        if (currentMode === 'preview') {
+          imgPanel?.classList.add('hidden');
+        }
+
+        if (bounded) {
+          textarea.style.height = '';
+        } else if (currentMode === 'write') {
+          autoResize();
+        }
+
+        if (currentMode !== 'write') {
+          renderPreview();
+          if (currentMode === 'split') {
+            requestAnimationFrame(() => syncScrollPosition('write'));
+          }
+        }
+      };
+
       const setMode = (mode: 'write' | 'preview' | 'split') => {
         currentMode = mode;
+        hideSelectionPill();
         modeBtns.forEach((btn) => {
           const isActive = btn.dataset.mdMode === mode;
           btn.setAttribute('aria-pressed', String(isActive));
@@ -210,28 +385,13 @@ const {
           btn.classList.toggle('text-slate-600', !isActive);
           btn.classList.toggle('dark:text-slate-400', !isActive);
         });
+        applyLayoutClasses();
+      };
 
-        if (mode === 'write') {
-          body.classList.remove('md:grid-cols-2');
-          writePane.classList.remove('hidden');
-          previewPane.classList.add('hidden');
-          toolbar?.classList.remove('hidden');
-          autoResize();
-        } else if (mode === 'preview') {
-          body.classList.remove('md:grid-cols-2');
-          writePane.classList.add('hidden');
-          previewPane.classList.remove('hidden');
-          toolbar?.classList.add('hidden');
-          imgPanel?.classList.add('hidden');
-          renderPreview();
-        } else {
-          body.classList.add('md:grid-cols-2');
-          writePane.classList.remove('hidden');
-          previewPane.classList.remove('hidden');
-          toolbar?.classList.remove('hidden');
-          autoResize();
-          renderPreview();
-        }
+      const setFullscreen = (next: boolean) => {
+        isFullscreen = next;
+        hideSelectionPill();
+        applyLayoutClasses();
       };
 
       modeBtns.forEach((btn) => {
@@ -239,6 +399,14 @@ const {
           const mode = (btn.dataset.mdMode || 'write') as 'write' | 'preview' | 'split';
           setMode(mode);
         });
+      });
+
+      fullscreenBtn?.addEventListener('click', () => {
+        setFullscreen(!isFullscreen);
+      });
+
+      backdrop?.addEventListener('click', () => {
+        if (isFullscreen) setFullscreen(false);
       });
 
       const closeImagePanel = () => {
@@ -429,6 +597,7 @@ const {
           cursorOffsetEnd = replacement.length;
         }
 
+        hideSelectionPill();
         textarea.setRangeText(replacement, start, end, 'select');
         textarea.focus();
         textarea.setSelectionRange(start + cursorOffsetStart, start + cursorOffsetEnd);
@@ -442,25 +611,89 @@ const {
         });
       });
 
+      // Floating Selection Pill bindings (mousedown preventDefault preserves textarea selection)
+      root.querySelectorAll<HTMLButtonElement>('[data-md-pill-action]').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const action = btn.dataset.mdPillAction;
+          if (action) applyAction(action);
+        });
+      });
+
+      const showSelectionPillAt = (leftPx: number, topPx: number) => {
+        if (!selectionPill) return;
+        selectionPill.style.left = `${leftPx}px`;
+        selectionPill.style.top = `${topPx}px`;
+        selectionPill.classList.remove('hidden');
+        selectionPill.classList.add('inline-flex');
+      };
+
+      textarea.addEventListener('pointerup', (e) => {
+        window.requestAnimationFrame(() => {
+          const len = (textarea.selectionEnd ?? 0) - (textarea.selectionStart ?? 0);
+          if (len < 2) {
+            hideSelectionPill();
+            return;
+          }
+          const rect = writePane.getBoundingClientRect();
+          const pillWidth = 148;
+          const clampedLeft = Math.max(8, Math.min(rect.width - pillWidth - 8, e.clientX - rect.left - pillWidth / 2));
+          const clampedTop = Math.max(8, Math.min(rect.height - 40, e.clientY - rect.top - 44));
+          showSelectionPillAt(clampedLeft, clampedTop);
+        });
+      });
+
+      textarea.addEventListener('keyup', (e) => {
+        if (e.key === 'Escape') {
+          hideSelectionPill();
+          return;
+        }
+        const len = (textarea.selectionEnd ?? 0) - (textarea.selectionStart ?? 0);
+        if (len < 2) {
+          hideSelectionPill();
+        } else if (e.shiftKey && selectionPill?.classList.contains('hidden')) {
+          const rect = writePane.getBoundingClientRect();
+          showSelectionPillAt(Math.max(8, rect.width - 160), 8);
+        }
+      });
+
+      textarea.addEventListener('blur', () => {
+        hideSelectionPill();
+      });
+
       textarea.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isFullscreen) {
+          e.preventDefault();
+          setFullscreen(false);
+          return;
+        }
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
-          if (e.key.toLowerCase() === 'b') {
+          const key = e.key.toLowerCase();
+          if (key === 'b') {
             e.preventDefault();
             applyAction('bold');
-          } else if (e.key.toLowerCase() === 'i') {
+          } else if (key === 'i') {
             e.preventDefault();
             applyAction('italic');
+          } else if (key === 'k') {
+            e.preventDefault();
+            applyAction('link');
+          } else if (key === 'e' || key === '`') {
+            e.preventDefault();
+            applyAction('code');
           }
         }
       });
 
       textarea.addEventListener('input', () => {
-        autoResize();
-        if (currentMode !== 'write') renderPreview();
+        hideSelectionPill();
+        scheduleAutoResize();
+        schedulePreviewRender();
       });
 
       textarea.addEventListener('change', () => {
-        autoResize();
+        hideSelectionPill();
+        if (!isBoundedLayout()) autoResize();
         if (currentMode !== 'write') renderPreview();
       });
 
@@ -474,4 +707,7 @@ const {
     initMarkdownEditors();
   }
   document.addEventListener('astro:page-load', initMarkdownEditors);
+  document.addEventListener('astro:before-swap', () => {
+    document.body.classList.remove('overflow-hidden');
+  });
 </script>
