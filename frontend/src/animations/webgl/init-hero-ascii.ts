@@ -6,8 +6,8 @@ import {
   getTimePalette,
 } from './ascii-scene';
 
-const DESKTOP_FRAME_MS = 40; // ~25fps
-const MOBILE_FRAME_MS = 50; // ~20fps for low mobile CPU/GPU load
+const DESKTOP_FRAME_MS = 50; // ~20fps
+const MOBILE_FRAME_MS = 66; // ~15fps for low mobile CPU/GPU load
 
 export function initHeroAsciiBackdrop(): (() => void) | undefined {
   if (typeof window === 'undefined') return;
@@ -45,7 +45,7 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
   };
   syncQuietZone(rect);
 
-  const shouldAnimate = motionConfig.shouldAnimate({ essential: true });
+  const shouldAnimate = !renderer.isSoftware && motionConfig.shouldAnimate({ essential: true });
   const isTouch = motionConfig.isTouchPointer();
   const frameIntervalMs = isTouch || rect.width < 768 ? MOBILE_FRAME_MS : DESKTOP_FRAME_MS;
 
@@ -178,17 +178,31 @@ export function initHeroAsciiBackdrop(): (() => void) | undefined {
     menuObserver.observe(navOverlay, { attributes: true, attributeFilter: ['aria-hidden'] });
   }
 
-  // Defer continuous loop after initial paint & TTI window so TBT stays near zero
+  // Defer continuous loop until first user interaction (or post-TTI window) so TBT stays near zero
+  const interactionEvents = ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchstart'] as const;
+  let onInteract: (() => void) | undefined;
+
   if (shouldAnimate) {
-    const startDelay = isTouch || rect.width < 768 ? 1800 : 1500;
-    startDelayTimer = window.setTimeout(() => {
+    const activateLoop = () => {
+      window.clearTimeout(startDelayTimer);
+      if (onInteract) {
+        interactionEvents.forEach((evt) => window.removeEventListener(evt, onInteract!));
+        onInteract = undefined;
+      }
       if (!isDisposed) startLoop();
-    }, startDelay);
+    };
+    onInteract = activateLoop;
+    interactionEvents.forEach((evt) => window.addEventListener(evt, activateLoop, { once: true, passive: true }));
+    startDelayTimer = window.setTimeout(activateLoop, 4500);
   }
 
   return () => {
     isDisposed = true;
     stopLoop();
+    if (onInteract) {
+      interactionEvents.forEach((evt) => window.removeEventListener(evt, onInteract!));
+      onInteract = undefined;
+    }
     window.clearInterval(paletteTimer);
     window.clearTimeout(resizeTimer);
     window.clearTimeout(startDelayTimer);

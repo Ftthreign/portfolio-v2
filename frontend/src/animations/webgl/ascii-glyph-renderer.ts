@@ -1,6 +1,6 @@
 const RAMP = " .'`,:;-~+=!icvxzunoaeqpdbkhXZ0QOmwB8%&WM@#";
-const ATLAS_SCALE = 3;
-const MAX_DPR = 2;
+const ATLAS_SCALE = 2;
+const MAX_DPR = 1.25;
 
 const VERT_SRC = `
 attribute vec2 aPos;
@@ -80,6 +80,7 @@ export interface AsciiGlyphRenderer {
   readonly rows: number;
   readonly cellWidth: number;
   readonly cellHeight: number;
+  readonly isSoftware: boolean;
   resize(
     widthCss: number,
     heightCss: number,
@@ -145,6 +146,12 @@ export function createAsciiGlyphRenderer(
     stencil: false,
   });
   if (!gl) return null;
+
+  const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
+  const rawRenderer = String(
+    (debugExt ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || '',
+  ).toLowerCase();
+  const isSoftware = /swiftshader|llvmpipe|software|basic render driver/.test(rawRenderer);
 
   const vert = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
   const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
@@ -227,8 +234,8 @@ export function createAsciiGlyphRenderer(
     const safeH = Math.max(1, Math.round(heightCss));
     const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
-    cellW = safeW < 768 ? 6 : 5;
-    cellH = safeW < 768 ? 10 : 8;
+    cellW = safeW < 768 ? 6 : 7;
+    cellH = safeW < 768 ? 10 : 11;
 
     canvas.width = Math.round(safeW * dpr);
     canvas.height = Math.round(safeH * dpr);
@@ -312,6 +319,9 @@ export function createAsciiGlyphRenderer(
     },
     get cellHeight() {
       return cellH;
+    },
+    get isSoftware() {
+      return isSoftware;
     },
     resize,
     setQuietZone,

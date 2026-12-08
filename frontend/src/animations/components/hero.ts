@@ -64,18 +64,16 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
       const nextRole = ROLES_LIST[roleIndex];
 
       gsap.to(rotatingTarget, {
-        y: -36,
+        y: -32,
         opacity: 0,
-        filter: "blur(8px)",
         duration: DURATIONS.normal,
         ease: EASE_PRESETS.powerIn,
         onComplete: () => {
           rotatingTarget.innerText = nextRole;
-          gsap.set(rotatingTarget, { y: 36, opacity: 0, filter: "blur(8px)" });
+          gsap.set(rotatingTarget, { y: 32, opacity: 0 });
           gsap.to(rotatingTarget, {
             y: 0,
             opacity: 1,
-            filter: "blur(0px)",
             duration: DURATIONS.medium,
             ease: EASE_PRESETS.springGentle,
           });
