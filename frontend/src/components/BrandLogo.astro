@@ -1,0 +1,39 @@
+---
+interface Props {
+  class?: string;
+  letterClass?: string;
+  crownClass?: string;
+  ariaHidden?: boolean;
+}
+
+const {
+  class: className = 'w-10 h-auto',
+  letterClass = 'fill-current',
+  crownClass = 'fill-[#2B5CB8]',
+  ariaHidden = true,
+} = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="1022 232 546 377"
+  class={className}
+  aria-hidden={ariaHidden ? 'true' : undefined}
+  focusable="false"
+>
+  <!-- Huruf F -->
+  <path
+    class={letterClass}
+    d="M1400 252 H1151 C1116 252 1090 271 1081 302 L1022 533 Q1052 524 1080 508 L1106 412 H1185 Q1202 389 1218 366 L1119 365.5 L1131 317 Q1136 301 1157 301.5 H1370 Z"
+  />
+  <!-- Aksen mahkota -->
+  <path
+    class={crownClass}
+    d="M1367 301.5 L1400 252 H1424 L1449 272 L1488 252 L1507 272 L1554 252 L1517 301.5 Z"
+  />
+  <!-- Huruf R -->
+  <path
+    class={letterClass}
+    d="M1245 365.5 L1459 365 C1500 365 1529 388 1529 424 C1529 468 1492 503 1447 503 L1554 609 H1481 L1333 460 L1444 459 C1461 459 1472 447 1472 429 C1472 415 1462 409 1444 409 L1284 408.5 Z"
+  />
+</svg>

@@ -3,6 +3,7 @@ import { fetchSocialLinks, type SocialLink } from '../services/api';
 import { resolveSocialSnapshots } from '../services/socialLive';
 import SocialPresenceLink from './social/SocialPresenceLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import BrandLogo from './BrandLogo.astro';
 
 interface Props {
   socialLinks?: SocialLink[];
@@ -63,12 +64,17 @@ const currentYear = new Date().getFullYear();
   inert
   class="nav-fullscreen-overlay invisible opacity-0 fixed inset-0 h-[100dvh] z-[90] bg-slate-950 dark:bg-slate-50 text-slate-100 dark:text-slate-900 flex flex-col justify-between px-5 py-4 pb-6 sm:px-10 sm:py-6 lg:px-16 lg:py-8 pointer-events-none select-none overflow-y-auto overflow-x-hidden will-change-[transform,opacity]"
 >
-  <!-- Ambient Radial Governor Bay Glow Backdrop (zero-cost gradient, no blur filter) -->
+  <!-- Ambient Radial Governor Bay Glow & FR Brand Logo Watermark -->
   <div class="absolute inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
     <div
       class="absolute top-1/3 left-1/3 w-[min(120vw,650px)] aspect-square rounded-full"
       style="background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);"
     ></div>
+    <BrandLogo
+      class="absolute -right-10 sm:-right-14 lg:-right-10 -bottom-8 sm:-bottom-12 w-[min(85vw,560px)] lg:w-[min(46vw,640px)] h-auto -rotate-6 select-none"
+      letterClass="fill-current opacity-[0.055] dark:opacity-[0.065]"
+      crownClass="fill-[#2B5CB8] dark:fill-governor-bay-600 opacity-[0.16] dark:opacity-[0.18]"
+    />
   </div>
 
   <!-- Overlay Header Spacer -->

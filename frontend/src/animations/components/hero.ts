@@ -32,22 +32,6 @@ export function initHeroInteractiveAnimations(): (() => void) | undefined {
 
   const cleanups: Array<() => void> = [];
 
-  const heroTitle = document.querySelector(
-    SELECTORS.hero.titleSplit,
-  ) as HTMLElement | null;
-  if (heroTitle) {
-    gsap.fromTo(
-      heroTitle,
-      { opacity: 0.75, y: 10 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: DURATIONS.fast,
-        ease: EASE_PRESETS.powerOut,
-      },
-    );
-  }
-
   const rotatingTarget = document.querySelector(
     SELECTORS.hero.roleTarget,
   ) as HTMLElement | null;

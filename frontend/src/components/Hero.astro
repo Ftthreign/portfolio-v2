@@ -31,7 +31,7 @@ const {
         Hi I'm <span class="text-governor-bay-600 dark:text-governor-bay-400">{name}</span>
       </h1>
 
-      <div class="py-1 sm:py-2 flex items-center justify-center relative min-h-[56px] sm:min-h-[110px] lg:min-h-[140px]">
+      <div class="py-1 sm:py-2 flex items-center justify-center relative h-[56px] sm:h-[110px] lg:h-[140px] overflow-hidden">
         <span class="rotating-role-target font-hero-serif italic font-normal text-3xl sm:text-5xl md:text-7xl lg:text-8xl xl:text-[6.75rem] text-slate-900 dark:text-governor-bay-200 tracking-tight leading-none inline-block px-2 [text-shadow:0_1px_12px_rgba(252,248,248,0.9)] dark:[text-shadow:0_2px_14px_rgba(11,17,32,0.9)]">
           Full Stack Developer
         </span>
@@ -60,6 +60,7 @@ const {
   let cleanupAscii: (() => void) | undefined;
   let idleHandle: number | undefined;
   let timerHandle: number | undefined;
+  let removeInteractionListeners: (() => void) | undefined;
   let hasRunHero = false;
 
   const cancelScheduledBackdrop = () => {
@@ -70,6 +71,10 @@ const {
     if (timerHandle !== undefined) {
       window.clearTimeout(timerHandle);
       timerHandle = undefined;
+    }
+    if (removeInteractionListeners) {
+      removeInteractionListeners();
+      removeInteractionListeners = undefined;
     }
   };
 
@@ -109,7 +114,19 @@ const {
     });
 
     cancelScheduledBackdrop();
-    if (typeof window.requestIdleCallback === 'function') {
+    const isMobileViewport = window.innerWidth < 768;
+    if (isMobileViewport) {
+      const triggerOnce = () => {
+        cancelScheduledBackdrop();
+        void loadAsciiBackdrop();
+      };
+      const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart', 'scroll'];
+      events.forEach((evt) => window.addEventListener(evt, triggerOnce, { once: true, passive: true }));
+      removeInteractionListeners = () => {
+        events.forEach((evt) => window.removeEventListener(evt, triggerOnce));
+      };
+      timerHandle = window.setTimeout(triggerOnce, 2800);
+    } else if (typeof window.requestIdleCallback === 'function') {
       idleHandle = window.requestIdleCallback(() => {
         idleHandle = undefined;
         void loadAsciiBackdrop();

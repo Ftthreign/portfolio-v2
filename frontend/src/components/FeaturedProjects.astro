@@ -85,7 +85,7 @@ const skillIconMap =
                   {project.client || 'Featured Case Study'}
                 </span>
                 {project.year && (
-                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400 font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
+                  <span class="text-xs font-mono text-slate-700 dark:text-slate-300 font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">
                     {project.year}
                   </span>
                 )}
@@ -108,10 +108,11 @@ const skillIconMap =
 
               <a
                 href={`/projects/${project.slug}`}
+                aria-label={`Explore ${project.title} case study`}
                 class="project-cta-btn inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white hover:text-governor-bay-600 dark:hover:text-governor-bay-400 transition-colors font-hero-sans"
               >
                 <span>Explore Case Study</span>
-                <span class="project-cta-arrow inline-block">→</span>
+                <span class="project-cta-arrow inline-block" aria-hidden="true">→</span>
               </a>
             </div>
           </div>
