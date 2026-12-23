@@ -79,7 +79,15 @@ func New(cfg *config.Config) (*Server, error) {
 		slog.Warn("R2 Storage Service running in local mock fallback mode (R2 credentials/bucket/public URL not fully configured)")
 	}
 
+	visitorWebhook := service.NewVisitorWebhookService(cfg.DiscordWebhookURL)
+	if visitorWebhook.IsConfigured() {
+		slog.Info("Discord Visitor Webhook ready")
+	} else {
+		slog.Warn("Discord Visitor Webhook disabled (DISCORD_WEBHOOK_URL not set)")
+	}
+
 	apiHandler := api.NewHandler(db, r2Service)
+	apiHandler.SetVisitorWebhook(visitorWebhook)
 	cmsHandler := cms.NewHandler(db, authService, cfg.Environment == "production", cfg.FrontendURL, cfg.AllowedOrigins)
 
 	r := chi.NewRouter()
@@ -191,6 +199,7 @@ func New(cfg *config.Config) (*Server, error) {
 		r.Get("/certificates", apiHandler.GetCertificates)
 		r.Get("/certificates/{id}", apiHandler.GetCertificateByID)
 		r.With(middleware.ContactRateLimiter()).Post("/contact", apiHandler.SubmitContactMessage)
+		r.With(middleware.TrackRateLimiter()).Post("/track", apiHandler.TrackVisit)
 
 		r.Group(func(admin chi.Router) {
 			admin.Use(middleware.JWTMiddleware(authService))

@@ -6,7 +6,9 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
   const { gsap, ScrollTrigger } = getGSAP();
   if (!gsap || !ScrollTrigger) return;
 
-  const wrappers = document.querySelectorAll<HTMLElement>(".container-scroll-wrapper");
+  const wrappers = document.querySelectorAll<HTMLElement>(
+    ".container-scroll-wrapper",
+  );
   const stickyPreview = document.getElementById("project-sticky-preview");
   const overviewGrid = document.getElementById("project-overview-grid");
   if (!wrappers.length && !stickyPreview) return;
@@ -26,7 +28,9 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
 
   wrappers.forEach((wrapper) => {
     const card = wrapper.querySelector<HTMLElement>(".container-scroll-card");
-    const header = wrapper.querySelector<HTMLElement>(".container-scroll-header");
+    const header = wrapper.querySelector<HTMLElement>(
+      ".container-scroll-header",
+    );
 
     if (!card) return;
 
@@ -65,7 +69,7 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
         ease: EASE_PRESETS.smoothOut,
         force3D: true,
       },
-      0
+      0,
     );
 
     if (header) {
@@ -77,7 +81,7 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
           ease: EASE_PRESETS.smoothOut,
           force3D: true,
         },
-        0
+        0,
       );
     }
 
@@ -86,9 +90,9 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
     }
   });
 
-  // Desktop-only FLIP-style position transition from Hero card -> sticky left preview
   if (stickyPreview && overviewGrid && window.innerWidth >= 1024) {
-    const heroCard = wrappers[0]?.querySelector<HTMLElement>(".container-scroll-card") || null;
+    const heroCard =
+      wrappers[0]?.querySelector<HTMLElement>(".container-scroll-card") || null;
 
     gsap.set(stickyPreview, {
       opacity: 0,
@@ -103,7 +107,8 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
       if (!heroCard) return { dx: 0, dy: -120, scale: 1.2 };
       const from = heroCard.getBoundingClientRect();
       const to = stickyPreview.getBoundingClientRect();
-      if (from.width === 0 || to.width === 0) return { dx: 0, dy: -120, scale: 1.2 };
+      if (from.width === 0 || to.width === 0)
+        return { dx: 0, dy: -120, scale: 1.2 };
       return {
         dx: from.left + from.width / 2 - (to.left + to.width / 2),
         dy: from.top + from.height / 2 - (to.top + to.height / 2),
@@ -129,7 +134,7 @@ export function initContainerScrollAnimations(): (() => void) | undefined {
             ease: EASE_PRESETS.powerOut,
             overwrite: "auto",
             force3D: true,
-          }
+          },
         );
         if (heroCard) {
           gsap.to(heroCard, {

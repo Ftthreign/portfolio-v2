@@ -22,9 +22,10 @@ type Config struct {
 	AutoSeed       bool
 	AdminEmail     string
 	AdminPassword  string
-	FrontendURL    string
-	AllowedOrigins []string
-	R2             R2Config
+	FrontendURL       string
+	AllowedOrigins    []string
+	DiscordWebhookURL string
+	R2                R2Config
 }
 
 type R2Config struct {
@@ -156,8 +157,9 @@ func Load() *Config {
 		AutoSeed:       getEnvBool("AUTO_SEED", true),
 		AdminEmail:     strings.TrimSpace(os.Getenv("ADMIN_EMAIL")),
 		AdminPassword:  os.Getenv("ADMIN_PASSWORD"),
-		FrontendURL:    resolveFrontendURL(env),
-		AllowedOrigins: resolveAllowedOrigins(env),
+		FrontendURL:       resolveFrontendURL(env),
+		AllowedOrigins:    resolveAllowedOrigins(env),
+		DiscordWebhookURL: strings.TrimSpace(os.Getenv("DISCORD_WEBHOOK_URL")),
 		R2: R2Config{
 			AccountID:       os.Getenv("R2_ACCOUNT_ID"),
 			AccessKeyID:     os.Getenv("R2_ACCESS_KEY_ID"),

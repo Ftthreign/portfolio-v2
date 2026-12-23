@@ -17,8 +17,9 @@ import (
 )
 
 type Handler struct {
-	repo domain.Repository
-	r2   *service.R2StorageService
+	repo           domain.Repository
+	r2             *service.R2StorageService
+	visitorWebhook *service.VisitorWebhookService
 }
 
 func NewHandler(repo domain.Repository, r2 ...*service.R2StorageService) *Handler {
@@ -27,6 +28,10 @@ func NewHandler(repo domain.Repository, r2 ...*service.R2StorageService) *Handle
 		storage = r2[0]
 	}
 	return &Handler{repo: repo, r2: storage}
+}
+
+func (h *Handler) SetVisitorWebhook(svc *service.VisitorWebhookService) {
+	h.visitorWebhook = svc
 }
 
 var allowedImageMIMEs = map[string]string{

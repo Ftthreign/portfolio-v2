@@ -14,3 +14,7 @@ func LoginRateLimiter() func(http.Handler) http.Handler {
 func ContactRateLimiter() func(http.Handler) http.Handler {
 	return httprate.LimitByIP(3, 2*time.Minute)
 }
+
+func TrackRateLimiter() func(http.Handler) http.Handler {
+	return httprate.LimitByIP(10, 1*time.Minute)
+}
