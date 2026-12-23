@@ -155,20 +155,28 @@ const twitterCardType = ogImage ? 'summary_large_image' : 'summary';
     {!isCMS && <ResumeModal resumeUrl={resumeUrl} personName={personName} />}
 
     <script>
-      import { initCustomCursor } from '../animations/core/cursor';
-      import { initScrollReveals } from '../animations/core/reveals';
-      import { initSocialPresence } from '../animations/components/social-presence';
       import { initVisitorTracker } from '../utils/visitorTracker';
-      import { getGSAP } from '../animations/utils/gsap-setup';
 
       let cleanupCursor: (() => void) | undefined;
       let cleanupReveals: (() => void) | undefined;
       let cleanupPresence: (() => void) | undefined;
+      let removePointerListener: (() => void) | undefined;
+      let idleTimers: number[] = [];
 
       let hasRunAnimations = false;
 
+      const clearScheduled = () => {
+        idleTimers.forEach((id) => window.clearTimeout(id));
+        idleTimers = [];
+        if (removePointerListener) {
+          removePointerListener();
+          removePointerListener = undefined;
+        }
+      };
+
       const cleanup = () => {
         hasRunAnimations = false;
+        clearScheduled();
         if (cleanupCursor) {
           cleanupCursor();
           cleanupCursor = undefined;
@@ -186,12 +194,50 @@ const twitterCardType = ogImage ? 'summary_large_image' : 'summary';
       const runAnimations = () => {
         if (hasRunAnimations) return;
         hasRunAnimations = true;
-        if (document.querySelector('.custom-cursor')) {
-          cleanupCursor = initCustomCursor();
-        }
-        cleanupReveals = initScrollReveals();
-        cleanupPresence = initSocialPresence();
+
         initVisitorTracker();
+
+        if (document.querySelector('.custom-cursor')) {
+          const onFirstPointer = () => {
+            removePointerListener = undefined;
+            if (!hasRunAnimations || cleanupCursor) return;
+            void import('../animations/core/cursor').then(({ initCustomCursor }) => {
+              if (hasRunAnimations && !cleanupCursor) {
+                cleanupCursor = initCustomCursor();
+              }
+            });
+          };
+          window.addEventListener('pointermove', onFirstPointer, { once: true, passive: true });
+          removePointerListener = () => window.removeEventListener('pointermove', onFirstPointer);
+        }
+
+        const scheduleDeferred = () => {
+          const t1 = window.setTimeout(() => {
+            if (!hasRunAnimations) return;
+            void import('../animations/core/reveals').then(({ initScrollReveals }) => {
+              if (hasRunAnimations && !cleanupReveals) {
+                cleanupReveals = initScrollReveals();
+              }
+            });
+          }, 120);
+
+          const t2 = window.setTimeout(() => {
+            if (!hasRunAnimations) return;
+            void import('../animations/components/social-presence').then(({ initSocialPresence }) => {
+              if (hasRunAnimations && !cleanupPresence) {
+                cleanupPresence = initSocialPresence();
+              }
+            });
+          }, 260);
+
+          idleTimers.push(t1, t2);
+        };
+
+        if (document.readyState === 'complete') {
+          scheduleDeferred();
+        } else {
+          window.addEventListener('load', scheduleDeferred, { once: true });
+        }
       };
 
       if (document.readyState === 'loading') {
@@ -202,8 +248,10 @@ const twitterCardType = ogImage ? 'summary_large_image' : 'summary';
 
       document.addEventListener('astro:page-load', runAnimations);
       document.addEventListener('astro:after-swap', () => {
-        const { ScrollTrigger } = getGSAP();
-        ScrollTrigger?.refresh();
+        void import('../animations/utils/gsap-setup').then(({ getGSAP }) => {
+          const { ScrollTrigger } = getGSAP();
+          ScrollTrigger?.refresh();
+        });
       });
       document.addEventListener('astro:before-swap', cleanup);
     </script>

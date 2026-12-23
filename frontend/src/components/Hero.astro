@@ -140,6 +140,13 @@ const {
       }, 300);
     }
 
+    const scheduleDesktopBackdrop = () => {
+      timerHandle = window.setTimeout(() => {
+        timerHandle = undefined;
+        void loadAsciiBackdrop();
+      }, 450);
+    };
+
     if (isMobileViewport) {
       const triggerOnce = () => {
         if (removeInteractionListeners) {
@@ -153,16 +160,10 @@ const {
       removeInteractionListeners = () => {
         events.forEach((evt) => window.removeEventListener(evt, triggerOnce));
       };
-    } else if (typeof window.requestIdleCallback === 'function') {
-      idleHandle = window.requestIdleCallback(() => {
-        idleHandle = undefined;
-        void loadAsciiBackdrop();
-      }, { timeout: 1200 });
+    } else if (document.readyState === 'complete') {
+      scheduleDesktopBackdrop();
     } else {
-      timerHandle = window.setTimeout(() => {
-        timerHandle = undefined;
-        void loadAsciiBackdrop();
-      }, 150);
+      window.addEventListener('load', scheduleDesktopBackdrop, { once: true });
     }
   };
 
