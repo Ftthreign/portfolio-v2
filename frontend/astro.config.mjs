@@ -7,7 +7,7 @@ export default defineConfig({
   site: 'https://my-ftthreign.my.id',
   output: 'server',
   build: {
-    inlineStylesheets: 'auto',
+    inlineStylesheets: 'always',
   },
   adapter: node({
     mode: 'standalone',

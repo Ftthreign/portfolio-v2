@@ -54,16 +54,19 @@ const {
 
 <!-- Client Script -->
 <script>
-  import { initHeroInteractiveAnimations } from '../animations/components/hero';
-
   let cleanupHero: (() => void) | undefined;
   let cleanupAscii: (() => void) | undefined;
+  let heroIdleHandle: number | undefined;
   let idleHandle: number | undefined;
   let timerHandle: number | undefined;
   let removeInteractionListeners: (() => void) | undefined;
   let hasRunHero = false;
 
   const cancelScheduledBackdrop = () => {
+    if (heroIdleHandle !== undefined && typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(heroIdleHandle);
+      heroIdleHandle = undefined;
+    }
     if (idleHandle !== undefined && typeof window.cancelIdleCallback === 'function') {
       window.cancelIdleCallback(idleHandle);
       idleHandle = undefined;
@@ -106,18 +109,43 @@ const {
     }
   };
 
+  const loadHeroAnimations = async () => {
+    if (!hasRunHero || cleanupHero) return;
+    try {
+      const { initHeroInteractiveAnimations } = await import('../animations/components/hero');
+      if (hasRunHero && !cleanupHero) {
+        cleanupHero = initHeroInteractiveAnimations();
+      }
+    } catch {
+      // Non-critical hero motion; keep static hero visible
+    }
+  };
+
   const runHeroAnimations = () => {
     if (hasRunHero) return;
     hasRunHero = true;
-    requestAnimationFrame(() => {
-      cleanupHero = initHeroInteractiveAnimations();
-    });
 
     cancelScheduledBackdrop();
     const isMobileViewport = window.innerWidth < 768;
+
+    if (typeof window.requestIdleCallback === 'function') {
+      heroIdleHandle = window.requestIdleCallback(() => {
+        heroIdleHandle = undefined;
+        void loadHeroAnimations();
+      }, { timeout: 1500 });
+    } else {
+      timerHandle = window.setTimeout(() => {
+        timerHandle = undefined;
+        void loadHeroAnimations();
+      }, 300);
+    }
+
     if (isMobileViewport) {
       const triggerOnce = () => {
-        cancelScheduledBackdrop();
+        if (removeInteractionListeners) {
+          removeInteractionListeners();
+          removeInteractionListeners = undefined;
+        }
         void loadAsciiBackdrop();
       };
       const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart', 'scroll'];
@@ -125,7 +153,6 @@ const {
       removeInteractionListeners = () => {
         events.forEach((evt) => window.removeEventListener(evt, triggerOnce));
       };
-      timerHandle = window.setTimeout(triggerOnce, 2800);
     } else if (typeof window.requestIdleCallback === 'function') {
       idleHandle = window.requestIdleCallback(() => {
         idleHandle = undefined;
